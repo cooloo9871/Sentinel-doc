@@ -72,8 +72,8 @@ After the restart, sign in with the default `admin` / `admin`; the first-login f
 ## Check Tetragon Agent Status
 
 ```bash
-kubectl get pods -n kube-system -l app.kubernetes.io/name=tetragon
-kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon --tail=50
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon
+kubectl logs -n sentinel-system -l app.kubernetes.io/name=tetragon --tail=50
 ```
 
 Confirm all Tetragon Pods are in `Running` state and there are no `ERROR` or `FATAL` messages in the logs. If the DaemonSet Pod count is insufficient (not covering all nodes), check node taints and tolerations.

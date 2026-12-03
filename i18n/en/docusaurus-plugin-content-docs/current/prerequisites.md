@@ -38,7 +38,7 @@ All Pods should display `Running` status with a fully ready `READY` column (e.g.
 Run the following command to confirm the Tetragon DaemonSet is running (the namespace may vary depending on installation method):
 
 ```bash
-kubectl get pods -n kube-system -l app.kubernetes.io/name=tetragon
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon
 # or
 kubectl get pods -n tetragon -l app.kubernetes.io/name=tetragon
 ```

@@ -114,6 +114,6 @@ K8s Sentinel creates a `TracingPolicyNamespaced` for the workload, marked with t
 | The file about to run is not on the list | A file added after the container started |
 
 - The policy's pod selector is the workload's own selector
-- The list is read the way [Behavior Discovery](./behavior-discovery.md) reads the paths processes were started by: a fixed script run in the `tetragon` container on the node, so it needs the same Role and RoleBinding `sentinel-tetragon-exec` from `deploy/sentinel.yaml`
+- The list is read the way [Behavior Discovery](./behavior-discovery.md) reads the paths processes were started by: a fixed script run in the `tetragon` container on the node, so it needs the same Role and RoleBinding `sentinel-tetragon-exec` in Tetragon's namespace (from `deploy/tetragon-grpc-policy.yaml`)
 - A file written after the container started is left out when the list is made, so a tool already dropped into the container before locking does not become allowed by being there
 - Events appear in [Security Events](./notifications.md) like those of any other Tracing Policy: recorded in Monitoring, and the process is killed in Protect

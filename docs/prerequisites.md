@@ -38,7 +38,7 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 執行以下指令確認 Tetragon DaemonSet 已正常運行（依安裝方式，命名空間可能有所不同）：
 
 ```bash
-kubectl get pods -n kube-system -l app.kubernetes.io/name=tetragon
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon
 # 或
 kubectl get pods -n tetragon -l app.kubernetes.io/name=tetragon
 ```

@@ -9,22 +9,31 @@ sidebar_position: 3
 **Tetragon** 是 Cilium 生態系的 eBPF 安全觀測與執行元件，以 DaemonSet 形式部署於每個節點，負責在 Kernel 層捕捉行程執行與檔案存取事件。K8s Sentinel 的 TracingPolicy 管理、Security Events、Behavior Discovery 等核心功能皆以 Tetragon 為基礎。
 
 :::note
-請先完成 [Cilium 的安裝與設定](./cilium-install.md) 再安裝 Tetragon。
+使用 Cilium 的叢集請先完成 [Cilium 的安裝與設定](./cilium-install.md) 再安裝 Tetragon。
+:::
+
+:::info[Tetragon 所在的 Namespace]
+安裝程式會把 Tetragon 裝在 **`sentinel-system`**，與 K8s Sentinel 安裝的其他元件放在一起。叢集中**已經存在的 Tetragon 不會被搬移**，不論它在哪個 Namespace，K8s Sentinel 都會自行找到。
+
+本頁的指令以 `sentinel-system` 為例。你的 Tetragon 若在其他 Namespace（例如較早安裝在 `kube-system`），請把指令中的 Namespace 換成它實際所在的位置（`helm list -A` 可查詢）。
 :::
 
 ---
 
 ## 步驟一：以 Helm 安裝
 
+自行安裝 Tetragon 時，請先套用 `deploy/sentinel.yaml`，由它建立 `sentinel-system` Namespace：
+
 ```bash
 helm repo add cilium https://helm.cilium.io/
 helm repo update
-helm install tetragon cilium/tetragon -n kube-system \
+helm install tetragon cilium/tetragon -n sentinel-system \
   --set hostNetwork=false \
   --set tetragon.grpc.address=0.0.0.0:54321
-kubectl apply -f deploy/tetragon-grpc-policy.yaml
+kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 
+- **`deploy/tetragon-grpc-policy.yaml` 沒有指定 Namespace**，請套用到 Tetragon 所在的 Namespace。它包含限制 gRPC 埠的 NetworkPolicy，以及讓 K8s Sentinel 在 Tetragon Pod 中執行指令的 Role 與 RoleBinding `sentinel-tetragon-exec`
 - **`tetragon.grpc.address=0.0.0.0:54321`** 為必要設定：K8s Sentinel 透過 Tetragon 的 gRPC API 收集執行期事件，而 agent 預設綁定 `localhost:54321`，只有 Pod 內部連得到
 - **`hostNetwork=false` 與 NetworkPolicy** 用來把這個 API 限制為只有 K8s Sentinel 能連。Tetragon 的 gRPC server **沒有認證也沒有 TLS**：連得上的人就能讀到節點上每一個啟動的行程（含命令列），並能列出、停用或刪除 Tracing Policy。使用 chart 預設的 host network 時，這個埠會開在每個節點的位址上、叢集內任何 Pod 都連得到，而且 NetworkPolicy 對 hostNetwork Pod 不生效；離開 host network 後它只是一般的 Pod 埠，`deploy/tetragon-grpc-policy.yaml`（NetworkPolicy `tetragon-grpc`）只放行 K8s Sentinel 的 Pod。NetworkPolicy 管的是 Pod 之間的流量：節點本身的行程，或該節點上使用 host network 的 Pod，仍然連得到這個埠。若 Tetragon 或 K8s Sentinel 安裝在其他 Namespace，請修改該檔案中的 Namespace
 
@@ -51,44 +60,48 @@ kubectl apply -f deploy/tetragon-grpc-policy.yaml
 :::warning[請保持 tetragon.cri.enabled 與 tetragon.cgidmap.enabled 關閉]
 這兩個設定是 Tetragon 自己對這個問題的解法，但在 Tetragon 1.8.0 上只能判斷部分行程，而且會讓指定 Namespace 或 Pod selector 的 Tracing Policy **完全不生效**：Policy 要求終止的行程不會被終止。
 
-若這兩個設定在你的叢集上是開啟的，請以目前安裝的 chart 版本（`helm -n kube-system list` 可查詢）關閉：
+若這兩個設定在你的叢集上是開啟的，請以目前安裝的 chart 版本（`helm list -A` 可查詢）關閉：
 
 ```bash
 helm repo update cilium
-helm -n kube-system upgrade tetragon cilium/tetragon --version <已安裝的版本> --reuse-values \
+helm -n sentinel-system upgrade tetragon cilium/tetragon --version <已安裝的版本> --reuse-values \
   --set tetragon.cri.enabled=false \
   --set tetragon.cgidmap.enabled=false
-kubectl -n kube-system rollout status daemonset/tetragon
+kubectl -n sentinel-system rollout status daemonset/tetragon
 kubectl -n sentinel-system rollout restart deployment/sentinel
 ```
 :::
 
 ### 把既有的 Tetragon 移出 host network
 
-安裝程式偵測到 Tetragon DaemonSet 已存在時會跳過安裝（會在所有 Namespace 中尋找，不限於 `kube-system`），因此較早安裝的 Tetragon 仍在 host network 上，gRPC 埠對整個叢集開放。
+安裝程式偵測到 Tetragon DaemonSet 已存在時會跳過安裝（會在所有 Namespace 中尋找），因此較早安裝的 Tetragon 仍在 host network 上，gRPC 埠對整個叢集開放。
 
-以 Helm release 安裝者（`helm list -n kube-system` 看得到 `tetragon`）：
+以 Helm release 安裝者（`helm list -A` 看得到 `tetragon`）：
 
 ```bash
-helm upgrade tetragon cilium/tetragon -n kube-system --reset-then-reuse-values \
+helm upgrade tetragon cilium/tetragon -n sentinel-system --reset-then-reuse-values \
   --set hostNetwork=false \
   --set tetragon.grpc.address=0.0.0.0:54321
-kubectl apply -f deploy/tetragon-grpc-policy.yaml
+kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 
 不是以 Helm release 安裝者（套用 render 出來的 manifest，沒有留下 release）：
 
 ```bash
-helm template tetragon cilium/tetragon -n kube-system \
+helm template tetragon cilium/tetragon -n sentinel-system \
   --set hostNetwork=false \
   --set tetragon.grpc.address=0.0.0.0:54321 | kubectl apply -f -
-kubectl apply -f deploy/tetragon-grpc-policy.yaml
+kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 
 K8s Sentinel 會在半分鐘內自行找到 agent 的新位址。驗證方式：從任一其他 Pod 執行 `nc -zv <tetragon Pod IP> 54321`，應該要逾時。
 
 :::tip
-K8s Sentinel 預設假設 Tetragon 安裝於 `kube-system` Namespace。若安裝於其他 Namespace（例如 `-n tetragon`），部署 K8s Sentinel 時需將環境變數 `TETRAGON_NAMESPACE` 設為對應值。
+K8s Sentinel 會先在自己的 Namespace 尋找 Tetragon，再到其他 Namespace 尋找 Tetragon DaemonSet，不需要設定。只有在要覆蓋它找到的結果時，才需要設定環境變數 `TETRAGON_NAMESPACE`。
+:::
+
+:::caution[把既有的 Tetragon 搬到 sentinel-system]
+搬移代表移除 Tetragon 再重新安裝，這段期間沒有任何 Tracing Policy 會被執行。只有在你決定要搬的時候才這麼做。
 :::
 
 ---
@@ -98,7 +111,7 @@ K8s Sentinel 預設假設 Tetragon 安裝於 `kube-system` Namespace。若安裝
 確認每個節點都有一個 Tetragon Pod 且狀態為 `Running`：
 
 ```bash
-kubectl get pods -n kube-system -l app.kubernetes.io/name=tetragon -o wide
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon -o wide
 ```
 
 確認 TracingPolicy CRD 已註冊：
@@ -115,7 +128,7 @@ kubectl get crd | grep tetragon
 （選用）以 `tetra` CLI 直接觀察事件流，確認 eBPF 感測器運作正常：
 
 ```bash
-kubectl exec -it -n kube-system ds/tetragon -c tetragon -- \
+kubectl exec -it -n sentinel-system ds/tetragon -c tetragon -- \
   tetra getevents -o compact
 ```
 
@@ -132,5 +145,5 @@ K8s Sentinel 部署完成後：
 - 於「**Tracing Policy**」建立的 Policy 會由 Tetragon Agent 在數秒內載入生效
 
 :::info
-升級 Tetragon 可使用 `helm upgrade tetragon cilium/tetragon -n kube-system`。升級期間各節點的 Agent 會滾動重啟，短暫離線的節點在 K8s Sentinel 的 Event Sources 頁面上可能暫時顯示為 Unhealthy 或 Stream Down，屬正常現象。
+升級 Tetragon 可使用 `helm upgrade tetragon cilium/tetragon -n sentinel-system`。升級期間各節點的 Agent 會滾動重啟，短暫離線的節點在 K8s Sentinel 的 Event Sources 頁面上可能暫時顯示為 Unhealthy 或 Stream Down，屬正常現象。
 :::

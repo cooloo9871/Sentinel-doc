@@ -38,7 +38,7 @@ kubectl apply -f deploy/flow-agent.yaml
 **憑證：** 9443 Port 只接受持有 K8s Sentinel 自行簽發憑證的呼叫者。`sentinel-flow-tls` 存放簽發單位與這個 Port 的憑證，`sentinel-flow-agent-tls` 存放 agent 出示（並掛載）的憑證。使用 host network 的 agent 無法以 NetworkPolicy 單獨限定，少了這層憑證，叢集中任何 Pod 都能送出不曾發生的流量。憑證效期十年，不會自動輪替；要重新產生時，刪除這兩個 Secret 並重啟 K8s Sentinel，agent 會在五分鐘內取得新的憑證。
 
 :::caution[sentinel-system 改為 privileged Pod Security 等級]
-因為 flow agent 無法在更嚴格的等級下執行，`sentinel-system` 在**所有叢集**上都改為 enforce `privileged`。K8s Sentinel 自己的 Pod 與 Trivy Operator 的 Pod 仍以非 root、移除所有 capability 的方式執行，這是它們各自的設定。
+因為 Tetragon 與 flow agent 無法在更嚴格的等級下執行，`sentinel-system` 在**所有叢集**上都改為 enforce `privileged`。K8s Sentinel 自己的 Pod 與 Trivy Operator 的 Pod 仍以非 root、移除所有 capability 的方式執行，這是它們各自的設定。
 :::
 
 ---

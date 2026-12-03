@@ -24,19 +24,19 @@ Process 規則比對的是行程**被啟動時使用的路徑**。對於 Tetrago
 
 K8s Sentinel 會以啟動時的路徑列出這些行程（`/usr/bin/sleep`、`/bin/sh`）。K8s Sentinel 執行期間才安裝或重啟 Tetragon，或有新節點加入時，原本就在執行的行程也會在一分鐘內被學習到。
 
-Tetragon 的 API 不提供啟動路徑，因此 K8s Sentinel 會在節點上讀取：在 `tetragon` 容器中執行一支固定的腳本，只接收行程 ID。這需要 `deploy/sentinel.yaml` 中的 Role 與 RoleBinding **`sentinel-tetragon-exec`**（位於 `kube-system`，授予 `pods/exec`）。
+Tetragon 的 API 不提供啟動路徑，因此 K8s Sentinel 會在節點上讀取：在 `tetragon` 容器中執行一支固定的腳本，只接收行程 ID。這需要 Tetragon 所在 Namespace 中的 Role 與 RoleBinding **`sentinel-tetragon-exec`**（授予 `pods/exec`），它與 NetworkPolicy 一起放在 `deploy/tetragon-grpc-policy.yaml`。
 
 :::warning[這個權限的範圍]
 Kubernetes 無法只針對某一種 Pod 授予 exec，因此這是該 Namespace 中**所有 Pod** 的 exec，包含 Tetragon 具特權的 Pod：取得 K8s Sentinel 控制權的人可以藉此進入節點。若不想授予，可以刪除：
 
 ```bash
-kubectl -n kube-system delete rolebinding,role sentinel-tetragon-exec
+kubectl -n sentinel-system delete rolebinding,role sentinel-tetragon-exec
 ```
 
 其餘功能照常運作，這些行程會以 kernel 載入的檔案名稱列出，K8s Sentinel 的 log 會註明。把 profile 轉成白名單之前，請先檢查這些項目。
 :::
 
-- Tetragon 安裝在 `kube-system` 以外的 Namespace 時，請在該 Namespace 建立這組 Role 與 RoleBinding，並刪除 `kube-system` 中的那一組
+- 這組 Role 與 RoleBinding 必須位於 Tetragon 所在的 Namespace：安裝程式安裝的 Tetragon 在 `sentinel-system`，較早安裝的可能在 `kube-system`。上方的刪除指令請使用實際的 Namespace
 - 已知缺口：以 `#!` 行啟動的腳本，在這種情況下會被列為直譯器而不是腳本本身
 - 啟動路徑只有在確實指向該行程正在執行的檔案時才會被採用，行程無法讓自己以其他程式的名稱列出；container runtime（`crun`、`/dev/fd/3`）也不會出現在 Pod 的行程中
 

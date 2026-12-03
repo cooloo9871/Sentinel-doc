@@ -10,10 +10,12 @@ sidebar_position: 2
 
 A Kubernetes Job (`sentinel-installer`, in **`kube-system`**) performs the installation inside the cluster: no git, helm or anything else needed locally, only `kubectl`. The Job runs three steps in order:
 
-1. **Tetragon**: skipped if a Tetragon DaemonSet already exists in any namespace (not only `kube-system`); otherwise installed via Helm with `tetragon.grpc.address=0.0.0.0:54321` (required for K8s Sentinel's event collection), waiting for the DaemonSet to become ready
+1. **K8s Sentinel**: applies `deploy/sentinel.yaml` straight from GitHub (Namespace, RBAC, Deployment and Service in one file, no Kustomize), waiting for the Deployment to become ready. It comes first, since Tetragon is installed into the namespace it makes
+2. **Tetragon**: skipped if a Tetragon DaemonSet already exists in any namespace; otherwise installed via Helm into `sentinel-system` with `tetragon.grpc.address=0.0.0.0:54321` (required for K8s Sentinel's event collection), waiting for the DaemonSet to become ready
    It also sets `hostNetwork=false` and applies `deploy/tetragon-grpc-policy.yaml`, so that only K8s Sentinel can reach the Tetragon gRPC port (see [Installing Tetragon](./tetragon-install.md) for the reason); this has no effect on a Tetragon that was already installed on the host network
-2. **K8s Sentinel**: applies `deploy/sentinel.yaml` straight from GitHub (Namespace, RBAC, Deployment and Service in one file, no Kustomize), waiting for the Deployment to become ready
 3. **Trivy Operator**: skipped if a Trivy Operator Deployment already exists in any namespace of the cluster; otherwise installed via Helm into `sentinel-system` (release name `trivy-operator`) with `deploy/trivy-operator-values.yaml`. This step comes last, so even if it fails K8s Sentinel itself is already installed (see [Installing Trivy Operator](./trivy-operator.md))
+
+On a cluster without Cilium there is one more step: `deploy/flow-agent.yaml` is applied to install the flow agents (skipped where Cilium is found), see [Clusters Without Cilium](./without-cilium.md).
 
 The whole procedure runs inside the cluster with no dependency on the local machine, which suits CI/CD pipelines and environments where a local bash cannot be used.
 

@@ -24,12 +24,12 @@ K8s Sentinel 在 OpenShift 上的安裝指令與其他叢集相同：[Kubernetes
 
 ### Tetragon 以 privileged 執行
 
-安裝程式偵測到叢集提供 OpenShift API 時，會以 `tetragon.securityContext.privileged=true` 安裝 Tetragon。沒有 privileged 時，SELinux 會讓 agent 無法存取它在節點上使用的目錄，agent 永遠不會就緒。離線套件為此多帶了一份 OpenShift 用的 Tetragon manifest（`tetragon-openshift.yaml`），`install.sh` 會自動選用。
+安裝程式偵測到叢集提供 OpenShift API 時，會以 `tetragon.securityContext.privileged=true` 安裝 Tetragon，`deploy/sentinel.yaml` 也會在 `sentinel-system` 把 `privileged` security context constraint 授予 Tetragon 的 ServiceAccount。沒有 privileged 時，SELinux 會讓 agent 無法存取它在節點上使用的目錄，agent 永遠不會就緒。離線套件為此多帶了一份 OpenShift 用的 Tetragon manifest（`tetragon-openshift.yaml`），`install.sh` 會自動選用。
 
 Tetragon 若在安裝 K8s Sentinel 之前就已經存在，請自行以目前安裝的 chart 版本設定這個值：
 
 ```bash
-helm -n kube-system upgrade tetragon cilium/tetragon --version <已安裝的版本> --reuse-values \
+helm -n sentinel-system upgrade tetragon cilium/tetragon --version <已安裝的版本> --reuse-values \
   --set tetragon.securityContext.privileged=true
 ```
 

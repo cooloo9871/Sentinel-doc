@@ -38,7 +38,7 @@ All in `sentinel-system`:
 **Certificates:** port 9443 takes a caller only with a certificate K8s Sentinel issues itself. `sentinel-flow-tls` holds the authority and the port's certificate; `sentinel-flow-agent-tls` holds the certificate the agents present, which is the one they mount. An agent on the host network cannot be singled out by a NetworkPolicy, so without this any pod in the cluster could send flows that never happened. The certificates last ten years and are not rotated; to have new ones made, delete both Secrets and restart K8s Sentinel, and the agents pick theirs up within five minutes.
 
 :::caution[sentinel-system enforces the privileged Pod Security level]
-The flow agents cannot run under a stricter level, so `sentinel-system` enforces `privileged` on **every cluster**. K8s Sentinel's own pod and Trivy Operator's still run as non-root with every capability dropped, by their own settings.
+Tetragon and the flow agents cannot run under a stricter level, so `sentinel-system` enforces `privileged` on **every cluster**. K8s Sentinel's own pod and Trivy Operator's still run as non-root with every capability dropped, by their own settings.
 :::
 
 ---

@@ -1,0 +1,65 @@
+---
+id: openshift
+title: 在 OpenShift 上安裝
+sidebar_position: 5
+---
+
+# 在 OpenShift 上安裝
+
+## 支援範圍
+
+K8s Sentinel 在 OpenShift 上的安裝指令與其他叢集相同：[Kubernetes Job 安裝](./job-install.md)、[本機腳本安裝](./script-install.md) 與 [離線安裝](./offline-install.md) 都可以使用。
+
+| 項目 | 說明 |
+|---|---|
+| **已測試的版本** | OpenShift 4.22（Kubernetes 1.35），CNI 為 OVN-Kubernetes |
+| **最低版本** | OpenShift 4.19，這是第一個使用 Kubernetes 1.32 的版本 |
+| **不支援** | OpenShift 4.18：它的 Kubernetes 1.31 會拒絕安裝程式帶來的 Tetragon 1.8.0 |
+
+---
+
+## 與其他叢集的差異
+
+有兩件事與其他叢集不同，安裝程式都會自動處理：
+
+### Tetragon 以 privileged 執行
+
+安裝程式偵測到叢集提供 OpenShift API 時，會以 `tetragon.securityContext.privileged=true` 安裝 Tetragon。沒有 privileged 時，SELinux 會讓 agent 無法存取它在節點上使用的目錄，agent 永遠不會就緒。離線套件為此多帶了一份 OpenShift 用的 Tetragon manifest（`tetragon-openshift.yaml`），`install.sh` 會自動選用。
+
+Tetragon 若在安裝 K8s Sentinel 之前就已經存在，請自行以目前安裝的 chart 版本設定這個值：
+
+```bash
+helm -n kube-system upgrade tetragon cilium/tetragon --version <已安裝的版本> --reuse-values \
+  --set tetragon.securityContext.privileged=true
+```
+
+### `sentinel-system` 中的 Pod 自行指定 user ID
+
+OpenShift 會給每個 Namespace 一段 user ID 範圍，並拒絕要求範圍外 ID 的 Pod。`deploy/sentinel.yaml` 中有一個 RoleBinding **`sentinel-openshift-nonroot`**，把 `nonroot-v2` security context constraint 授予該 Namespace 的 ServiceAccount：Pod 可以指定自己的 ID，只要不是 root，除此之外沒有多出任何權限。K8s Sentinel 與 Trivy Operator 都靠它執行。
+
+在不是 OpenShift 的叢集上，這個 RoleBinding 指向不存在的 ClusterRole，沒有任何作用。
+
+---
+
+## 網路功能
+
+OpenShift 沒有 Cilium，網路相關功能由以下方式提供：
+
+| 功能 | 說明 |
+|---|---|
+| **Network Topology、網路阻擋事件** | 由安裝程式在沒有 Cilium 時加上的 flow agent 提供，見 [沒有 Cilium 的叢集](./without-cilium.md)。flow agent 在 `privileged` security context constraint 下執行，由 `deploy/flow-agent.yaml` 中的 RoleBinding 只授予它的 ServiceAccount |
+| **Quarantine** | 以 `AdminNetworkPolicy` 隔離 Pod（OVN-Kubernetes 提供這個 API），與 Cilium 的差異見 [Quarantine](../features/quarantine.md) |
+| **Network Policy** | 只提供 Native（Kubernetes NetworkPolicy），見 [Network Policy](../features/network-policy.md#native) |
+| **Topology 的 HTTP 細節** | 沒有，這是 Cilium 的功能 |
+
+**Admission Events** 需要把 API Server 的 audit log 送到 K8s Sentinel，而 [設定 Audit Webhook](./audit-webhook.md) 的作法不適用於 OpenShift，因為 API Server 的設定屬於平台。Admission Policy 本身仍會正常執行。
+
+---
+
+## 從叢集外存取 UI
+
+`sentinel` Service 與其他叢集一樣可以改為 NodePort，也可以建立 Route：
+
+```bash
+oc -n sentinel-system create route edge sentinel --service=sentinel
+```

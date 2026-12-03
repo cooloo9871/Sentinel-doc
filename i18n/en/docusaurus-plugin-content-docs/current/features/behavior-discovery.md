@@ -24,19 +24,19 @@ A process rule matches the path a process **is started by**. For a process that 
 
 K8s Sentinel lists these processes by the path they were started by (`/usr/bin/sleep`, `/bin/sh`). Processes that were already running are also learned within a minute when Tetragon is installed or restarted while K8s Sentinel is running, or a node joins.
 
-Tetragon's API does not carry the started-by path, so K8s Sentinel reads it on the node, by running one fixed script in the `tetragon` container that takes process IDs and nothing else. That needs the Role and RoleBinding **`sentinel-tetragon-exec`** that `deploy/sentinel.yaml` adds (in `kube-system`, granting `pods/exec`).
+Tetragon's API does not carry the started-by path, so K8s Sentinel reads it on the node, by running one fixed script in the `tetragon` container that takes process IDs and nothing else. That needs the Role and RoleBinding **`sentinel-tetragon-exec`** in Tetragon's namespace (granting `pods/exec`), which `deploy/tetragon-grpc-policy.yaml` holds beside the NetworkPolicy.
 
 :::warning[How far this permission reaches]
 Kubernetes cannot grant exec for one kind of pod, so this is exec in **every pod** of that namespace, Tetragon's privileged ones included: someone who takes over K8s Sentinel can get onto the nodes with it. To do without, delete them:
 
 ```bash
-kubectl -n kube-system delete rolebinding,role sentinel-tetragon-exec
+kubectl -n sentinel-system delete rolebinding,role sentinel-tetragon-exec
 ```
 
 Everything else keeps working. Those processes are then listed by the file the kernel loaded, and K8s Sentinel's log says so; check those entries before turning a profile into a whitelist.
 :::
 
-- Where Tetragon is installed outside `kube-system`, create the Role and RoleBinding in its namespace and delete the pair in `kube-system`
+- The Role and RoleBinding have to be in the namespace Tetragon is in: `sentinel-system` for one the installers put there, possibly `kube-system` for one installed earlier. Use that namespace in the delete command above
 - Known gap: a script started by its `#!` line is listed as the interpreter in this case, not as the script
 - A started-by path is believed only when it really leads to the file the process is running, so a process cannot get itself listed under another program's name; container runtimes (`crun`, `/dev/fd/3`) do not appear among a pod's processes either
 

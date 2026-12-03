@@ -21,7 +21,7 @@ bash deploy/uninstall.sh             # 詢問確認後移除
 
 - K8s Sentinel 與 `sentinel-system` Namespace（含設定、帳號與已儲存的事件）
 - Trivy Operator 與其 Trivy server
-- Tetragon（含 NetworkPolicy `tetragon-grpc`）
+- Tetragon（含 NetworkPolicy `tetragon-grpc`），從它實際所在的 Namespace 移除
 - 安裝 Job 留在 `kube-system` 的資源
 - Role 與 RoleBinding `sentinel-tetragon-exec`
 - K8s Sentinel 存放掃描結果的物件 `sentinel-vulnerability-gate`（在 K8s Sentinel 移除之後才刪除）
@@ -34,10 +34,10 @@ bash deploy/uninstall.sh             # 詢問確認後移除
 | `--purge` | 另外刪除在 K8s Sentinel 中建立或編輯過的 Tracing、Network（包含 Kubernetes NetworkPolicy）與 Admission Policy、所有弱點報告，以及 Tetragon 與 Trivy 的 CRD |
 | `--yes` | 不詢問確認 |
 
-Tetragon 不在 `kube-system` 時，請設定環境變數 `TETRAGON_NAMESPACE`。
+Tetragon 會從找到它的 Namespace 移除；要指定其他 Namespace 時，請設定環境變數 `TETRAGON_NAMESPACE`。使用 `--keep-tetragon` 且 Tetragon 位於 `sentinel-system` 時，Namespace 會保留，其中不屬於 Tetragon 的內容全部移除。
 
 :::note[不是 K8s Sentinel 安裝的元件不會被移除]
-不在 `sentinel-system` 的 Trivy Operator，以及不在 `kube-system`（或 `TETRAGON_NAMESPACE`）的 Tetragon，視為不是 K8s Sentinel 安裝的，會連同它們的叢集層級物件、報告與 CRD 一起保留，加上 `--purge` 也一樣。
+不在 `sentinel-system` 的 Trivy Operator 視為不是 K8s Sentinel 安裝的，會連同它的叢集層級物件、報告與 CRD 一起保留，加上 `--purge` 也一樣。
 :::
 
 ## 未使用 --purge 時會保留的內容

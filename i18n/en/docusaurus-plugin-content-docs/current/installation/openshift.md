@@ -24,12 +24,12 @@ Two things differ, and the installers take care of both:
 
 ### Tetragon runs privileged
 
-When the cluster serves the OpenShift API, the installers install Tetragon with `tetragon.securityContext.privileged=true`. Unprivileged, SELinux keeps the agent from the directories it holds on the node and it never becomes ready. The offline bundle carries a second Tetragon manifest for OpenShift (`tetragon-openshift.yaml`), which `install.sh` picks by itself.
+When the cluster serves the OpenShift API, the installers install Tetragon with `tetragon.securityContext.privileged=true`, and `deploy/sentinel.yaml` gives its ServiceAccount the `privileged` security context constraint in `sentinel-system`. Unprivileged, SELinux keeps the agent from the directories it holds on the node and it never becomes ready. The offline bundle carries a second Tetragon manifest for OpenShift (`tetragon-openshift.yaml`), which `install.sh` picks by itself.
 
 For a Tetragon that was installed before K8s Sentinel, set the value yourself with the version of the chart that is installed:
 
 ```bash
-helm -n kube-system upgrade tetragon cilium/tetragon --version <installed version> --reuse-values \
+helm -n sentinel-system upgrade tetragon cilium/tetragon --version <installed version> --reuse-values \
   --set tetragon.securityContext.privileged=true
 ```
 

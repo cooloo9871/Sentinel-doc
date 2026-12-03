@@ -21,7 +21,7 @@ What it removes:
 
 - K8s Sentinel and the `sentinel-system` namespace (settings, accounts and stored events included)
 - Trivy Operator with its Trivy server
-- Tetragon (including the NetworkPolicy `tetragon-grpc`)
+- Tetragon (including the NetworkPolicy `tetragon-grpc`), from the namespace it is found in
 - What the installer Job left in `kube-system`
 - The Role and RoleBinding `sentinel-tetragon-exec`
 - The object K8s Sentinel keeps its scan results in, `sentinel-vulnerability-gate` (removed only after K8s Sentinel is gone)
@@ -34,10 +34,10 @@ What it removes:
 | `--purge` | Also deletes the Tracing, Network (Kubernetes NetworkPolicies included) and Admission Policies made or edited in K8s Sentinel, every vulnerability report, and the Tetragon and Trivy CRDs |
 | `--yes` | Does not ask |
 
-Set the `TETRAGON_NAMESPACE` environment variable if Tetragon is not in `kube-system`.
+Tetragon is removed from the namespace it is found in; set the `TETRAGON_NAMESPACE` environment variable to name another. With `--keep-tetragon` and Tetragon in `sentinel-system`, the namespace stays and everything in it that is not Tetragon's is removed.
 
 :::note[Components K8s Sentinel did not install are left alone]
-A Trivy Operator outside `sentinel-system`, or a Tetragon outside `kube-system` (or `TETRAGON_NAMESPACE`), is taken as not installed by K8s Sentinel and is left alone with its cluster-wide objects, reports and CRDs, even with `--purge`.
+A Trivy Operator outside `sentinel-system` is taken as not installed by K8s Sentinel and is left alone with its cluster-wide objects, reports and CRDs, even with `--purge`.
 :::
 
 ## What Stays Without --purge

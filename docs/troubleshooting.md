@@ -71,8 +71,8 @@ kubectl -n sentinel-system rollout restart deployment sentinel
 ## 確認 Tetragon Agent 狀態
 
 ```bash
-kubectl get pods -n kube-system -l app.kubernetes.io/name=tetragon
-kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon --tail=50
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon
+kubectl logs -n sentinel-system -l app.kubernetes.io/name=tetragon --tail=50
 ```
 
 確認所有 tetragon Pod 均處於 `Running` 狀態，且 log 中無 `ERROR` 或 `FATAL` 訊息。若 DaemonSet Pod 數量不足（未覆蓋所有節點），請檢查節點 taints 與 tolerations 設定。

@@ -114,6 +114,6 @@ K8s Sentinel 為工作負載建立一個 `TracingPolicyNamespaced`，並以 anno
 | 即將執行的檔案不在清單上 | 容器啟動後才加入的檔案 |
 
 - Policy 的 Pod selector 就是工作負載自己的 selector
-- 清單的讀取方式與 [Behavior Discovery](./behavior-discovery.md) 讀取行程啟動路徑相同：在節點的 `tetragon` 容器中執行一支固定的腳本，因此同樣需要 `deploy/sentinel.yaml` 中的 Role 與 RoleBinding `sentinel-tetragon-exec`
+- 清單的讀取方式與 [Behavior Discovery](./behavior-discovery.md) 讀取行程啟動路徑相同：在節點的 `tetragon` 容器中執行一支固定的腳本，因此同樣需要 Tetragon 所在 Namespace 中的 Role 與 RoleBinding `sentinel-tetragon-exec`（來自 `deploy/tetragon-grpc-policy.yaml`）
 - 建立清單時，容器啟動後才寫入的檔案會被排除，因此鎖定之前就已經被放進容器的工具，不會因為當時存在而被允許
 - 觸發的事件與其他 Tracing Policy 相同，顯示在 [Security Events](./notifications.md)；Monitoring 時只記錄，Protect 時終止該行程
