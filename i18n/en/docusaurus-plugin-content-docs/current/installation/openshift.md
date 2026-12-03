@@ -50,6 +50,7 @@ OpenShift has no Cilium, and the network features are supplied as follows:
 | **Network Topology, network denial events** | Come from the flow agents the installers add where there is no Cilium, see [Clusters Without Cilium](./without-cilium.md). The flow agents run under the `privileged` security context constraint, granted to their ServiceAccount alone by a RoleBinding in `deploy/flow-agent.yaml` |
 | **Quarantine** | Isolates the pod with an `AdminNetworkPolicy`, which OVN-Kubernetes serves; see [Quarantine](../features/quarantine.md) for how it differs from Cilium's |
 | **Network Policy** | Offers the Native kind only (Kubernetes NetworkPolicy), see [Network Policy](../features/network-policy.md#native) |
+| **Route** | A pod reached through a Route is marked as exposed in the Network Topology, see [Network Topology](../features/network-topology.md#openshift-route) |
 | **HTTP detail in the topology** | None: that is Cilium's |
 
 **Admission Events** need the API server's audit log sent to K8s Sentinel, and [Audit Webhook](./audit-webhook.md) does not cover OpenShift, where the API server's settings belong to the platform. Admission policies themselves are enforced.

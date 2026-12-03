@@ -29,8 +29,18 @@ Open the "**Network Topology**" page and the observed connections render automat
 | **Link-local node** | Link-local addresses such as `169.254.0.0/16` (slate), e.g. a sidecar probing cloud metadata (`169.254.169.254`), kept distinct from external traffic |
 | **External node** | A connection source or destination outside the cluster (amber); external traffic SNATed through a node is labelled "world via node" |
 | **Red dashed edge** | A connection **denied** by a Network Policy; click it to see which policy blocked it (a default-deny drop with no rule to attribute says so rather than inventing one) |
-| **Exposed edge** | An edge marked Exposed represents a path where a Pod / Node is directly reachable from outside. Detection sources cover Services (NodePort / LoadBalancer / externalIPs), Kubernetes Ingress, Gateway API (HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute), Istio VirtualService / Gateway, Traefik IngressRoute variants, Contour HTTPProxy and hostNetwork / hostPort; CRDs that are not installed are skipped silently |
+| **Exposed edge** | An edge marked Exposed represents a path where a Pod / Node is directly reachable from outside. Detection sources cover Services (NodePort / LoadBalancer / externalIPs), Kubernetes Ingress, OpenShift Route, Gateway API (HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute), Istio VirtualService / Gateway, Traefik IngressRoute variants, Contour HTTPProxy and hostNetwork / hostPort; CRDs that are not installed are skipped silently |
 | **×N label** | Connections are aggregated per source/destination pair; the number is the connection count, with the per-port breakdown in the detail panel |
+
+### OpenShift Route
+
+On OpenShift, a pod reached through a `Route` is marked as exposed, with the path from the outside to the pod: the host and path the router serves, how TLS ends (edge, passthrough or reencrypt), the Route, and the Service behind it.
+
+- Every Service a Route sends to is followed, the `alternateBackends` among them; a backend with weight 0 is left out
+- A Route no router has admitted is not shown: one that lost its host to another Route is served by nothing
+- A Route OpenShift made from an Ingress is shown as the Ingress, once
+
+This needs the ClusterRole in `deploy/sentinel.yaml` to grant `routes` in `route.openshift.io` (`get`, `list`). On a cluster that is not OpenShift nothing changes.
 
 ---
 

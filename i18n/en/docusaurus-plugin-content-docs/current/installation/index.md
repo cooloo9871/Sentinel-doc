@@ -41,14 +41,13 @@ After installation:
 - **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
 :::
 
-## Upgrading to v0.90
+## Upgrading to v0.91
 
-Upgrading from v0.89 needs only the new image: no data migration, and an existing install behaves as before.
+Upgrading from v0.90 takes the new image. **On OpenShift, apply `deploy/sentinel.yaml` again** (read the caution below first): the ClusterRole gains `get` and `list` on `routes` of `route.openshift.io`. On a cluster that is not OpenShift nothing changes.
 
-- **The installer Job runs in `sentinel-system`** (it used to run in `kube-system`): installing with the Job takes one more line, to make the namespace first, see [Kubernetes Job Installation](./job-install.md). `deploy/install.sh` and the offline bundle are unchanged
-- The Job's pod runs as a non-root user with every capability dropped, and the Pod Security warning on OpenShift is gone (v0.90.1)
+- **The Network Topology follows an OpenShift Route**: a pod reached through a Route is marked as exposed, with the host, the path, how TLS ends and the Service behind it, see [Network Topology](../features/network-topology.md#openshift-route)
 
-When upgrading from a release before v0.89, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+When upgrading from a release before v0.90, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

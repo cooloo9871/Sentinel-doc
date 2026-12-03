@@ -29,8 +29,18 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 | **Link-local 節點** | `169.254.0.0/16` 等本地鏈路位址（灰色），例如 Sidecar 對 cloud metadata（`169.254.169.254`）的探測，與外部流量區分開 |
 | **External 節點** | 叢集外部的連線來源或目標（琥珀色）；經節點 SNAT 進入的外部流量標為「world via 節點名」 |
 | **紅色虛線邊** | 被 Network Policy **拒絕**的連線；點擊可看到是哪一條 Policy 擋下的（default-deny 造成的丟棄無規則可歸因時會如實顯示，不會捏造） |
-| **Exposed 連線** | 標示為 Exposed 的邊線，代表外部可直接觸及 Pod / Node 的暴露路徑。偵測來源涵蓋 Service（NodePort / LoadBalancer / externalIPs）、Kubernetes Ingress、Gateway API（HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute）、Istio VirtualService / Gateway、Traefik IngressRoute 系列、Contour HTTPProxy 與 hostNetwork / hostPort；未安裝的 CRD 會自動略過 |
+| **Exposed 連線** | 標示為 Exposed 的邊線，代表外部可直接觸及 Pod / Node 的暴露路徑。偵測來源涵蓋 Service（NodePort / LoadBalancer / externalIPs）、Kubernetes Ingress、OpenShift Route、Gateway API（HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute）、Istio VirtualService / Gateway、Traefik IngressRoute 系列、Contour HTTPProxy 與 hostNetwork / hostPort；未安裝的 CRD 會自動略過 |
 | **×N 標籤** | 同一組來源/目標的連線彙整為一條邊，數字為連線次數，各 Port 明細在點擊後的詳情面板中 |
+
+### OpenShift Route
+
+在 OpenShift 上，透過 `Route` 對外提供服務的 Pod 會被標示為 Exposed，並顯示從外部到 Pod 的路徑：router 提供服務的 host 與 path、TLS 的終止方式（edge、passthrough 或 reencrypt）、Route，以及背後的 Service。
+
+- Route 指向的每一個 Service 都會被追蹤，包含 `alternateBackends`；weight 為 0 的 backend 不列入
+- 沒有任何 router 接受（admitted）的 Route 不會顯示，例如 host 被其他 Route 佔用而實際上沒有被提供服務的 Route
+- OpenShift 由 Ingress 產生的 Route 只會以該 Ingress 顯示一次
+
+這需要 `deploy/sentinel.yaml` 的 ClusterRole 授予 `route.openshift.io` 的 `routes`（`get`、`list`）。不是 OpenShift 的叢集不受影響。
 
 ---
 

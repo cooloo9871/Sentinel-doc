@@ -50,6 +50,7 @@ OpenShift 沒有 Cilium，網路相關功能由以下方式提供：
 | **Network Topology、網路阻擋事件** | 由安裝程式在沒有 Cilium 時加上的 flow agent 提供，見 [沒有 Cilium 的叢集](./without-cilium.md)。flow agent 在 `privileged` security context constraint 下執行，由 `deploy/flow-agent.yaml` 中的 RoleBinding 只授予它的 ServiceAccount |
 | **Quarantine** | 以 `AdminNetworkPolicy` 隔離 Pod（OVN-Kubernetes 提供這個 API），與 Cilium 的差異見 [Quarantine](../features/quarantine.md) |
 | **Network Policy** | 只提供 Native（Kubernetes NetworkPolicy），見 [Network Policy](../features/network-policy.md#native) |
+| **Route** | 透過 Route 對外的 Pod 會在 Network Topology 標示為 Exposed，見 [Network Topology](../features/network-topology.md#openshift-route) |
 | **Topology 的 HTTP 細節** | 沒有，這是 Cilium 的功能 |
 
 **Admission Events** 需要把 API Server 的 audit log 送到 K8s Sentinel，而 [設定 Audit Webhook](./audit-webhook.md) 的作法不適用於 OpenShift，因為 API Server 的設定屬於平台。Admission Policy 本身仍會正常執行。
