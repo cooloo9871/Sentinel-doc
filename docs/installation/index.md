@@ -41,20 +41,14 @@ K8s Sentinel 提供三種安裝方式，可依據使用場景與需求選擇最�
 - **叢集無法連上網際網路**時使用 [離線安裝](./offline-install.md)：先把 Image 搬到私有 Registry，再以離線套件安裝。
 :::
 
-## 升級到 v0.89
+## 升級到 v0.90
 
-從 v0.88 升級只需要更新 Image，沒有資料移轉。**升級不會搬動叢集上的任何東西，也不會中斷任何 Policy 的執行。**
+從 v0.89 升級只需要更新 Image，沒有資料移轉，既有安裝的行為沒有改變。
 
-- **新安裝的 Tetragon 位於 `sentinel-system`**：安裝程式把 Tetragon 與 K8s Sentinel、flow agent、Trivy Operator 放在同一個 Namespace（先前為 `kube-system`），並改為先套用 K8s Sentinel 再安裝 Tetragon
-- **既有的 Tetragon 不會被搬移**：K8s Sentinel 會先在自己的 Namespace 尋找，再到其他 Namespace 找 Tetragon DaemonSet。既有叢集的 Tetragon、gRPC 埠的 NetworkPolicy 與 Role `sentinel-tetragon-exec` 都留在原本的 Namespace
-- **`deploy/tetragon-grpc-policy.yaml` 不再指定 Namespace**：請套用到 Tetragon 所在的 Namespace（`kubectl apply -n <Tetragon 的 Namespace> -f deploy/tetragon-grpc-policy.yaml`）。它現在也包含 Role 與 RoleBinding `sentinel-tetragon-exec`，這組權限原本在 `deploy/sentinel.yaml` 中、建立於 `kube-system`
-- **解除安裝**會從找到 Tetragon 的 Namespace 移除它，見 [解除安裝](../uninstall.md)
+- **安裝 Job 改在 `sentinel-system` 執行**（先前為 `kube-system`）：以 Job 安裝時要先建立 Namespace，多一行指令，見 [Kubernetes Job 安裝](./job-install.md)。`deploy/install.sh` 與離線套件不變
+- 安裝 Job 的 Pod 改以非 root、移除所有 capability 的方式執行，在 OpenShift 上不再出現 Pod Security 警告（v0.90.1）
 
-:::caution[重新套用 deploy/sentinel.yaml 之後]
-新版的 `deploy/sentinel.yaml` 不再包含 `kube-system` 中的 `sentinel-tetragon-exec`。Tetragon 仍在 `kube-system` 的叢集若重新套用該檔案，請一併執行 `kubectl apply -n kube-system -f deploy/tetragon-grpc-policy.yaml`，確保這組 Role 與 NetworkPolicy 存在於 Tetragon 所在的 Namespace。
-:::
-
-從 v0.88 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
+從 v0.89 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

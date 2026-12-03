@@ -8,7 +8,7 @@ sidebar_position: 2
 
 ## 安裝原理說明
 
-以一個 Kubernetes Job（`sentinel-installer`，位於 **`kube-system`**）在叢集內部完成安裝，本機不需要 git、helm 或任何工具，只需要 `kubectl`。Job 依序執行三個步驟：
+以一個 Kubernetes Job（`sentinel-installer`，位於 **`sentinel-system`**）在叢集內部完成安裝，本機不需要 git、helm 或任何工具，只需要 `kubectl`。Job 依序執行三個步驟：
 
 1. **K8s Sentinel**：直接從 GitHub 套用 `deploy/sentinel.yaml`（Namespace、RBAC、Deployment、Service 一個檔案全部包含，不使用 Kustomize），等待 Deployment 就緒。這一步排在最前面，因為 Tetragon 要安裝到它建立的 Namespace
 2. **Tetragon**：若叢集任一 Namespace 已存在 Tetragon DaemonSet 則跳過；否則以 Helm 安裝至 `sentinel-system`，並設定 `tetragon.grpc.address=0.0.0.0:54321`（K8s Sentinel 收集事件所需），等待 DaemonSet 就緒
@@ -21,7 +21,7 @@ sidebar_position: 2
 
 :::note[前置需求]
 - Job 在叢集內執行，需要能對外連線（無法連外的叢集請改用 [離線安裝](./offline-install.md)）至 `helm.cilium.io`、`raw.githubusercontent.com`、`aquasecurity.github.io` 與 `github.com`
-- 安裝 Job 以 `cluster-admin` 權限執行（建立 Namespace 與 ClusterRole 所需）；Job 的 ServiceAccount 位於 `kube-system`
+- 安裝 Job 以 `cluster-admin` 權限執行（建立 Namespace 與 ClusterRole 所需）；Job 的 ServiceAccount 位於 `sentinel-system`
 :::
 
 ---
@@ -31,10 +31,15 @@ sidebar_position: 2
 **操作**：直接以來源 URL 建立安裝 Job，不需要事先 clone 專案
 
 ```bash
+kubectl create namespace sentinel-system --save-config
 kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml
 ```
 
-**原理**：此命令建立三個資源，全部位於 **`kube-system`**：ServiceAccount `sentinel-installer`、綁定 `cluster-admin` 的 ClusterRoleBinding，以及 Job `sentinel-installer`。Job 啟動一個 Pod 在叢集內執行安裝，網路環境一致，不受本機防火牆或 proxy 影響。
+Job 在 `sentinel-system` 中執行，因此要先建立這個 Namespace。Namespace 刻意不寫在 Job 的檔案中：清理失敗的 Job 時使用的是 `kubectl delete -f deploy/install-job.yaml`，若檔案包含 Namespace，這個指令會連 K8s Sentinel 與 Tetragon 一起刪除。
+
+Job 的 Pod 以非 root 使用者執行，移除所有 capability、不允許提升權限，並使用預設的 seccomp profile（v0.90.1）。它不需要節點上的任何東西，只與 API Server 溝通並下載 chart。
+
+**原理**：此命令建立三個資源，全部位於 **`sentinel-system`**：ServiceAccount `sentinel-installer`、綁定 `cluster-admin` 的 ClusterRoleBinding，以及 Job `sentinel-installer`。Job 啟動一個 Pod 在叢集內執行安裝，網路環境一致，不受本機防火牆或 proxy 影響。
 
 ---
 
@@ -42,13 +47,13 @@ kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/
 
 ```bash
 # 即時追蹤安裝日誌
-kubectl logs -n kube-system job/sentinel-installer -f
+kubectl logs -n sentinel-system job/sentinel-installer -f
 
 # 確認 Job 完成
-kubectl get jobs -n kube-system
+kubectl get jobs -n sentinel-system
 ```
 
-**原理**：Job 成功完成後 `COMPLETIONS` 顯示 `1/1`。日誌會依序輸出 `[1/3] Tetragon`、`[2/3] Deploying K8s Sentinel` 與 `[3/3] Trivy Operator` 三階段的進度。
+**原理**：Job 成功完成後 `COMPLETIONS` 顯示 `1/1`。日誌會依序輸出 `[1/3] Deploying K8s Sentinel`、`[2/3] Tetragon` 與 `[3/3] Trivy Operator` 三階段的進度。
 
 預期輸出範例：
 
@@ -65,7 +70,7 @@ Job 的 Pod 設有 `ttlSecondsAfterFinished: 600`，完成 10 分鐘後會自動
 
 ## 步驟三：確認 K8s Sentinel 就緒
 
-K8s Sentinel 本體安裝於 **`sentinel-system`** Namespace（安裝 Job 則在 `kube-system`）：
+K8s Sentinel 本體與安裝 Job 都位於 **`sentinel-system`** Namespace：
 
 ```bash
 kubectl get pods -n sentinel-system
@@ -98,7 +103,7 @@ Job 從 GitHub 取得 `deploy/sentinel.yaml` 與 `deploy/trivy-operator-values.y
 
 ## 清理安裝 Job（選用）
 
-安裝 Job 會在最後一步**自行移除**綁定 `cluster-admin` 的 ClusterRoleBinding，不會在 `kube-system` 留下一個永久持有 cluster-admin 的 ServiceAccount；Job 本身則在完成 10 分鐘後自動刪除。**失敗的 Job 會保留這個 binding 以便重試**，此時請用下列指令移除。若要一併清除剩下的 ServiceAccount，可執行（不影響已安裝的 K8s Sentinel）：
+安裝 Job 會在最後一步**自行移除**綁定 `cluster-admin` 的 ClusterRoleBinding，不會在 `sentinel-system` 留下一個永久持有 cluster-admin 的 ServiceAccount；Job 本身則在完成 10 分鐘後自動刪除。**失敗的 Job 會保留這個 binding 以便重試**，此時請用下列指令移除。若要一併清除剩下的 ServiceAccount，可執行（不影響已安裝的 K8s Sentinel）：
 
 ```bash
 kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml

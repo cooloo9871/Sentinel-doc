@@ -22,7 +22,7 @@ bash deploy/uninstall.sh             # 詢問確認後移除
 - K8s Sentinel 與 `sentinel-system` Namespace（含設定、帳號與已儲存的事件）
 - Trivy Operator 與其 Trivy server
 - Tetragon（含 NetworkPolicy `tetragon-grpc`），從它實際所在的 Namespace 移除
-- 安裝 Job 留在 `kube-system` 的資源
+- 安裝 Job 留下的資源
 - Role 與 RoleBinding `sentinel-tetragon-exec`
 - K8s Sentinel 存放掃描結果的物件 `sentinel-vulnerability-gate`（在 K8s Sentinel 移除之後才刪除）
 - **Quarantine policy 與 Pod 上的隔離 Label**：若留下隔離規則卻沒有 K8s Sentinel 可以解除，被隔離的 Pod 會永遠維持隔離

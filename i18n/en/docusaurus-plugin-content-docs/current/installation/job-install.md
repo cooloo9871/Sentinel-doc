@@ -8,7 +8,7 @@ sidebar_position: 2
 
 ## How It Works
 
-A Kubernetes Job (`sentinel-installer`, in **`kube-system`**) performs the installation inside the cluster: no git, helm or anything else needed locally, only `kubectl`. The Job runs three steps in order:
+A Kubernetes Job (`sentinel-installer`, in **`sentinel-system`**) performs the installation inside the cluster: no git, helm or anything else needed locally, only `kubectl`. The Job runs three steps in order:
 
 1. **K8s Sentinel**: applies `deploy/sentinel.yaml` straight from GitHub (Namespace, RBAC, Deployment and Service in one file, no Kustomize), waiting for the Deployment to become ready. It comes first, since Tetragon is installed into the namespace it makes
 2. **Tetragon**: skipped if a Tetragon DaemonSet already exists in any namespace; otherwise installed via Helm into `sentinel-system` with `tetragon.grpc.address=0.0.0.0:54321` (required for K8s Sentinel's event collection), waiting for the DaemonSet to become ready
@@ -21,7 +21,7 @@ The whole procedure runs inside the cluster with no dependency on the local mach
 
 :::note[Prerequisites]
 - The Job runs in-cluster and needs egress to `helm.cilium.io`, `raw.githubusercontent.com`, `aquasecurity.github.io` and `github.com`
-- The installer runs with `cluster-admin` (needed to create the Namespace and ClusterRole); its ServiceAccount lives in `kube-system`
+- The installer runs with `cluster-admin` (needed to create the Namespace and ClusterRole); its ServiceAccount lives in `sentinel-system`
 :::
 
 ---
@@ -31,10 +31,15 @@ The whole procedure runs inside the cluster with no dependency on the local mach
 **Action**: create the installer Job straight from the source URL, no clone required
 
 ```bash
+kubectl create namespace sentinel-system --save-config
 kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml
 ```
 
-**How it works**: this creates three resources, all in **`kube-system`**: the `sentinel-installer` ServiceAccount, a ClusterRoleBinding to `cluster-admin`, and the `sentinel-installer` Job. The Job starts a Pod that installs from inside the cluster, so the network environment is consistent and unaffected by local firewalls or proxies.
+The Job runs in `sentinel-system`, which is why the namespace is made first. The namespace is deliberately not in the Job's file: `kubectl delete -f deploy/install-job.yaml` is how a failed Job is cleaned up, and with the namespace in the file it would delete K8s Sentinel and Tetragon with it.
+
+The Job's pod runs as a non-root user with every capability dropped, no privilege escalation and the default seccomp profile (v0.90.1). It needs nothing of the node: it talks to the API server and downloads charts.
+
+**How it works**: this creates three resources, all in **`sentinel-system`**: the `sentinel-installer` ServiceAccount, a ClusterRoleBinding to `cluster-admin`, and the `sentinel-installer` Job. The Job starts a Pod that installs from inside the cluster, so the network environment is consistent and unaffected by local firewalls or proxies.
 
 ---
 
@@ -42,13 +47,13 @@ kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/
 
 ```bash
 # Follow the installer log live
-kubectl logs -n kube-system job/sentinel-installer -f
+kubectl logs -n sentinel-system job/sentinel-installer -f
 
 # Confirm the Job completed
-kubectl get jobs -n kube-system
+kubectl get jobs -n sentinel-system
 ```
 
-**How it works**: `COMPLETIONS` shows `1/1` once the Job succeeds. The log prints the three phases in order: `[1/3] Tetragon`, `[2/3] Deploying K8s Sentinel` and `[3/3] Trivy Operator`.
+**How it works**: `COMPLETIONS` shows `1/1` once the Job succeeds. The log prints the three phases in order: `[1/3] Deploying K8s Sentinel`, `[2/3] Tetragon` and `[3/3] Trivy Operator`.
 
 Expected output:
 
@@ -65,7 +70,7 @@ The Job's Pod carries `ttlSecondsAfterFinished: 600`, so it is deleted automatic
 
 ## Step 3: Confirm K8s Sentinel Is Ready
 
-K8s Sentinel itself is installed into the **`sentinel-system`** namespace (only the installer Job lives in `kube-system`):
+K8s Sentinel itself and the installer Job are both in the **`sentinel-system`** namespace:
 
 ```bash
 kubectl get pods -n sentinel-system
@@ -98,7 +103,7 @@ The Job fetches `deploy/sentinel.yaml` and `deploy/trivy-operator-values.yaml` f
 
 ## Cleaning Up the Installer Job (Optional)
 
-The installer Job **removes** its `cluster-admin` ClusterRoleBinding itself as its last step, so no ServiceAccount is left holding cluster-admin in `kube-system`; the Job itself is deleted ten minutes after it finishes. **A Job that failed keeps the binding so that it can retry**; remove it with the command below. To remove the remaining ServiceAccount as well, run (this does not affect the installed K8s Sentinel):
+The installer Job **removes** its `cluster-admin` ClusterRoleBinding itself as its last step, so no ServiceAccount is left holding cluster-admin in `sentinel-system`; the Job itself is deleted ten minutes after it finishes. **A Job that failed keeps the binding so that it can retry**; remove it with the command below. To remove the remaining ServiceAccount as well, run (this does not affect the installed K8s Sentinel):
 
 ```bash
 kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml

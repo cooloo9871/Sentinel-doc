@@ -22,7 +22,7 @@ What it removes:
 - K8s Sentinel and the `sentinel-system` namespace (settings, accounts and stored events included)
 - Trivy Operator with its Trivy server
 - Tetragon (including the NetworkPolicy `tetragon-grpc`), from the namespace it is found in
-- What the installer Job left in `kube-system`
+- What the installer Job left
 - The Role and RoleBinding `sentinel-tetragon-exec`
 - The object K8s Sentinel keeps its scan results in, `sentinel-vulnerability-gate` (removed only after K8s Sentinel is gone)
 - **The quarantine policy and the quarantine labels on Pods**: a pod left isolated with no K8s Sentinel to release it would stay that way

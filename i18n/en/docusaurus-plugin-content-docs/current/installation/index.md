@@ -41,20 +41,14 @@ After installation:
 - **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
 :::
 
-## Upgrading to v0.89
+## Upgrading to v0.90
 
-Upgrading from v0.88 needs only the new image, with no data migration. **Upgrading moves nothing on the cluster, and nothing stops being enforced.**
+Upgrading from v0.89 needs only the new image: no data migration, and an existing install behaves as before.
 
-- **A newly installed Tetragon is in `sentinel-system`**: the installers put Tetragon with K8s Sentinel, the flow agents and Trivy Operator (it used to go in `kube-system`), and apply K8s Sentinel before installing Tetragon
-- **A Tetragon that is already installed is not moved**: K8s Sentinel looks in its own namespace and then finds the Tetragon DaemonSet in any other. On an existing cluster Tetragon, the NetworkPolicy on its gRPC port and the Role `sentinel-tetragon-exec` all stay where they are
-- **`deploy/tetragon-grpc-policy.yaml` names no namespace**: apply it into the one Tetragon is in (`kubectl apply -n <tetragon namespace> -f deploy/tetragon-grpc-policy.yaml`). It now also holds the Role and RoleBinding `sentinel-tetragon-exec`, which used to be in `deploy/sentinel.yaml` for `kube-system`
-- **Uninstall** removes Tetragon from the namespace it finds it in, see [Uninstall](../uninstall.md)
+- **The installer Job runs in `sentinel-system`** (it used to run in `kube-system`): installing with the Job takes one more line, to make the namespace first, see [Kubernetes Job Installation](./job-install.md). `deploy/install.sh` and the offline bundle are unchanged
+- The Job's pod runs as a non-root user with every capability dropped, and the Pod Security warning on OpenShift is gone (v0.90.1)
 
-:::caution[After applying deploy/sentinel.yaml again]
-The new `deploy/sentinel.yaml` no longer holds `sentinel-tetragon-exec` for `kube-system`. On a cluster whose Tetragon is still in `kube-system`, also run `kubectl apply -n kube-system -f deploy/tetragon-grpc-policy.yaml` when you apply that file again, so the Role and the NetworkPolicy exist in the namespace Tetragon is in.
-:::
-
-When upgrading from a release before v0.88, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+When upgrading from a release before v0.89, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml
