@@ -8,9 +8,20 @@ sidebar_position: 17
 
 ## 功能說明
 
-Network Policy 頁面提供 **Cilium Network Policy** 的視覺化管理功能。透過圖形化表單即可定義 Pod 之間的 Ingress（入站）與 Egress（出站）網路存取規則，無需手寫 YAML；K8s Sentinel 會依表單內容自動產生對應的 `CiliumNetworkPolicy` 資源並套用至叢集。
+Network Policy 頁面在同一個列表中管理兩種 Network Policy，由 **Kind** 欄位標示：
 
-自此版本起，Pod 的網路存取控制由 Cilium Network Policy 負責（原 TracingPolicy 表單中的 Network Rules 區段已移除）：TracingPolicy 專注於行程與檔案層級的安全控管，網路層級的允許/封鎖規則統一在本頁面管理。
+| Kind | 資源 | 說明 |
+|---|---|---|
+| **Cilium** | `CiliumNetworkPolicy`、`CiliumClusterwideNetworkPolicy` | 需要叢集以 Cilium 作為 CNI |
+| **Native** | Kubernetes 原生的 `NetworkPolicy`（`networking.k8s.io/v1`） | 由叢集使用的 CNI 執行。沒有 Cilium 的叢集只提供這一種 |
+
+同一個 Namespace 中名稱相同、Kind 不同的兩個 Policy 是兩個獨立的 Policy：各自編輯與刪除，編輯不會把其中一種變成另一種。
+
+本頁先說明 Cilium 的表單，Native 的差異見 [Native](#native)。
+
+透過圖形化表單即可定義 Pod 之間的 Ingress（入站）與 Egress（出站）網路存取規則，無需手寫 YAML；K8s Sentinel 會依表單內容自動產生對應的 `CiliumNetworkPolicy` 資源並套用至叢集。
+
+Pod 的網路存取控制由 Network Policy 負責，TracingPolicy 表單沒有網路規則：TracingPolicy 專注於行程與檔案層級的安全控管，網路層級的允許/封鎖規則統一在本頁面管理。
 
 ---
 
@@ -24,7 +35,8 @@ Network Policy 頁面提供 **Cilium Network Policy** 的視覺化管理功能�
 
 | 欄位 | 說明 |
 |---|---|
-| **Name** | CiliumNetworkPolicy 的資源名稱 |
+| **Name** | Policy 的資源名稱 |
+| **Kind** | `Cilium` 或 `Native` |
 | **Scope** | Namespaced Policy 顯示所屬 Namespace；Cluster-wide Policy 顯示 cluster |
 | **Applies to** | 此 Policy 管轄的 Pod Label 選擇條件（例如 `app=backend`） |
 | **Rules** | 規則數量摘要：`in N` 表示 N 條 Ingress 規則、`out N` 表示 N 條 Egress 規則 |
@@ -33,13 +45,15 @@ Network Policy 頁面提供 **Cilium Network Policy** 的視覺化管理功能�
 | **Created Time** | Policy 建立的完整時間戳記 |
 | **Actions** | `Edit`（進入編輯頁面）與 `Delete`（刪除，附確認對話框）按鈕 |
 
-頁面頂部提供「**Search by name...**」搜尋框與「**All namespaces**」Namespace 篩選器。
+頁面頂部提供「**Search by name...**」搜尋框、「**All namespaces**」Namespace 篩選器，以及其右側的 Kind 篩選器（**All kinds**、**Cilium**、**Native**）。叢集中既有的 Kubernetes NetworkPolicy 也會列出。
+
+Scope 的 `cluster`、Default Deny 的方向以灰色標籤顯示，因為它們描述的是 Policy 的設定，不是發生的事件；紅色只用於實際被阻擋或失敗的項目。
 
 ---
 
 ## 建立新 Policy（表單）
 
-點擊「**+ New Policy**」按鈕進入圖形化建立頁面，左側為表單、右側為 **Generated YAML** 即時預覽。
+點擊「**+ New Policy**」按鈕進入圖形化建立頁面，先在 **Kind** 選擇 `Cilium` 或 `Native`。左側為表單、右側為 **Generated YAML** 即時預覽（視窗較窄時兩者上下排列）。以下為 Cilium 的表單。
 
 ![建立 Network Policy 表單](/img/features/network-policy/new-form.png)
 
@@ -105,11 +119,37 @@ Cilium 中只要某方向存在 allow 規則，該 Endpoint 在該方向就進�
 
 ---
 
+## Native
+
+Kind 選擇 **Native** 時，表單的結構與 Cilium 相同（**Applies to** 在上，下方是各方向的規則），但只提供 Kubernetes 支援的內容：
+
+| 項目 | 說明 |
+|---|---|
+| **一律為 Namespace 層級** | Kubernetes 沒有叢集層級的 `NetworkPolicy` |
+| **Applies to** | 可以不填 Label，代表選取該 Namespace 的所有 Pod。整個 Namespace 的 default deny 就是這樣寫的 |
+| **只有允許規則** | Kubernetes 沒有拒絕規則，因此沒有 Blacklist，也沒有 Mode。有規則的方向只放行規則列出的流量，其餘丟棄 |
+| **沒有規則的方向** | 選擇 **Unrestricted**（Policy 不包含這個方向）或 **Deny all**（在 `policyTypes` 列出該方向但不允許任何流量）。表單一律寫出 `policyTypes` |
+| **對象（Peer）** | **Labels**（可另外指定 **Peer namespace**）、**IP / CIDR** 或 **Any**。Labels 與 Namespace 寫在同一條規則時，代表「該 Namespace 中帶有這些 Label 的 Pod」；Namespace 以每個 Namespace 都有的 `kubernetes.io/metadata.name` Label 寫入。**Any** 產生沒有對象的規則：在指定的 Port 上允許所有來源或目的地 |
+| **沒有 Entity、FQDN 與 L7 HTTP 規則** | 這些是 Cilium 的功能 |
+
+- 以表單建立的 Policy 帶有 `sentinel.io/builder: "true"`，按 **Edit** 會回到表單
+- 表單無法呈現的內容會以 YAML 開啟：`matchExpressions`、以其他 Label 選擇 Namespace、`ipBlock.except`、具名 Port、Port 範圍、一條規則中有多個對象，或沒有寫 `policyTypes`
+
+:::note[能看到多少取決於 CNI]
+在 Cilium 之下，Kubernetes NetworkPolicy 丟棄的流量與其他流量一樣會成為 [Security Events](./notifications.md)（註明 Policy 名稱）、觸發 Alert，並在 Network Topology 以紅色連線顯示。叢集原本就有這類 Policy 時，會開始看到它們的阻擋事件。使用其他 CNI 時，Policy 在這裡管理、由該 CNI 執行，K8s Sentinel 看不到它們丟棄了什麼。
+:::
+
+:::caution[需要 ClusterRole 的 networkpolicies 權限]
+`deploy/sentinel.yaml` 的 ClusterRole 授予 `networking.k8s.io` 的 `networkpolicies`。缺少這項權限時，頁面仍可使用，但只顯示 Cilium 的 Policy，Native 會顯示 **no access**。
+:::
+
+---
+
 ## 以 YAML 建立 Policy
 
-點擊「**+ New YAML**」可切換至全螢幕 YAML 編輯器，直接撰寫或貼上完整的 Cilium Network Policy 資源定義。
+點擊「**+ New YAML**」可切換至全螢幕 YAML 編輯器，直接撰寫或貼上完整的資源定義，Cilium 與 Native 兩種 manifest 都可以。
 
-Policy 的作用範圍由 manifest 的 `kind` 決定：`CiliumNetworkPolicy` 為 Namespace 層級，`CiliumClusterwideNetworkPolicy` 為叢集層級。完成後點擊「**Apply**」套用。
+Policy 的作用範圍由 manifest 的 `kind` 決定：`CiliumNetworkPolicy` 為 Namespace 層級，`CiliumClusterwideNetworkPolicy` 為叢集層級，`NetworkPolicy` 為 Namespace 層級。完成後點擊「**Apply**」套用。
 
 以已存在的名稱從 YAML 建立 Policy 會被拒絕，不會覆蓋既有的 Policy。
 
@@ -120,7 +160,7 @@ Policy 的作用範圍由 manifest 的 `kind` 決定：`CiliumNetworkPolicy` 為
 ---
 
 :::info
-Network Policy 需要叢集使用 **Cilium** 作為 CNI。若叢集透過 K8s Sentinel 的安裝腳本部署，Cilium 已內建於安裝流程中。
+Kind 為 Cilium 的 Policy 需要叢集使用 **Cilium** 作為 CNI。
 :::
 
 :::tip

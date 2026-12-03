@@ -8,9 +8,20 @@ sidebar_position: 17
 
 ## Overview
 
-The Network Policy page provides visual management of **Cilium Network Policies**. You can define Ingress and Egress network access rules between Pods through a graphical form - no hand-written YAML required. K8s Sentinel automatically generates the corresponding `CiliumNetworkPolicy` resource from the form and applies it to the cluster.
+The Network Policy page manages two families of network policy in one list, and the **Kind** column says which each one is:
 
-As of this version, Pod-level network access control is handled by Cilium Network Policy (the Network Rules section has been removed from the TracingPolicy form): TracingPolicy focuses on process- and file-level security, while network-level allow/deny rules are managed here.
+| Kind | Resource | Description |
+|---|---|---|
+| **Cilium** | `CiliumNetworkPolicy`, `CiliumClusterwideNetworkPolicy` | Needs Cilium as the CNI |
+| **Native** | Kubernetes' own `NetworkPolicy` (`networking.k8s.io/v1`) | Enforced by whichever CNI the cluster runs. On a cluster without Cilium it is the only kind offered |
+
+Two policies of one name in one namespace, one of each kind, are two policies: each is edited and deleted as itself, and an edit cannot turn one into the other.
+
+This page describes the Cilium form first; what differs for Native is under [Native](#native).
+
+You can define Ingress and Egress network access rules between Pods through a graphical form - no hand-written YAML required. K8s Sentinel automatically generates the corresponding `CiliumNetworkPolicy` resource from the form and applies it to the cluster.
+
+Pod-level network access control belongs to Network Policy, and the TracingPolicy form has no network rules: TracingPolicy focuses on process- and file-level security, while network-level allow/deny rules are managed here.
 
 ---
 
@@ -24,7 +35,8 @@ Open "**Policies → Network Policy**" to see all existing Network Policies in a
 
 | Column | Description |
 |---|---|
-| **Name** | Resource name of the CiliumNetworkPolicy |
+| **Name** | Resource name of the policy |
+| **Kind** | `Cilium` or `Native` |
 | **Scope** | Shows the namespace for namespaced policies; cluster for cluster-wide policies |
 | **Applies to** | The Pod label selector this policy governs (e.g. `app=backend`) |
 | **Rules** | Rule count summary: `in N` for N ingress rules, `out N` for N egress rules |
@@ -33,13 +45,15 @@ Open "**Policies → Network Policy**" to see all existing Network Policies in a
 | **Created Time** | Full creation timestamp |
 | **Actions** | `Edit` (open the edit page) and `Delete` (with a confirmation dialog) |
 
-The toolbar at the top provides a "**Search by name...**" box and an "**All namespaces**" filter.
+The toolbar at the top provides a "**Search by name...**" box, an "**All namespaces**" filter and, to its right, a kind filter (**All kinds**, **Cilium**, **Native**). Kubernetes NetworkPolicies already in the cluster are listed too.
+
+The `cluster` scope and the Default Deny directions are gray badges: they describe how a policy is set, not something that happened. Red is left for what was actually blocked or has failed.
 
 ---
 
 ## Creating a Policy (Form)
 
-Click "**+ New Policy**" to open the graphical builder - the form is on the left, with a live **Generated YAML** preview on the right.
+Click "**+ New Policy**" to open the graphical builder and choose the **Kind** first: `Cilium` or `Native`. The form is on the left, with a live **Generated YAML** preview on the right (the two stack on a narrow window). What follows is the Cilium form.
 
 ![New Network Policy form](/img/features/network-policy/new-form.png)
 
@@ -105,11 +119,37 @@ Traffic denied by a policy becomes a [Security Event](./notifications.md), fires
 
 ---
 
+## Native
+
+With **Native** as the kind the form has the same shape as Cilium's (**Applies to** above the rules of each direction) and is narrower where Kubernetes is:
+
+| Item | Description |
+|---|---|
+| **Always namespaced** | There is no cluster-wide `NetworkPolicy` |
+| **Applies to** | May be left without a label, which selects every pod in the namespace. That is how a namespace-wide default deny is written |
+| **Allow rules only** | Kubernetes has no deny rule, so there is no Blacklist and no Mode. A direction with rules permits what they name and drops the rest |
+| **A direction with no rules** | Either **Unrestricted** (the direction is left out of the policy) or **Deny all** (named in `policyTypes` with nothing allowed). The form always writes `policyTypes` |
+| **Peer** | **Labels** (with an optional **Peer namespace**), an **IP / CIDR**, or **Any**. Labels and a namespace in one rule mean pods with those labels in that namespace; the namespace is written as `kubernetes.io/metadata.name`, the label every namespace carries. **Any** writes a rule with no peer: every source or destination, on the ports given |
+| **No Entity, FQDN or L7 HTTP rule** | Those are Cilium's |
+
+- Policies built with the form carry `sentinel.io/builder: "true"`, so **Edit** reopens the form
+- Anything the form cannot show opens as YAML: `matchExpressions`, a namespace chosen by other labels, `ipBlock.except`, a named port, a port range, several peers in one rule, or `policyTypes` left out
+
+:::note[What is shown depends on the CNI]
+Under Cilium, what a Kubernetes NetworkPolicy drops is a flow like any other: it becomes a [Security Event](./notifications.md) naming the policy, fires alerts, and shows as a red edge in Network Topology. A cluster that already has such policies will start to see their denials. Under another CNI the policies are managed here and enforced there, and K8s Sentinel does not see what they drop.
+:::
+
+:::caution[Needs networkpolicies in the ClusterRole]
+The ClusterRole in `deploy/sentinel.yaml` grants `networkpolicies` in `networking.k8s.io`. Without it the page still works, shows Cilium policies only, and the Native kind reads **no access**.
+:::
+
+---
+
 ## Creating a Policy from YAML
 
-Click "**+ New YAML**" to switch to a full-screen YAML editor and write or paste a complete Cilium Network Policy manifest.
+Click "**+ New YAML**" to switch to a full-screen YAML editor and write or paste a complete manifest of either kind, Cilium or Native.
 
-Scope is determined by the manifest kind - `CiliumNetworkPolicy` is namespaced, `CiliumClusterwideNetworkPolicy` is not. Click "**Apply**" when done.
+Scope is determined by the manifest kind - `CiliumNetworkPolicy` is namespaced, `CiliumClusterwideNetworkPolicy` is not, and `NetworkPolicy` is namespaced. Click "**Apply**" when done.
 
 Creating a policy from YAML under a name that already exists is refused instead of overwriting the existing policy.
 

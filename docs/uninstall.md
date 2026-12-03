@@ -31,7 +31,7 @@ bash deploy/uninstall.sh             # 詢問確認後移除
 |---|---|
 | `--dry-run` | 列出會被刪除的項目，不實際刪除 |
 | `--keep-tetragon` | 保留 Tetragon，適用於 Tetragon 早於 K8s Sentinel 安裝的叢集。仍會移除 NetworkPolicy `tetragon-grpc`，因為它只放行 K8s Sentinel，留著會讓任何人都連不上；移除後 Tetragon 的 gRPC API 不再受限，而它本身沒有認證 |
-| `--purge` | 另外刪除在 K8s Sentinel 中建立或編輯過的 Tracing、Network 與 Admission Policy、所有弱點報告，以及 Tetragon 與 Trivy 的 CRD |
+| `--purge` | 另外刪除在 K8s Sentinel 中建立或編輯過的 Tracing、Network（包含 Kubernetes NetworkPolicy）與 Admission Policy、所有弱點報告，以及 Tetragon 與 Trivy 的 CRD |
 | `--yes` | 不詢問確認 |
 
 Tetragon 不在 `kube-system` 時，請設定環境變數 `TETRAGON_NAMESPACE`。
@@ -43,7 +43,7 @@ Tetragon 不在 `kube-system` 時，請設定環境變數 `TETRAGON_NAMESPACE`�
 ## 未使用 --purge 時會保留的內容
 
 :::info
-不加 `--purge` 時，在 K8s Sentinel 中建立的 Policy 會保留並**繼續生效**：Network Policy 由 Cilium 執行、Admission Policy 由 API Server 執行。Tracing Policy 的物件也會保留，但 Tetragon 移除後就不再有作用。弱點報告與 CRD 同樣會保留。
+不加 `--purge` 時，在 K8s Sentinel 中建立的 Policy 會保留並**繼續生效**：Network Policy 由 Cilium 或負責執行的 CNI 執行、Admission Policy 由 API Server 執行。Tracing Policy 的物件也會保留，但 Tetragon 移除後就不再有作用。弱點報告與 CRD 同樣會保留。
 :::
 
 :::warning[依掃描結果判斷的 Admission Policy 會全部放行]

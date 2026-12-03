@@ -41,23 +41,17 @@ After installation:
 - **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
 :::
 
-## Upgrading to v0.84
+## Upgrading to v0.86
 
-Upgrading from v0.83 needs only the new image: no manifest to re-apply and no data migration. Behaviour changes as follows:
+Upgrading from v0.85 takes the new image and **the ClusterRole in `deploy/sentinel.yaml` applied again**: it now grants `networkpolicies` in `networking.k8s.io` (read the caution below first). There is no data migration.
 
-- **Lock to Image is now called Image Lockdown**: existing `image-lock-*` policies are unaffected
-- **Not active**: a Tracing Policy Tetragon did not load is marked **Not active** in the list. A cluster holds at most 127 Tracing Policies, see [Not active](../features/tracing-policy.md#not-active)
-- **The header no longer shows how many policies are in Protect**: the number is still on the **Policies in Protect** card of the Dashboard
-- **Behavior Discovery is always grouped by namespace**
-- Creating a Tracing Policy no longer waits for Tetragon and answers as soon as the policy is written (v0.84.1)
-- **Each existing Image Lockdown policy is rebuilt once after the upgrade** (within 15 seconds), keeping its mode and author. The rebuild brings in sidecars written with `restartPolicy: Always` (v0.84.2, v0.84.9)
-- **Containers in the policy form**: a Tracing Policy made with the form can name the containers it applies to; with none named it applies to every container, as before (v0.84.9), see [Form Editor](../features/form-editor.md)
-- **Process rules are compared once the kernel has found the file** (v0.84.6): a program that looks a command up along `PATH` is no longer stopped by a whitelist. **A policy saved earlier moves to this only when it is opened and applied again**, see [Form Editor](../features/form-editor.md)
-- **Save again any policy with process rules and a file rule that has exception processes** (v0.84.8): this fixes programs started by an exception process not being checked against the process rules
-- A policy made from the "Monitor All Process Executions" template has to be deleted and made again from the template to watch at the new point (v0.84.9)
-- **Liveness probe** (v0.84.4): K8s Sentinel answers on `/healthz`, and `deploy/sentinel.yaml` has a liveness probe on it; the readiness probe uses the same path. `/healthz` says only that the process answers, so a cluster that cannot be reached does not restart K8s Sentinel. Getting the new probes takes re-applying `deploy/sentinel.yaml` (read the caution below first); an install that only changes the image keeps its old probes and works as before
+- **The Network Policy page manages Kubernetes' own NetworkPolicy**: the list has a **Kind** column (`Cilium` / `Native`) and a kind filter, see [Network Policy](../features/network-policy.md). Without the ClusterRole applied again the page shows Cilium policies only and the Native kind reads **no access**
+- **What a Kubernetes NetworkPolicy drops becomes a Security Event**: under Cilium, a cluster that already has such policies will start to see their denials in Security Events, and alerts fire
+- `uninstall.sh --purge` also removes the Kubernetes NetworkPolicies made in K8s Sentinel
+- On a narrow window or a larger display scale, tables scroll sideways and a form stacks above its YAML preview (v0.86.2)
+- The Scope, Default Deny and Failure Policy badges are gray instead of red (v0.86.3)
 
-When upgrading from a release before v0.83, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+When upgrading from a release before v0.85, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

@@ -31,7 +31,7 @@ What it removes:
 |---|---|
 | `--dry-run` | Lists what would be deleted and deletes nothing |
 | `--keep-tetragon` | Leaves Tetragon alone, for a cluster where it was installed before K8s Sentinel. The NetworkPolicy `tetragon-grpc` is still removed: it admits only K8s Sentinel, so left behind it would let nobody in. Tetragon's gRPC API is then no longer limited, and it has no authentication of its own |
-| `--purge` | Also deletes the Tracing, Network and Admission Policies made or edited in K8s Sentinel, every vulnerability report, and the Tetragon and Trivy CRDs |
+| `--purge` | Also deletes the Tracing, Network (Kubernetes NetworkPolicies included) and Admission Policies made or edited in K8s Sentinel, every vulnerability report, and the Tetragon and Trivy CRDs |
 | `--yes` | Does not ask |
 
 Set the `TETRAGON_NAMESPACE` environment variable if Tetragon is not in `kube-system`.
@@ -43,7 +43,7 @@ A Trivy Operator outside `sentinel-system`, or a Tetragon outside `kube-system` 
 ## What Stays Without --purge
 
 :::info
-Without `--purge`, the policies made in K8s Sentinel stay and **go on being enforced**: Network Policies by Cilium, Admission Policies by the API server. Tracing Policies are kept as objects but do nothing once Tetragon is gone. Vulnerability reports and the CRDs stay too.
+Without `--purge`, the policies made in K8s Sentinel stay and **go on being enforced**: Network Policies by Cilium or whichever CNI enforces them, Admission Policies by the API server. Tracing Policies are kept as objects but do nothing once Tetragon is gone. Vulnerability reports and the CRDs stay too.
 :::
 
 :::warning[Admission policies that go by scan results admit everything]
