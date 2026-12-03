@@ -13,13 +13,15 @@ sidebar_position: 3
 | 元件 | 最低版本 | 說明 |
 |---|---|---|
 | Kubernetes | 1.32+ | 叢集需正常運作，且能透過 kubeconfig 存取。OpenShift 需 4.19 以上，見 [在 OpenShift 上安裝](./installation/openshift.md) |
-| Cilium | 1.14+ | 作為叢集 CNI，需啟用 **kube-proxy replacement**、**Hubble** 與 **Hubble Relay**（安裝方式見 [安裝與設定 Cilium](./installation/cilium-install.md)） |
+| Cilium | 1.14+（選用） | 沒有 Cilium 的叢集由 K8s Sentinel 自己的 flow agent 提供流量，見 [沒有 Cilium 的叢集](./installation/without-cilium.md)。使用 Cilium 時作為叢集 CNI，需啟用 **kube-proxy replacement**、**Hubble** 與 **Hubble Relay**（安裝方式見 [安裝與設定 Cilium](./installation/cilium-install.md)） |
 | Tetragon | 1.0+ | 以 DaemonSet 形式部署，需將 **gRPC 綁定至 Pod 網路**（`0.0.0.0:54321`，安裝方式見 [安裝 Tetragon](./installation/tetragon-install.md)） |
 | Trivy Operator | 選用 | 提供工作負載弱點掃描結果。Job 與腳本安裝會一併安裝至 `sentinel-system`；未安裝時 K8s Sentinel 其餘功能照常運作（見 [安裝 Trivy Operator](./installation/trivy-operator.md)） |
 | kubectl | 1.32+ | 用於本機操作叢集，需已設定有效的 kubeconfig |
 | 存取權限 | cluster-admin 或具 TracingPolicy RBAC | 安裝 K8s Sentinel 及操作 TracingPolicy CRD 均需要足夠的叢集權限 |
 
 ## 確認 Cilium 安裝
+
+叢集沒有使用 Cilium 時請略過本節。
 
 執行以下指令確認 Cilium DaemonSet 已正常運行：
 

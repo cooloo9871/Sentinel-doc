@@ -41,16 +41,16 @@ OpenShift 會給每個 Namespace 一段 user ID 範圍，並拒絕要求範圍�
 
 ---
 
-## 尚未支援的功能
+## 網路功能
 
-下列功能讀取的是 Cilium 的資料，在 OpenShift（OVN-Kubernetes）上還無法使用：
+OpenShift 沒有 Cilium，網路相關功能由以下方式提供：
 
-| 功能 | 狀況 |
+| 功能 | 說明 |
 |---|---|
-| **Network Topology** | 沒有資料，流量來自 Hubble |
-| **網路阻擋事件** | 沒有資料，同樣來自 Hubble |
-| **Quarantine** | 會被拒絕，因為它以 Cilium Policy 隔離 Pod |
+| **Network Topology、網路阻擋事件** | 由安裝程式在沒有 Cilium 時加上的 flow agent 提供，見 [沒有 Cilium 的叢集](./without-cilium.md)。flow agent 在 `privileged` security context constraint 下執行，由 `deploy/flow-agent.yaml` 中的 RoleBinding 只授予它的 ServiceAccount |
+| **Quarantine** | 以 `AdminNetworkPolicy` 隔離 Pod（OVN-Kubernetes 提供這個 API），與 Cilium 的差異見 [Quarantine](../features/quarantine.md) |
 | **Network Policy** | 只提供 Native（Kubernetes NetworkPolicy），見 [Network Policy](../features/network-policy.md#native) |
+| **Topology 的 HTTP 細節** | 沒有，這是 Cilium 的功能 |
 
 **Admission Events** 需要把 API Server 的 audit log 送到 K8s Sentinel，而 [設定 Audit Webhook](./audit-webhook.md) 的作法不適用於 OpenShift，因為 API Server 的設定屬於平台。Admission Policy 本身仍會正常執行。
 

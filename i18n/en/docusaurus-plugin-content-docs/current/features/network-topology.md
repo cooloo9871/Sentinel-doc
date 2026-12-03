@@ -10,6 +10,8 @@ sidebar_position: 10
 
 Network Topology visualizes the actual network connections between Pods in the cluster as an interactive graph. The data comes from network traffic observed by **Cilium**, including L7 application-layer information (the page badge shows "Cilium · L7"). Operators can grasp real traffic flows at a glance - no raw event logs to decipher - making it easy to spot anomalous connections and to design [Network Policies](./network-policy.md) from observed behavior.
 
+On a cluster without Cilium the flows come from K8s Sentinel's own flow agents, with some differences (no HTTP detail, for one): see [Clusters Without Cilium](../installation/without-cilium.md).
+
 ---
 
 ## Viewing the Topology Graph

@@ -21,6 +21,7 @@ const sidebars: SidebarsConfig = {
         'installation/script-install',
         'installation/offline-install',
         'installation/openshift',
+        'installation/without-cilium',
         'installation/trivy-operator',
         'installation/persistent-storage',
         'login',

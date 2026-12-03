@@ -21,7 +21,27 @@ Quarantine 的運作方式如下：
 - **除 kubelet 健康檢查外，所有進出流量一律封鎖**。保留健康檢查是刻意的設計：若健康檢查也被擋下，kubelet 會重啟 Pod 並以全新（未被隔離）的副本取代，反而讓證據消失、威脅重新取得網路。
 - **隔離狀態記錄在 Pod 的 `sentinel.io/quarantine=true` Label 上**，因此即使 K8s Sentinel 重啟，隔離狀態依然存在。
 - 隔離由一條叢集層級的 Cilium Policy **`sentinel-quarantine`** 實現，它以上述 Label 選取目標 Pod。此 Policy 會在第一次執行隔離時自動建立。它在 Network Policy 列表中為唯讀，不能從那裡編輯。
+- **沒有 Cilium 的叢集**：改用同名的 `AdminNetworkPolicy`（叢集需提供這個 API，例如 OpenShift 的 OVN-Kubernetes），見下方 [沒有 Cilium 時的隔離](#沒有-cilium-時的隔離)。兩者都沒有時，Quarantine 會被拒絕並說明原因。
 - **若 Pod 被刪除重建，新 Pod 不會帶有隔離 Label**，也就不再受隔離限制。若威脅可能隨工作負載重建復發，請搭配其他 Policy 進行防護。
+
+---
+
+## 沒有 Cilium 時的隔離
+
+叢集沒有 Cilium 但提供 `AdminNetworkPolicy` API 時，`sentinel-quarantine` 是一條 priority 為 0 的 `AdminNetworkPolicy`，沒有任何 Policy 能覆蓋它。它拒絕被隔離的 Pod 與所有 Pod、叢集的 DNS 與 API Server、以及叢集外位址之間的流量，即使有 NetworkPolicy 允許也一樣。節點不屬於 Pod，因此健康檢查仍然可以到達。已在 OpenShift 4.22 上測試。
+
+不使用 Kubernetes NetworkPolicy 的原因是它的規則只會累加：被其他 Policy 允許的流量仍然到得了 Pod。
+
+與 Cilium 的隔離有兩點不同：
+
+- **其他節點 host network 上的行程仍然可以連到該 Pod**，因為這種 Policy 只能指定 Pod 與 Namespace，不能指定節點
+- 若有另一條 priority 同為 0 且允許相同流量的 `AdminNetworkPolicy`，結果由 CNI 決定。請把 priority 0 保留給這一條
+
+`deploy/sentinel.yaml` 的 ClusterRole 為此授予 `policy.networking.k8s.io` 的 `adminnetworkpolicies`（`get`、`create`）。
+
+:::note[OpenShift 上直接建立的 Pod]
+由管理者直接建立（不是透過 Deployment 或其他 controller）的 Pod 可能無法加上隔離 Label：OpenShift 會以該 Pod 的 ServiceAccount 與 K8s Sentinel 可用的 security context constraint 檢查被修改的 Pod，而這種 Pod 是以管理者的權限執行的。
+:::
 
 ---
 

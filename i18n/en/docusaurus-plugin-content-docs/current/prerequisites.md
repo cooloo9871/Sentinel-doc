@@ -13,13 +13,15 @@ Before deploying K8s Sentinel, confirm your environment meets all of the followi
 | Component | Minimum Version | Notes |
 |---|---|---|
 | Kubernetes | 1.32+ | Cluster must be running and accessible via kubeconfig. OpenShift needs 4.19 or later, see [Installing on OpenShift](./installation/openshift.md) |
-| Cilium | 1.14+ | The cluster CNI; **kube-proxy replacement**, **Hubble** and **Hubble Relay** must be enabled (see [Installing and Configuring Cilium](./installation/cilium-install.md)) |
+| Cilium | 1.14+ (optional) | A cluster without Cilium gets its flows from K8s Sentinel's own flow agents, see [Clusters Without Cilium](./installation/without-cilium.md). With Cilium, it is the cluster CNI; **kube-proxy replacement**, **Hubble** and **Hubble Relay** must be enabled (see [Installing and Configuring Cilium](./installation/cilium-install.md)) |
 | Tetragon | 1.0+ | Deployed as a DaemonSet, with **gRPC bound to the pod network** (`0.0.0.0:54321`, see [Installing Tetragon](./installation/tetragon-install.md)) |
 | Trivy Operator | Optional | Provides the workload vulnerability scan results. The Job and script installations install it into `sentinel-system` as well; without it the rest of K8s Sentinel works as usual (see [Installing Trivy Operator](./installation/trivy-operator.md)) |
 | kubectl | 1.32+ | For local cluster operations; a valid kubeconfig must be configured |
 | Access | cluster-admin or TracingPolicy RBAC | Sufficient cluster permissions required for installing K8s Sentinel and operating TracingPolicy CRDs |
 
 ## Verify Cilium Installation
+
+Skip this section on a cluster without Cilium.
 
 Run the following command to confirm the Cilium DaemonSet is running normally:
 

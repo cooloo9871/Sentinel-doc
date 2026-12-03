@@ -1,0 +1,65 @@
+---
+id: openshift
+title: Installing on OpenShift
+sidebar_position: 5
+---
+
+# Installing on OpenShift
+
+## What Is Supported
+
+K8s Sentinel installs on OpenShift with the same commands as on any other cluster: [Kubernetes Job Installation](./job-install.md), [Local Script Installation](./script-install.md) and [Offline Installation](./offline-install.md) all work.
+
+| Item | Description |
+|---|---|
+| **Tested on** | OpenShift 4.22 (Kubernetes 1.35) with OVN-Kubernetes |
+| **Minimum** | OpenShift 4.19, the first release on Kubernetes 1.32 |
+| **Not supported** | OpenShift 4.18: its Kubernetes 1.31 refuses the Tetragon 1.8.0 the installers bring |
+
+---
+
+## What Differs From Other Clusters
+
+Two things differ, and the installers take care of both:
+
+### Tetragon runs privileged
+
+When the cluster serves the OpenShift API, the installers install Tetragon with `tetragon.securityContext.privileged=true`. Unprivileged, SELinux keeps the agent from the directories it holds on the node and it never becomes ready. The offline bundle carries a second Tetragon manifest for OpenShift (`tetragon-openshift.yaml`), which `install.sh` picks by itself.
+
+For a Tetragon that was installed before K8s Sentinel, set the value yourself with the version of the chart that is installed:
+
+```bash
+helm -n kube-system upgrade tetragon cilium/tetragon --version <installed version> --reuse-values \
+  --set tetragon.securityContext.privileged=true
+```
+
+### Pods in `sentinel-system` name their own user ID
+
+OpenShift gives each namespace a range of user IDs and refuses a pod that asks for one outside it. `deploy/sentinel.yaml` holds a RoleBinding, **`sentinel-openshift-nonroot`**, that gives the namespace's ServiceAccounts the `nonroot-v2` security context constraint: a pod may name its ID as long as it is not root, and gains nothing else. K8s Sentinel and Trivy Operator both run under it.
+
+On a cluster that is not OpenShift the binding names a ClusterRole that does not exist and has no effect.
+
+---
+
+## What Does Not Work Yet
+
+These read Cilium's data and do not work on OpenShift (OVN-Kubernetes) yet:
+
+| Feature | State |
+|---|---|
+| **Network Topology** | Empty: flows come from Hubble |
+| **Network denial events** | Empty: they come from Hubble too |
+| **Quarantine** | Refused: it isolates a pod with a Cilium policy |
+| **Network Policy** | Offers the Native kind only (Kubernetes NetworkPolicy), see [Network Policy](../features/network-policy.md#native) |
+
+**Admission Events** need the API server's audit log sent to K8s Sentinel, and [Audit Webhook](./audit-webhook.md) does not cover OpenShift, where the API server's settings belong to the platform. Admission policies themselves are enforced.
+
+---
+
+## Reaching the UI From Outside the Cluster
+
+The `sentinel` Service can be made a NodePort as elsewhere, or given a Route:
+
+```bash
+oc -n sentinel-system create route edge sentinel --service=sentinel
+```

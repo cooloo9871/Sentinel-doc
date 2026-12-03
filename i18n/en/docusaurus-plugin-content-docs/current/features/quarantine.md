@@ -21,7 +21,27 @@ Quarantine behaves as follows:
 - **All traffic in and out is blocked, except the kubelet's health probes.** Keeping the probes alive is deliberate - without them the Pod would be restarted and replaced by a fresh, uncontained one, destroying the evidence and giving the threat its network back.
 - **The state is the Pod's `sentinel.io/quarantine=true` label**, so it survives a K8s Sentinel restart.
 - Isolation is enforced by one cluster-wide Cilium policy, **`sentinel-quarantine`**, which selects that label. It is created the first time it is needed. It is read-only in the Network Policy list and cannot be edited from there.
+- **On a cluster without Cilium** the policy is an `AdminNetworkPolicy` of the same name, where the cluster serves that API (OVN-Kubernetes on OpenShift does), see [Quarantine Without Cilium](#quarantine-without-cilium) below. With neither, Quarantine is refused and says why.
 - **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine. If the threat may return with the recreated workload, combine quarantine with other policies.
+
+---
+
+## Quarantine Without Cilium
+
+On a cluster without Cilium that serves the `AdminNetworkPolicy` API, `sentinel-quarantine` is an `AdminNetworkPolicy` at priority 0, which nothing overrides. It denies the quarantined pod every pod, the cluster's DNS and API server, and addresses outside the cluster, including where a NetworkPolicy allows the traffic. A node is not a pod, so health probes still arrive. Tested on OpenShift 4.22.
+
+A Kubernetes NetworkPolicy would not do: its rules only add up, so a pod that another policy allows traffic to would stay reachable.
+
+Two things differ from Cilium's:
+
+- **A process on another node's host network still reaches the pod**, since the policy can name pods and namespaces but not nodes
+- Another `AdminNetworkPolicy` at priority 0 that allows the same traffic leaves the outcome to the CNI. Keep priority 0 for this one
+
+The ClusterRole in `deploy/sentinel.yaml` grants `adminnetworkpolicies` in `policy.networking.k8s.io` (`get`, `create`) for this.
+
+:::note[Pods created directly on OpenShift]
+A pod an administrator created directly (not through a Deployment or another controller) may refuse the quarantine label: OpenShift checks a changed pod against the security context constraints its ServiceAccount and K8s Sentinel may use, and such a pod runs under the administrator's.
+:::
 
 ---
 

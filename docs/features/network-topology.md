@@ -10,6 +10,8 @@ sidebar_position: 10
 
 Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際網路連線關係，資料來源為 **Cilium** 觀測到的網路流量（含 L7 應用層資訊，頁面右上角顯示「Cilium · L7」標示）。透過此視覺化圖形，維運人員無需解讀原始事件日誌，即可直觀掌握叢集內的流量走向，協助識別異常連線並作為制定 [Network Policy](./network-policy.md) 的依據。
 
+沒有 Cilium 的叢集由 K8s Sentinel 自己的 flow agent 提供流量，顯示的內容有些差異（例如沒有 HTTP 細節），見 [沒有 Cilium 的叢集](../installation/without-cilium.md)。
+
 ---
 
 ## 查看網路拓撲圖

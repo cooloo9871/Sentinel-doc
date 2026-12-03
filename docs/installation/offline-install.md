@@ -14,7 +14,7 @@ sidebar_position: 4
 
 | 檔案 | 內容 |
 |---|---|
-| `sentinel-images-<版本>.txt` | 該版本需要的所有 Image：K8s Sentinel、Tetragon、Trivy Operator、Trivy，以及 Trivy 的兩個弱點資料庫 |
+| `sentinel-images-<版本>.txt` | 該版本需要的所有 Image：K8s Sentinel、Tetragon、Trivy Operator、Trivy、flow agent，以及 Trivy 的兩個弱點資料庫 |
 | `sentinel-offline-<版本>.tar.gz` | Manifest 與腳本。不含 Image，因此檔案很小 |
 
 離線套件只會安裝 Image 清單所列的版本：Tetragon 與 Trivy Operator 在 release 建置時就已經從各自的 chart 轉成 manifest，因此**叢集端只需要 `kubectl`，不需要 Helm**。
@@ -47,12 +47,12 @@ Registry 中缺少 Trivy 的兩個資料庫時，K8s Sentinel 仍可安裝並正
 
 ## 步驟一：在可連網的機器上下載並儲存 Image
 
-從 release 頁面下載離線套件（以下以 v0.87.0 為例，請換成要安裝的版本）：
+從 release 頁面下載離線套件（以下以 v0.88.0 為例，請換成要安裝的版本）：
 
 ```bash
-curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.87.0/sentinel-offline-v0.87.0.tar.gz
-tar xzf sentinel-offline-v0.87.0.tar.gz
-cd sentinel-offline-v0.87.0
+curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.88.0/sentinel-offline-v0.88.0.tar.gz
+tar xzf sentinel-offline-v0.88.0.tar.gz
+cd sentinel-offline-v0.88.0
 bash mirror-images.sh save        # 約 2 GB，存入 ./images
 ```
 
@@ -64,18 +64,19 @@ bash mirror-images.sh save        # 約 2 GB，存入 ./images
 | `mirror-images.sh` | 儲存（`save`）與推送（`push`）Image |
 | `install.sh` | 離線安裝腳本 |
 | `uninstall.sh` | 解除安裝腳本，見 [解除安裝](../uninstall.md) |
-| `manifests/` | `sentinel.yaml`、`tetragon.yaml`、`tetragon-openshift.yaml`（OpenShift 用，見 [在 OpenShift 上安裝](./openshift.md)）、`tetragon-grpc-policy.yaml`、`trivy-operator.yaml`、`trivy-operator-crds.yaml` |
+| `manifests/` | `sentinel.yaml`、`tetragon.yaml`、`tetragon-openshift.yaml`（OpenShift 用，見 [在 OpenShift 上安裝](./openshift.md)）、`tetragon-grpc-policy.yaml`、`flow-agent.yaml`、`trivy-operator.yaml`、`trivy-operator-crds.yaml` |
 | `VERSION` | 套件版本 |
 
-以 v0.87.0 為例，`images.txt` 列出的內容為：
+以 v0.88.0 為例，`images.txt` 列出的內容為：
 
 ```text
-ghcr.io/cooloo9871/sentinel:v0.87.0
+ghcr.io/cooloo9871/sentinel:v0.88.0
 mirror.gcr.io/aquasec/trivy:0.76.1
 mirror.gcr.io/aquasec/trivy-operator:0.36.1
 quay.io/cilium/hubble-export-stdout:v1.1.1
 quay.io/cilium/tetragon-operator:v1.8.0
 quay.io/cilium/tetragon:v1.8.0
+quay.io/netobserv/netobserv-ebpf-agent:v2.0.2-community
 # artifacts
 mirror.gcr.io/aquasec/trivy-db:2
 mirror.gcr.io/aquasec/trivy-java-db:1
@@ -108,7 +109,7 @@ bash mirror-images.sh push harbor.example.com/sentinel --insecure-registry
 | 原始位置 | 推送後的位置 |
 |---|---|
 | `quay.io/cilium/tetragon:v1.8.0` | `harbor.example.com/sentinel/cilium/tetragon:v1.8.0` |
-| `ghcr.io/cooloo9871/sentinel:v0.87.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.87.0` |
+| `ghcr.io/cooloo9871/sentinel:v0.88.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.88.0` |
 | `mirror.gcr.io/aquasec/trivy-db:2` | `harbor.example.com/sentinel/aquasec/trivy-db:2` |
 
 同一台機器若能同時連到網際網路與 Registry，可以一次完成：
@@ -140,6 +141,7 @@ bash install.sh --registry harbor.example.com/sentinel
 1. **Tetragon**：叢集任一 Namespace 已有 Tetragon DaemonSet 時跳過；否則套用 `tetragon.yaml` 並等待就緒。接著套用 NetworkPolicy `tetragon-grpc`
 2. **K8s Sentinel**：套用 `sentinel.yaml` 並等待 Deployment 就緒
 3. **Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 時跳過；否則安裝至 `sentinel-system`。會先套用 CRD 並等待 API Server 開始提供，再套用其餘物件
+4. **Flow agent**：叢集有 Cilium 時跳過（流量來自 Hubble）；否則套用 `flow-agent.yaml` 並等待 DaemonSet `sentinel-flow-agent` 就緒，見 [沒有 Cilium 的叢集](./without-cilium.md)
 
 與線上安裝程式相同，**叢集中既有的 Tetragon 或 Trivy Operator 不會被更動**。既有的 Tetragon 需要自行設定 K8s Sentinel 所需的 gRPC 位址，見 [安裝 Tetragon](./tetragon-install.md)。
 
@@ -218,7 +220,7 @@ bash uninstall.sh
 需要自行產生離線套件時（例如尚未發佈的版本），可在可連網且有 Helm 的機器上，於 K8s Sentinel 原始碼目錄執行：
 
 ```bash
-bash deploy/offline/build.sh v0.87.0
+bash deploy/offline/build.sh v0.88.0
 ```
 
 產出的兩個檔案位於 `dist/`。Tetragon 與 Trivy Operator 的 chart 版本定義在 `deploy/offline/versions.env`。

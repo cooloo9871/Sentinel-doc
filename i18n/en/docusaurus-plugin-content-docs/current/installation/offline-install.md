@@ -14,7 +14,7 @@ Every [release](https://github.com/cooloo9871/K8s_Sentinel/releases) carries two
 
 | Asset | What it is |
 |---|---|
-| `sentinel-images-<version>.txt` | Every image that release needs: K8s Sentinel, Tetragon, Trivy Operator, Trivy, and Trivy's two vulnerability databases |
+| `sentinel-images-<version>.txt` | Every image that release needs: K8s Sentinel, Tetragon, Trivy Operator, Trivy, the flow agent, and Trivy's two vulnerability databases |
 | `sentinel-offline-<version>.tar.gz` | The manifests and scripts. It holds no images, so it is small |
 
 The bundle installs the versions the image list names and no others: Tetragon and Trivy Operator are rendered from their charts when the release is built, so **the cluster side needs `kubectl` only, not Helm**.
@@ -47,12 +47,12 @@ Without Trivy's two databases in the registry, K8s Sentinel still installs and r
 
 ## Step 1: Download and Save the Images (Online Machine)
 
-Download the bundle from the release page (v0.87.0 is used below; replace it with the version you are installing):
+Download the bundle from the release page (v0.88.0 is used below; replace it with the version you are installing):
 
 ```bash
-curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.87.0/sentinel-offline-v0.87.0.tar.gz
-tar xzf sentinel-offline-v0.87.0.tar.gz
-cd sentinel-offline-v0.87.0
+curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.88.0/sentinel-offline-v0.88.0.tar.gz
+tar xzf sentinel-offline-v0.88.0.tar.gz
+cd sentinel-offline-v0.88.0
 bash mirror-images.sh save        # about 2 GB, into ./images
 ```
 
@@ -64,18 +64,19 @@ What the bundle contains:
 | `mirror-images.sh` | Saves (`save`) and pushes (`push`) the images |
 | `install.sh` | The offline installer |
 | `uninstall.sh` | The uninstaller, see [Uninstall](../uninstall.md) |
-| `manifests/` | `sentinel.yaml`, `tetragon.yaml`, `tetragon-openshift.yaml` (for OpenShift, see [Installing on OpenShift](./openshift.md)), `tetragon-grpc-policy.yaml`, `trivy-operator.yaml`, `trivy-operator-crds.yaml` |
+| `manifests/` | `sentinel.yaml`, `tetragon.yaml`, `tetragon-openshift.yaml` (for OpenShift, see [Installing on OpenShift](./openshift.md)), `tetragon-grpc-policy.yaml`, `flow-agent.yaml`, `trivy-operator.yaml`, `trivy-operator-crds.yaml` |
 | `VERSION` | The bundle's version |
 
-For v0.87.0, `images.txt` lists:
+For v0.88.0, `images.txt` lists:
 
 ```text
-ghcr.io/cooloo9871/sentinel:v0.87.0
+ghcr.io/cooloo9871/sentinel:v0.88.0
 mirror.gcr.io/aquasec/trivy:0.76.1
 mirror.gcr.io/aquasec/trivy-operator:0.36.1
 quay.io/cilium/hubble-export-stdout:v1.1.1
 quay.io/cilium/tetragon-operator:v1.8.0
 quay.io/cilium/tetragon:v1.8.0
+quay.io/netobserv/netobserv-ebpf-agent:v2.0.2-community
 # artifacts
 mirror.gcr.io/aquasec/trivy-db:2
 mirror.gcr.io/aquasec/trivy-java-db:1
@@ -108,7 +109,7 @@ It only affects the pushing machine and **does not change what the cluster trust
 | Original location | Location after the push |
 |---|---|
 | `quay.io/cilium/tetragon:v1.8.0` | `harbor.example.com/sentinel/cilium/tetragon:v1.8.0` |
-| `ghcr.io/cooloo9871/sentinel:v0.87.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.87.0` |
+| `ghcr.io/cooloo9871/sentinel:v0.88.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.88.0` |
 | `mirror.gcr.io/aquasec/trivy-db:2` | `harbor.example.com/sentinel/aquasec/trivy-db:2` |
 
 A machine that reaches both the internet and the registry can do it in one go:
@@ -140,6 +141,7 @@ The script rewrites every image in the manifests to its location in the private 
 1. **Tetragon**: skipped when a Tetragon DaemonSet exists in any namespace; otherwise `tetragon.yaml` is applied and waited for. The NetworkPolicy `tetragon-grpc` is applied afterwards
 2. **K8s Sentinel**: applies `sentinel.yaml` and waits for the Deployment
 3. **Trivy Operator**: skipped when a Trivy Operator exists in any namespace; otherwise installed into `sentinel-system`. Its CRDs are applied first and waited for until the API server serves them, then the rest
+4. **Flow agents**: skipped when the cluster runs Cilium (flows come from Hubble); otherwise `flow-agent.yaml` is applied and the DaemonSet `sentinel-flow-agent` waited for, see [Clusters Without Cilium](./without-cilium.md)
 
 As with the online installers, **a Tetragon or a Trivy Operator already in the cluster is left as it is**. An existing Tetragon needs the gRPC address K8s Sentinel requires set by you, see [Installing Tetragon](./tetragon-install.md).
 
@@ -218,7 +220,7 @@ bash uninstall.sh
 To produce a bundle yourself (for an unreleased version, say), run this from the K8s Sentinel source directory on a machine with internet access and Helm:
 
 ```bash
-bash deploy/offline/build.sh v0.87.0
+bash deploy/offline/build.sh v0.88.0
 ```
 
 The two files are written to `dist/`. The Tetragon and Trivy Operator chart versions are defined in `deploy/offline/versions.env`.
