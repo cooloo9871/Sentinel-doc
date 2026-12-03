@@ -74,6 +74,41 @@ Quarantine 的運作方式如下：
 
 ---
 
+## 隔離多久生效
+
+沒有 Cilium、以 `AdminNetworkPolicy` 隔離的叢集（OVN-Kubernetes），Pod 在加上 Label 後一到兩秒內就會被切斷。
+
+**在 Cilium 上需要 5 到 35 秒，每次的時間不同。** 這是 Cilium 的行為，K8s Sentinel 無法縮短。Cilium 的 Policy 以 *identity*（代表一組 Label 的數字）選取 Pod，因此被加上隔離 Label 的 Pod 必須先取得新的 identity，過程中 Cilium 會等待兩次：
+
+| Cilium 設定 | 預設值 | 等待的目的 |
+|---|---|---|
+| `identity-max-jitter` | `30s` | Pod 的 Label 改變後，隨機等待一段不超過此值的時間才計算新的 identity。用來在大量 Pod 同時變更 Label（例如整個 Namespace 被重新標記）時分散負載 |
+| `identity-change-grace-period` | `5s` | 新的 identity 啟用前的等待，讓其他節點都先得知這個 identity，不會把該 Pod 的流量當成未知來源丟棄 |
+
+在兩段等待結束之前，Pod 已經帶有 Label，也會列在 Quarantine 頁面上，但它的連線仍然可以通過。在 Cilium agent 的 log 中，這段等待介於 `Resolving identity labels (non-blocking)` 與 `Identity of endpoint changed` 之間，`cilium-dbg endpoint list` 在這段期間會把該 endpoint 顯示為 `waiting-for-identity`。上游在 Cilium 1.19 的預設值下量到的時間為 28 秒與 35 秒。解除隔離（Release）也有同樣的延遲。
+
+### 縮短等待時間
+
+要縮短的話，調低第一個設定。它屬於叢集的 Cilium 設定，agent 在啟動時讀取：
+
+```bash
+# Label 改變後、取得新 identity 之前的隨機等待：由預設的 30 秒改為最多 1 秒
+kubectl -n kube-system patch configmap cilium-config --type merge \
+  -p '{"data":{"identity-max-jitter":"1s"}}'
+
+# agent 在啟動時讀取 ConfigMap。重啟期間流量不會中斷，一次重啟一個節點
+kubectl -n kube-system rollout restart daemonset/cilium
+kubectl -n kube-system rollout status daemonset/cilium
+```
+
+調整後，隔離應該會在加上 Label 約 5 秒後生效（剩下的 grace period）。這個數字是上游依 Cilium 原始碼推算的，尚未實際量測。
+
+- **代價**：jitter 很小時，同時變更 Label 的 Pod 會在同一時間要求 identity。在大型叢集上重新標記一個有許多 Pod 的 Namespace，會讓 agent 與 API Server 同時承受這些負載；小型叢集則感受不到
+- **以 Helm 安裝的 Cilium**：每次 `helm upgrade` 都會重寫 ConfigMap，手動 patch 的內容會消失。請改在 release 中以 chart 的 `extraConfig` 設定：`--set extraConfig.identity-max-jitter=1s`（上游尚未實際測試這個作法）
+- **不要調整 `identity-change-grace-period`**：縮短後，尚未得知新 identity 的節點可能會丟棄該 Pod 自己的流量，而且每一次 Label 變更都會發生，不只是隔離
+
+---
+
 ## 查看與解除隔離
 
 進入「**Policies → Quarantine**」頁面可查看目前所有被隔離的 Pod，包含**由誰、在何時**執行隔離。尚未隔離任何 Pod 時，頁面會顯示「Nothing is quarantined」。

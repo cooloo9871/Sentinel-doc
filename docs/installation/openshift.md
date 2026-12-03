@@ -55,6 +55,8 @@ OpenShift 沒有 Cilium，網路相關功能由以下方式提供：
 
 **Admission Events** 需要 API Server 的 audit log，而 OpenShift 的 API Server 設定屬於平台，無法指向 K8s Sentinel。安裝程式會改為加上 audit forwarder：一個位於 control-plane 節點的 DaemonSet，讀取 API Server 寫在節點上的 audit log，並把被 Admission Policy 拒絕或警告的請求送給 K8s Sentinel，見 [設定 Audit Webhook](./audit-webhook.md#openshiftaudit-forwarder)。
 
+**Vulnerabilities** 會列出所有工作負載，包含平台自己的，而這些一開始會是 Not scanned：它們的 Image 是以叢集的 pull secret 拉取的，掃描 Job 沒有這份認證。掃描它們的方式見 [只有節點能拉取的 Image](./trivy-operator.md#只有節點能拉取的-image)。
+
 ---
 
 ## 從叢集外存取 UI

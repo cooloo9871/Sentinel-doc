@@ -74,6 +74,43 @@ There is no need to wait for a Security Event to name a pod. Click a pod on the 
 
 ---
 
+## How Soon It Takes Effect
+
+On a cluster without Cilium that quarantines with an `AdminNetworkPolicy` (OVN-Kubernetes), the pod is cut off within a second or two of the label.
+
+**On Cilium it takes between 5 and 35 seconds, a different time on each occasion.** This is Cilium's doing and K8s Sentinel cannot shorten it. A Cilium policy selects pods by *identity*, a number that stands for a set of labels, so a pod given the quarantine label must first be given a new identity. Cilium waits twice on the way:
+
+| Cilium setting | Default | What it waits for |
+|---|---|---|
+| `identity-max-jitter` | `30s` | After a pod's labels change, a random time up to this before the new identity is worked out. It spreads the load when many pods change labels at once, a relabelled namespace for one |
+| `identity-change-grace-period` | `5s` | Before the new identity is used, so that every other node has learnt of it and does not drop the pod's traffic as unknown |
+
+Until both have passed, the pod is labelled and listed as quarantined while its connections still go through. In the Cilium agent's log the wait lies between `Resolving identity labels (non-blocking)` and `Identity of endpoint changed`, and `cilium-dbg endpoint list` shows the endpoint as `waiting-for-identity` for the length of it. Upstream measured 28 and 35 seconds on Cilium 1.19 with the defaults. Release is delayed the same way.
+
+### Shortening the Wait
+
+To shorten it, lower the first of the two. It is the cluster's Cilium configuration, and the agents read it when they start:
+
+```bash
+# The random wait before a pod whose labels changed is given its new identity:
+# at most 1 second, in place of the default 30
+kubectl -n kube-system patch configmap cilium-config --type merge \
+  -p '{"data":{"identity-max-jitter":"1s"}}'
+
+# The agents read the ConfigMap at start. Traffic keeps flowing while they
+# restart, one node at a time
+kubectl -n kube-system rollout restart daemonset/cilium
+kubectl -n kube-system rollout status daemonset/cilium
+```
+
+Quarantine should then take effect about 5 seconds after the label, the grace period that remains. Upstream worked that figure out from Cilium's source and has not measured it.
+
+- **What it costs**: with little jitter, every pod whose labels change at the same moment asks for its identity at the same moment. On a large cluster, relabelling a namespace with many pods puts that load on the agents and the API server at once. On a small cluster it is not noticeable
+- **A Cilium installed with Helm** has the ConfigMap written again on every `helm upgrade`, and a patch made by hand is lost. Set it in the release instead, with the chart's `extraConfig` value: `--set extraConfig.identity-max-jitter=1s` (upstream has not tried this)
+- **Leave `identity-change-grace-period` as it is**: shortened, a pod's own traffic can be dropped by nodes that have not yet learnt its new identity, on every label change and not only a quarantine
+
+---
+
 ## Viewing and Releasing
 
 Open "**Policies → Quarantine**" to see all currently quarantined Pods, including **who asked and when**. When nothing is quarantined, the page shows "Nothing is quarantined".

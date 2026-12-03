@@ -83,6 +83,69 @@ helm upgrade trivy-operator aqua/trivy-operator \
 kubectl -n sentinel-system rollout restart deployment/trivy-operator
 ```
 
+### 只有節點能拉取的 Image
+
+掃描 Job 會自己從 Registry 取得 Image，登入時只使用被掃描工作負載的 `imagePullSecrets`。若認證存在節點上、Pod 沒有指定任何 `imagePullSecrets`，掃描 Job 會被拒絕，該工作負載會一直是 **Not scanned**：
+
+```text
+GET https://quay.io/v2/openshift-release-dev/ocp-v4.0-art-dev/manifests/sha256:...
+UNAUTHORIZED: access to the requested resource is not authorized
+```
+
+最常見的情況是 OpenShift。平台自己的 Image（`openshift-*` Namespace 中超過一百個工作負載）是以叢集的 pull secret 拉取的，它存在每個節點上，不在任何 Pod 中。Vulnerabilities 頁面會列出所有執行中的工作負載，不論能否掃描，因此全新安裝的 OpenShift 上大部分工作負載都會被計為 Not fully scanned。Trivy Operator 不會重試失敗的掃描，所以也不會再出現新的掃描 Job。
+
+要掃描這些 Image，需要把節點擁有的認證交給掃描 Job。**安裝程式不會替你做這件事**，因為這會在 `sentinel-system` 放一份 pull secret 的副本。
+
+1. 在掃描 Job 執行的 Namespace 建立叢集 pull secret 的副本：
+
+   ```bash
+   oc get secret pull-secret -n openshift-config -o jsonpath='{.data.\.dockerconfigjson}' \
+     | base64 -d > pull-secret.json
+   kubectl -n sentinel-system create secret generic platform-pull-secret \
+     --type=kubernetes.io/dockerconfigjson \
+     --from-file=.dockerconfigjson=pull-secret.json
+   rm pull-secret.json
+   ```
+
+2. 建立 `scan-credentials.yaml`，把它掛載到每個掃描 Job 中 Trivy 尋找 Registry 認證的位置。掃描 Job 以沒有 home 目錄的使用者執行，因此位置是 `/.docker/config.json`：
+
+   ```yaml
+   trivyOperator:
+     scanJobCustomVolumes:
+       - name: platform-pull-secret
+         secret:
+           secretName: platform-pull-secret
+           items:
+             - key: .dockerconfigjson
+               path: config.json
+     scanJobCustomVolumesMount:
+       - name: platform-pull-secret
+         mountPath: /.docker
+         readOnly: true
+   ```
+
+3. 加到安裝程式建立的 Helm release 中，保留其他所有設定值：
+
+   ```bash
+   helm repo add aqua https://aquasecurity.github.io/helm-charts/ --force-update
+   helm upgrade trivy-operator aqua/trivy-operator -n sentinel-system \
+     --version "$(helm list -n sentinel-system -f '^trivy-operator$' -o json | sed 's/.*"chart":"trivy-operator-\([^"]*\)".*/\1/')" \
+     --reuse-values -f scan-credentials.yaml
+   ```
+
+4. 重啟 Operator，它會重新掃描先前失敗的部分：
+
+   ```bash
+   kubectl -n sentinel-system rollout restart deployment/trivy-operator
+   ```
+
+掃描需要數分鐘，一次執行十個。K8s Sentinel 每五分鐘讀取一次報告，在 Vulnerabilities 頁面按 **Refresh** 可以立即讀取。上游在 OpenShift 4.22 上的結果：十分鐘內 Not fully scanned 的工作負載由 112 個降到 14 個，當時掃描仍在進行。
+
+- **你複製的是什麼**：這份 pull secret 會以你的帳號登入 Red Hat 的 Registry。放在 `sentinel-system` 後，能讀取該 Namespace 中 Secret 的人，以及在該 Namespace 啟動並掛載它的 Pod，都讀得到它
+- **它是一份副本**：叢集的 pull secret 變更時，請重新建立這個 Secret
+- **以離線套件安裝時**沒有 Helm release。請在 `sentinel-system` 的 ConfigMap `trivy-operator` 設定同樣的兩個值，key 為 `scanJob.customVolumes` 與 `scanJob.customVolumesMount`，內容是上面的清單改寫成 JSON，然後重啟 Operator
+- **其他把認證放在節點上的 Registry** 也用同樣的方式掃描：把它的認證放進這個 Secret
+
 ### 清除其他掃描器留下的報告
 
 曾以 chart 預設值執行過的 Operator，會替每一種掃描器都寫出報告；關閉掃描器並不會刪除已寫出的內容。這些報告不再有人讀取，也不會過期，光是 SBOM 報告就可能比全部弱點報告加起來還大。可一次清除：

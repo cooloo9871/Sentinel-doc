@@ -103,9 +103,13 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 |---|---|
 | **All namespaces** | 選擇特定 Namespace，僅顯示該 Namespace 相關的連線。清單可以搜尋，名稱會完整顯示（各頁面的 Namespace 篩選器皆同） |
 | **Pod name...** | 輸入 Pod 名稱關鍵字，快速定位特定節點 |
-| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟） |
+| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟。工作負載的 DNS 查詢仍會保留，見下方說明）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟） |
 | **Auto Layout** | 重新自動排列所有節點位置 |
 | **Refresh** | 立即重新查詢最新的連線資料 |
+
+:::note[Hide kube-system 會保留 DNS 查詢]
+開啟 `Hide kube-system` 時，工作負載的 DNS 查詢仍然會留在圖上，畫到它所查詢的 DNS Pod；被 Policy 拒絕的查詢也會顯示。該 DNS Pod 的其他連線不會顯示，只回應 kube-system 自己查詢的 DNS Pod 則維持隱藏。OpenShift 的 DNS Pod 位於 `openshift-dns`，這個 Namespace 本來就不會被隱藏。
+:::
 
 ---
 

@@ -83,6 +83,69 @@ An operator installed with an older copy of the values runs without the Trivy se
 kubectl -n sentinel-system rollout restart deployment/trivy-operator
 ```
 
+### Images Only the Nodes Can Pull
+
+A scan job fetches the image from its registry itself. It signs in with the `imagePullSecrets` of the workload it scans, and with nothing else. Where the nodes hold the credentials instead, and the pods name none, the job is refused and the workload stays **Not scanned**:
+
+```text
+GET https://quay.io/v2/openshift-release-dev/ocp-v4.0-art-dev/manifests/sha256:...
+UNAUTHORIZED: access to the requested resource is not authorized
+```
+
+OpenShift is the common case. The platform's own images, over a hundred workloads in the `openshift-*` namespaces, are pulled with the cluster's pull secret, which is on every node and in no pod. The Vulnerabilities page lists every workload that runs whether or not it could be scanned, so on a new OpenShift install most of them are counted as Not fully scanned. Trivy Operator does not try a failed scan again, which is why no more scan jobs appear.
+
+To scan them, give the scan jobs the credentials the nodes have. **The installers do not do this for you**, because it puts a copy of your pull secret in `sentinel-system`.
+
+1. Make a copy of the cluster's pull secret where the scan jobs run:
+
+   ```bash
+   oc get secret pull-secret -n openshift-config -o jsonpath='{.data.\.dockerconfigjson}' \
+     | base64 -d > pull-secret.json
+   kubectl -n sentinel-system create secret generic platform-pull-secret \
+     --type=kubernetes.io/dockerconfigjson \
+     --from-file=.dockerconfigjson=pull-secret.json
+   rm pull-secret.json
+   ```
+
+2. Write `scan-credentials.yaml`, which mounts it in every scan job where Trivy looks for registry credentials. A scan job runs as a user with no home directory, so that place is `/.docker/config.json`:
+
+   ```yaml
+   trivyOperator:
+     scanJobCustomVolumes:
+       - name: platform-pull-secret
+         secret:
+           secretName: platform-pull-secret
+           items:
+             - key: .dockerconfigjson
+               path: config.json
+     scanJobCustomVolumesMount:
+       - name: platform-pull-secret
+         mountPath: /.docker
+         readOnly: true
+   ```
+
+3. Add it to the Helm release the installer made, keeping every other value:
+
+   ```bash
+   helm repo add aqua https://aquasecurity.github.io/helm-charts/ --force-update
+   helm upgrade trivy-operator aqua/trivy-operator -n sentinel-system \
+     --version "$(helm list -n sentinel-system -f '^trivy-operator$' -o json | sed 's/.*"chart":"trivy-operator-\([^"]*\)".*/\1/')" \
+     --reuse-values -f scan-credentials.yaml
+   ```
+
+4. Restart the operator: it then scans again what failed before:
+
+   ```bash
+   kubectl -n sentinel-system rollout restart deployment/trivy-operator
+   ```
+
+The scans take some minutes, ten at a time. K8s Sentinel reads the reports every five minutes; **Refresh** on the Vulnerabilities page reads them at once. Upstream's result on OpenShift 4.22: the count of workloads not fully scanned went from 112 to 14 within ten minutes, with scans still running.
+
+- **What you are copying**: the pull secret signs in to Red Hat's registries as your account. In `sentinel-system` it can be read by whoever can read Secrets there, and by any pod started there that mounts it
+- **It is a copy**: when the cluster's pull secret changes, make the Secret again
+- **An install from the offline bundle** has no Helm release. Set the same two values on the ConfigMap `trivy-operator` in `sentinel-system`, as the keys `scanJob.customVolumes` and `scanJob.customVolumesMount`, each holding the list above written as JSON, and restart the operator
+- **Any other registry whose credentials are on the nodes** is scanned the same way: put its credentials in the Secret
+
 ### Clearing Reports Left Behind by the Other Scanners
 
 An operator that ever ran with the chart's defaults wrote reports for every scanner, and turning a scanner off does not delete what it already wrote. Nothing reads these reports any more, they never expire, and the SBOM reports alone can be larger than all the vulnerability reports put together. Clear them once:

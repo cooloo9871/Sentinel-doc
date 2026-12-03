@@ -103,9 +103,13 @@ The toolbar at the top offers:
 |---|---|
 | **All namespaces** | Show only connections involving a specific namespace. The list can be searched and shows each name whole (the same on every page's namespace filter) |
 | **Pod name...** | Search box to quickly locate a node by name |
-| **View menu** | View options: `Hide kube-system` (on by default), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default) |
+| **View menu** | View options: `Hide kube-system` (on by default; a workload's DNS lookups are kept, see the note below), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default) |
 | **Auto Layout** | Re-run the automatic layout of all nodes |
 | **Refresh** | Re-query the latest connection data immediately |
+
+:::note[Hide kube-system keeps DNS lookups]
+With `Hide kube-system` on, a workload's DNS lookups stay on the graph, drawn to the DNS pod they went to; a lookup a policy denied is shown too. Nothing else of that DNS pod is shown, and a DNS pod that answered only kube-system's own lookups stays hidden. On OpenShift the DNS pods are in `openshift-dns`, a namespace that is not hidden at all.
+:::
 
 ---
 

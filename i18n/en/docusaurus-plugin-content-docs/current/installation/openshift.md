@@ -55,6 +55,8 @@ OpenShift has no Cilium, and the network features are supplied as follows:
 
 **Admission Events** need the API server's audit log, and on OpenShift the API server's settings belong to the platform: it cannot be pointed at K8s Sentinel. The installers add audit forwarders instead, a DaemonSet on the control-plane nodes that reads the audit log the API server writes there and sends K8s Sentinel the requests an admission policy refused or warned about, see [Audit Webhook](./audit-webhook.md#openshift-audit-forwarders).
 
+**Vulnerabilities** lists every workload, the platform's own included, and those start as Not scanned: their images are pulled with the cluster's pull secret, which the scan jobs do not have. See [Images Only the Nodes Can Pull](./trivy-operator.md#images-only-the-nodes-can-pull) for how to scan them.
+
 ---
 
 ## Reaching the UI From Outside the Cluster
