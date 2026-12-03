@@ -19,7 +19,7 @@ sidebar_position: 4
 
 點擊列表頁的「**+ New YAML**」後，進入全螢幕的深色 YAML 程式碼編輯器。
 
-![YAML 編輯器](/img/features/yaml-editor/open.png)
+![YAML 編輯器](/img/v0.93/features/yaml-editor/open.png)
 
 **使用方式：**
 

@@ -14,7 +14,7 @@ Quarantine gives you one-click Pod network isolation for incident response. When
 
 ## How It Works
 
-![Quarantine page](/img/features/quarantine/page.png)
+![Quarantine page](/img/v0.93/features/quarantine/page.png)
 
 Quarantine behaves as follows:
 
@@ -32,11 +32,11 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 1. Find the security event for the suspicious behavior and click the row to expand its detail panel
 2. Click the "**Quarantine this pod**" button at the bottom right of the panel
 
-![Quarantine button in a Security Event detail](/img/features/quarantine/event-quarantine.png)
+![Quarantine button in a Security Event detail](/img/v0.93/features/quarantine/event-quarantine.png)
 
 3. A confirmation dialog restates the impact: the Pod loses all network access; the container keeps running, so anything it serves stops
 
-![Quarantine confirmation dialog](/img/features/quarantine/confirm-dialog.png)
+![Quarantine confirmation dialog](/img/v0.93/features/quarantine/confirm-dialog.png)
 
 4. Click "**Quarantine**" to confirm - the Pod is isolated immediately
 
@@ -44,7 +44,7 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 
 There is no need to wait for a Security Event to name a pod. Click a pod on the [Network Topology](./network-topology.md) and its **Pod Detail** panel offers the same **Quarantine this pod** button: for a pod seen connecting out, or being reached from outside.
 
-![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/features/quarantine/topology-quarantine.png)
+![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/v0.93/features/quarantine/topology-quarantine.png)
 
 - It asks first, naming the namespace and pod
 - Once confirmed, the node turns red with a lock at once, and the panel says "This pod is quarantined. Release it from the Quarantine page."

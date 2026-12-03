@@ -16,7 +16,7 @@ The Syslog page lets you configure forwarding of Security Events and Admission E
 
 Navigate to **"Settings → Syslog"** to see all configured syslog forwarding rules.
 
-![Syslog page](/img/features/syslog/overview.png)
+![Syslog page](/img/v0.93/features/syslog/overview.png)
 
 ---
 
@@ -24,7 +24,7 @@ Navigate to **"Settings → Syslog"** to see all configured syslog forwarding ru
 
 Click **"+ New Config"** in the top-right corner to open the configuration page.
 
-![New syslog config form](/img/features/syslog/new-config.png)
+![New syslog config form](/img/v0.93/features/syslog/new-config.png)
 
 **Form fields:**
 

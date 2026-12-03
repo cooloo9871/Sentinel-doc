@@ -24,13 +24,13 @@ The limit is enforced by the server on **every request and event stream**, not b
 
 Under **Settings → Users**, click **+ New User**, choose **Selected namespaces** under **Access** and tick the namespaces. At least one namespace has to be ticked, or the account cannot be created.
 
-![Access on the New User form](/img/features/users/new-user.png)
+![Access on the New User form](/img/v0.93/features/users/new-user.png)
 
 ### For an Existing Account
 
 In the user list, click **Access** on the account, choose **Whole cluster** or **Selected namespaces**, then **Save**.
 
-![Access dialog](/img/features/users/access-dialog.png)
+![Access dialog](/img/v0.93/features/users/access-dialog.png)
 
 - The change **takes effect at once**, including in a session the account already has open; no new login is needed
 - A limited account's namespaces are shown as badges beside its name in the user list

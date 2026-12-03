@@ -12,7 +12,7 @@ The form editor provides a graphical interface for configuring the three section
 
 Click "**+ New Policy**" on the Tracing Policy list page to open the form editor; click "**Edit**" on an existing policy to edit it in form mode. If you prefer writing YAML directly, use "**+ New YAML**" instead (see [YAML Editor](./yaml-editor.md)).
 
-![TracingPolicy form editor](/img/features/policy/create.png)
+![TracingPolicy form editor](/img/v0.93/features/policy/create.png)
 
 :::note
 Pod **network access rules** are not part of the TracingPolicy form - they are managed by [Network Policy](./network-policy.md) (Cilium Network Policy). The one exception: **process-bound network control** (e.g. "kill any binary outside an allow-list the moment it opens an outbound connection") cannot be expressed in CNP, which judges by workload identity and cannot distinguish processes inside a pod. Such a `tcp_connect` kprobe can be written in the [YAML editor](./yaml-editor.md); a policy carrying network kprobes opens as YAML on edit so a form save cannot drop those rules.

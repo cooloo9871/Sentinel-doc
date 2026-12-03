@@ -8,13 +8,13 @@ sidebar_position: 16
 
 ## About This Feature
 
-The Event Retention page lets administrators configure data retention policies for Security Events and Admission Events. You can set the maximum number of events stored (by count) and the automatic cleanup period (TTL in days) to balance storage usage against audit requirements.
+The Event Retention page lets administrators configure data retention policies for Security Events and Admission Events. You can set the maximum number of events stored (by count) and the automatic cleanup period (TTL in days) to balance storage usage against audit requirements. How many days of Network Topology history are kept is set here too.
 
 ---
 
 ## Settings Page
 
-Navigate to **"Settings → Event Retention"** to access the retention configuration, which is divided into two tabs.
+Navigate to **"Settings → Event Retention"** to access the retention configuration, which is divided into three tabs: **Security Events**, **Admission Events** and **Network Topology**.
 
 ![Event Retention settings page](/img/features/retention/overview.png)
 
@@ -37,6 +37,20 @@ Click **"Save"** to apply the settings. The page shows a **Total capacity** summ
 ## Admission Events Retention
 
 Switch to the **"Admission Events"** tab to configure retention for ValidatingAdmissionPolicy violation events. Unlike Security Events, this is a **single event cap** (not split by severity, default 500) plus a TTL, and the TTL range is **1 to 365 days** (default 30).
+
+---
+
+## Network Topology Retention
+
+The **Network Topology** tab sets how many days of [Network Topology history](./network-topology.md#looking-at-the-past) are kept.
+
+![Network Topology Retention](/img/features/retention/topology.png)
+
+| Setting | Description | Default | Range |
+|---|---|---|---|
+| **TTL (days)** | How many days of connection history are kept; hourly files past it are removed | 7 | 1 – 7 days |
+
+Click **Save** to store it. The history is in `topology-history/` in the data directory and needs [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.
 
 ---
 

@@ -46,7 +46,7 @@ kubectl -n kube-system delete rolebinding,role sentinel-tetragon-exec
 
 進入「**Behavior Discovery**」頁面後，觀察結果會依 Namespace 分組，以卡片網格形式呈現，每張卡片代表一個工作負載。
 
-![Behavior Discovery 頁面](/img/features/discovery/overview.png)
+![Behavior Discovery 頁面](/img/v0.93/features/discovery/overview.png)
 
 **頁面元素說明：**
 
@@ -73,7 +73,7 @@ kubectl -n kube-system delete rolebinding,role sentinel-tetragon-exec
 
 確認工作負載的行為摘要符合預期後，可直接從 Behavior Discovery 頁面一鍵產生 TracingPolicy。
 
-![Create Policy 按鈕](/img/features/discovery/generate-policy.png)
+![Create Policy 按鈕](/img/v0.93/features/discovery/generate-policy.png)
 
 **操作步驟：**
 

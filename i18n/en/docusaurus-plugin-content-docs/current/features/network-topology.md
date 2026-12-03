@@ -63,6 +63,34 @@ Limits: a connection opened before K8s Sentinel started is the node's until it i
 
 ---
 
+## Looking at the Past
+
+The live graph keeps the last 15 minutes, and a denial nobody was watching for is gone with it. K8s Sentinel also keeps every connection by the hour, allowed and denied alike, and the first control in the toolbar chooses between **Live** and a stretch of the past: `Last hour`, `Last 6 hours`, `Last 24 hours`, `Last 3 days`, `Last 7 days`.
+
+![The time range menu](/img/features/network-topology/range.png)
+
+The past differs from the live graph in a few ways:
+
+- **A pod that no longer exists is still drawn**, with a dashed border and faded text, and the address it had. The legend gains **Deleted**. Such a pod's detail panel has no Quarantine button
+- **A pair that was denied at any time in the period is drawn as denied**, with the policy that denied it as it was worked out at the time. Finding a refusal nobody was watching for is what looking back is for
+- **It is not refreshed on its own**, only when you click **Refresh**. A connection's detail gains **Last seen**
+- When the period holds no connections, the page says `No connections were recorded in this period.`
+
+![The graph for Last hour: deleted scan pods and a connection's Last seen](/img/features/network-topology/history.png)
+
+| Item | Description |
+|---|---|
+| **Periods are whole hours** | `Last hour` reaches back to the start of the hour before, so it covers between one and two hours |
+| **Days kept** | Set under **Settings → Event Retention → Network Topology**: 7 by default and at most, 1 at least, see [Event Retention](./event-retention.md#network-topology-retention) |
+| **Where it is stored** | `topology-history/` in K8s Sentinel's data directory, one compressed file an hour. With the default `emptyDir` it is lost when the pod is replaced, an upgrade included, so keeping days of it needs a [PersistentVolume](../installation/persistent-storage.md) |
+| **Size** | Tens of kilobytes an hour on a small cluster; it grows with the number of pods that talk to each other, and with pods that come and go. An hour records at most 50,000 pairs and takes no new ones past that |
+
+:::note
+Upstream read the history for the last hour only; a week of it on a large cluster has not been timed.
+:::
+
+---
+
 ## Pod Detail and Quarantine
 
 Click any pod node to open the **Pod Detail** panel on the right, with the pod's name, namespace, IP and the ways in from outside the cluster. An Admin can quarantine the pod straight from this panel with **Quarantine this pod**; see [Quarantine](./quarantine.md).
@@ -101,9 +129,10 @@ The toolbar at the top offers:
 
 | Element | Description |
 |---|---|
+| **Live** | The time range: the live graph, or a stretch of the past, see [Looking at the Past](#looking-at-the-past) |
 | **All namespaces** | Show only connections involving a specific namespace. The list can be searched and shows each name whole (the same on every page's namespace filter) |
 | **Pod name...** | Search box to quickly locate a node by name |
-| **View menu** | View options: `Hide kube-system` (on by default; a workload's DNS lookups are kept, see the note below), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default) |
+| **View menu** | View options: `Hide kube-system` (on by default; a workload's DNS lookups are kept, see the note below), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default; it applies to Live only) |
 | **Auto Layout** | Re-run the automatic layout of all nodes |
 | **Refresh** | Re-query the latest connection data immediately |
 

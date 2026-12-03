@@ -41,15 +41,16 @@ K8s Sentinel 提供三種安裝方式，可依據使用場景與需求選擇最�
 - **叢集無法連上網際網路**時使用 [離線安裝](./offline-install.md)：先把 Image 搬到私有 Registry，再以離線套件安裝。
 :::
 
-## 升級到 v0.93
+## 升級到 v0.94
 
-從 v0.92 升級只需要更新 Image，沒有資料移轉。不是 OpenShift 的叢集沒有任何改變，Admission Events 仍以 API Server 的 audit webhook 取得。
+從 v0.93 升級只需要更新 Image，沒有資料移轉，也不需要重新套用 `deploy/sentinel.yaml`。
 
-- **OpenShift 上的 Admission Events 改由 audit forwarder 提供完整內容**：先前在 OpenShift 上只能看到會產生 Warning Event 的違規。既有的 OpenShift 安裝請執行 `kubectl apply -f deploy/audit-forwarder.yaml`，見 [設定 Audit Webhook](./audit-webhook.md#openshiftaudit-forwarder)。forwarder 從 log 的結尾開始讀，沒有 forwarder 期間被拒絕的請求不會補送
-- audit 端點可以讀取 `EventList`、JSON 陣列，或每行一筆的事件
-- K8s Sentinel 自己的 agent 使用的 Port（9443）在安裝了 flow agent 或 audit forwarder 時才會開啟
+- **Network Topology 可以查看過去的連線**，見 [Network Topology](../features/network-topology.md#查看過去的連線)。歷史從升級後開始累積，存放在資料目錄的 `topology-history/`：使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](./persistent-storage.md)
+- **Templates 分為三種**（Tracing Policy、Admission Policy、Network Policy），頁面名稱由 Policy Templates 改為 Templates，在側邊欄中位於 Quarantine 上方。既有的自訂範本會依 YAML 的 `kind` 自動歸類，不需要調整
+- **角色的 Templates 權限改為跟著各種 Policy**：先前 Templates 只屬於 Tracing Policy。升級後，只能查看 Network Policy 或 Admission Policy 的角色也會看到 Templates 頁面（只有它能查看的種類），見 [角色與權限](../features/roles.md)
+- Vulnerabilities 的搜尋框可以輸入弱點編號
 
-從 v0.92 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
+從 v0.93 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

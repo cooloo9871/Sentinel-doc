@@ -12,7 +12,7 @@ sidebar_position: 3
 
 點擊 Tracing Policy 列表頁的「**+ New Policy**」即進入表單編輯器；點擊既有 Policy 的「**Edit**」則以表單模式編輯該 Policy。若偏好直接撰寫 YAML，請改用「**+ New YAML**」（見 [YAML 編輯器](./yaml-editor.md)）。
 
-![TracingPolicy 表單編輯器](/img/features/policy/create.png)
+![TracingPolicy 表單編輯器](/img/v0.93/features/policy/create.png)
 
 :::note
 Pod 的**網路存取規則**不在 TracingPolicy 表單中，由 [Network Policy](./network-policy.md)（Cilium Network Policy）統一管理。唯一的例外：**綁定行程上下文的網路控制**（例如「非白名單內的 binary 一發起對外連線就終止」）是 CNP 無法表達的（CNP 以工作負載身分判斷，無法區分 Pod 內的行程），這類 `tcp_connect` kprobe 可透過 [YAML 編輯器](./yaml-editor.md)撰寫；含網路 kprobe 的 Policy 在編輯時會以 YAML 模式開啟，避免表單儲存時遺失規則。
@@ -40,7 +40,7 @@ Pod 的**網路存取規則**不在 TracingPolicy 表單中，由 [Network Polic
 
 Containers 區段位於 Pod Selector 下方，用來指定 Policy 要套用到 Pod 中的哪些容器。
 
-![表單的 Containers 區段](/img/features/policy/containers.png)
+![表單的 Containers 區段](/img/v0.93/features/policy/containers.png)
 
 - 點擊「**+ Add Container**」後，從清單選擇容器，可新增多個；「**Remove**」移除。清單列出 Pod Selector 目前選到的 Pod 所擁有的容器（包含 init container）；選不到任何 Pod 時改為自行輸入名稱。所有容器都已選完時，按鈕會停用
 - 沒有指定任何容器時顯示 `All containers`，Policy 套用到所選 Pod 的**每一個容器**，包含 sidecar、由 webhook 加入的容器與 init container。這些容器全部以同一組規則檢查，因此 Process 白名單必須列出每一個容器會執行的程式

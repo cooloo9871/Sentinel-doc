@@ -12,7 +12,7 @@ sidebar_position: 3
 
 點擊 Tracing Policy 列表頁的「**+ New Policy**」即進入表單編輯器；點擊既有 Policy 的「**Edit**」則以表單模式編輯該 Policy。若偏好直接撰寫 YAML，請改用「**+ New YAML**」（見 [YAML 編輯器](./yaml-editor.md)）。
 
-![TracingPolicy 表單編輯器](/img/features/policy/create.png)
+![TracingPolicy 表單編輯器](/img/v0.93/features/policy/create.png)
 
 :::note
 Pod 的**網路存取規則**不在 TracingPolicy 表單中，由 [Network Policy](./network-policy.md)（Cilium Network Policy）統一管理。唯一的例外：**綁定行程上下文的網路控制**（例如「非白名單內的 binary 一發起對外連線就終止」）是 CNP 無法表達的（CNP 以工作負載身分判斷，無法區分 Pod 內的行程），這類 `tcp_connect` kprobe 可透過 [YAML 編輯器](./yaml-editor.md)撰寫；含網路 kprobe 的 Policy 在編輯時會以 YAML 模式開啟，避免表單儲存時遺失規則。

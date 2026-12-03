@@ -18,7 +18,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 進入「**Network Topology**」頁面後，叢集內已觀察到的網路連線會自動以節點圖形式呈現。圖上顯示的是**最近 15 分鐘視窗內**的即時流量：停止的連線會從圖上消失，恢復後重新出現。開啟 Auto refresh 時每 60 秒靜默更新（不會閃爍或重置視角）。
 
-![Network Topology 總覽](/img/features/network-topology/overview.png)
+![Network Topology 總覽](/img/v0.93/features/network-topology/overview.png)
 
 **節點與圖例說明**（圖例只列出畫面上實際出現的類型）：
 
@@ -44,7 +44,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 點擊任一條邊線，右側會開啟 **Connection Detail** 面板，顯示該連線的完整資訊：
 
-![Connection Detail 面板](/img/features/network-topology/connection-detail.png)
+![Connection Detail 面板](/img/v0.93/features/network-topology/connection-detail.png)
 
 | 欄位 | 說明 |
 |---|---|
@@ -60,7 +60,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 標示依據的是**每個 Pod 自己正在執行的 Image**：仍在執行舊的、未掃描 Image 的 Pod，不會因為新版 Image 的掃描結果而被標示。完整的弱點清單見 [工作負載弱點](./vulnerabilities.md)。
 
-![帶弱點標示的 Pod 與詳情面板](/img/features/network-topology/vulnerability-marker.png)
+![帶弱點標示的 Pod 與詳情面板](/img/v0.93/features/network-topology/vulnerability-marker.png)
 
 畫面上有這類 Pod 時，圖例會多出「Critical CVEs」一項。
 

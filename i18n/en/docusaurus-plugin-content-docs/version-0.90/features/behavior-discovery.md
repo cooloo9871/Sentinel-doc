@@ -46,7 +46,7 @@ Everything else keeps working. Those processes are then listed by the file the k
 
 Navigate to the **"Behavior Discovery"** page. Observation results are grouped by namespace and displayed as a card grid, with each card representing a workload.
 
-![Behavior Discovery page](/img/features/discovery/overview.png)
+![Behavior Discovery page](/img/v0.93/features/discovery/overview.png)
 
 **Page elements:**
 
@@ -73,7 +73,7 @@ Each card contains:
 
 After confirming that the workload behavior summary matches expectations, you can generate a TracingPolicy directly from the Behavior Discovery page with one click.
 
-![Create Policy button](/img/features/discovery/generate-policy.png)
+![Create Policy button](/img/v0.93/features/discovery/generate-policy.png)
 
 **Steps:**
 

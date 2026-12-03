@@ -16,7 +16,7 @@ The Alerts page lets you configure **webhook alert rules** that trigger when Sec
 
 Navigate to **"Settings → Alerts"** to see all configured alert rules.
 
-![Alerts page](/img/features/alerts/overview.png)
+![Alerts page](/img/v0.93/features/alerts/overview.png)
 
 Viewers and the log see only the **host** of a webhook URL; the full URL (including any token in it) is visible to Admins only.
 
@@ -26,7 +26,7 @@ Viewers and the log see only the **host** of a webhook URL; the full URL (includ
 
 Click **"+ New Rule"** in the top-right corner to open the rule creation page.
 
-![New alert rule form](/img/features/alerts/new-rule.png)
+![New alert rule form](/img/v0.93/features/alerts/new-rule.png)
 
 **Form fields:**
 

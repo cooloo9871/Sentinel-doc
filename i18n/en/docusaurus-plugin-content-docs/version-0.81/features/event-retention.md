@@ -16,7 +16,7 @@ The Event Retention page lets administrators configure data retention policies f
 
 Navigate to **"Settings → Event Retention"** to access the retention configuration, which is divided into two tabs.
 
-![Event Retention settings page](/img/features/retention/overview.png)
+![Event Retention settings page](/img/v0.93/features/retention/overview.png)
 
 ---
 

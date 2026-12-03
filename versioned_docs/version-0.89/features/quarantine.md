@@ -14,7 +14,7 @@ Quarantine 提供事件應變（Incident Response）時的一鍵 Pod 網路隔�
 
 ## 隔離機制
 
-![Quarantine 頁面](/img/features/quarantine/page.png)
+![Quarantine 頁面](/img/v0.93/features/quarantine/page.png)
 
 Quarantine 的運作方式如下：
 
@@ -52,11 +52,11 @@ Quarantine 的運作方式如下：
 1. 找到可疑行為對應的安全事件，點擊該列展開詳細資訊面板
 2. 點擊面板右下角的「**Quarantine this pod**」按鈕
 
-![Security Events 事件詳情中的 Quarantine 按鈕](/img/features/quarantine/event-quarantine.png)
+![Security Events 事件詳情中的 Quarantine 按鈕](/img/v0.93/features/quarantine/event-quarantine.png)
 
 3. 確認對話框會再次說明隔離的影響：該 Pod 將失去所有網路存取；容器持續運行，因此它對外提供的服務將中斷
 
-![Quarantine 確認對話框](/img/features/quarantine/confirm-dialog.png)
+![Quarantine 確認對話框](/img/v0.93/features/quarantine/confirm-dialog.png)
 
 4. 點擊「**Quarantine**」確認執行，該 Pod 立即被網路隔離
 
@@ -64,7 +64,7 @@ Quarantine 的運作方式如下：
 
 不必等到有安全事件指出某個 Pod。在 [Network Topology](./network-topology.md) 上點擊 Pod，右側的 **Pod Detail** 面板同樣提供「**Quarantine this pod**」按鈕，適合用在看到某個 Pod 正在對外連線，或正被外部連入的時候。
 
-![Network Topology 的 Pod Detail 面板與 Quarantine this pod 按鈕](/img/features/quarantine/topology-quarantine.png)
+![Network Topology 的 Pod Detail 面板與 Quarantine this pod 按鈕](/img/v0.93/features/quarantine/topology-quarantine.png)
 
 - 會先以確認對話框詢問，並列出 Namespace 與 Pod 名稱
 - 確認後節點立即變成紅框並帶鎖頭圖示，面板顯示「This pod is quarantined. Release it from the Quarantine page.」

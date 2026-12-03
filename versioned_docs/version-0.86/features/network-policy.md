@@ -29,7 +29,7 @@ Pod 的網路存取控制由 Network Policy 負責，TracingPolicy 表單沒有�
 
 進入「**Policies → Network Policy**」頁面後，所有已建立的 Network Policy 會以表格形式列出。
 
-![Network Policy 列表頁](/img/features/network-policy/list.png)
+![Network Policy 列表頁](/img/v0.93/features/network-policy/list.png)
 
 **表格欄位說明：**
 
@@ -55,7 +55,7 @@ Scope 的 `cluster`、Default Deny 的方向以灰色標籤顯示，因為它們
 
 點擊「**+ New Policy**」按鈕進入圖形化建立頁面，先在 **Kind** 選擇 `Cilium` 或 `Native`。左側為表單、右側為 **Generated YAML** 即時預覽（視窗較窄時兩者上下排列）。以下為 Cilium 的表單。
 
-![建立 Network Policy 表單](/img/features/network-policy/new-form.png)
+![建立 Network Policy 表單](/img/v0.93/features/network-policy/new-form.png)
 
 ### 基本欄位
 

@@ -43,7 +43,7 @@ Trivy Operator 只會查看叢集內的工作負載，因此這裡的掃描由 *
 
 點擊「**Save**」後，該 Registry 會立即開始第一次掃描。
 
-![Add Registry 表單與 Test filters 結果](/img/features/registries/new.png)
+![Add Registry 表單與 Test filters 結果](/img/v0.93/features/registries/new.png)
 
 ### 使用自有 CA 簽發憑證的 Registry
 
@@ -81,7 +81,7 @@ Filters 的格式是 `repository` 或 `repository:tag`，以 `*` 作為萬用字
 
 ## 查看結果
 
-![Registries 列表](/img/features/registries/list.png)
+![Registries 列表](/img/v0.93/features/registries/list.png)
 
 Registries 列表欄位為 `Registry`、`Filters`、`Schedule`、`Last scan`、`Images`、`Critical`、`High`、`Failed`，每列提供 **Scan now**、**Edit**、**Delete**。
 
@@ -91,9 +91,9 @@ Registries 列表欄位為 `Registry`、`Filters`、`Schedule`、`Last scan`、`
 - **Search image...** 搜尋；**Severity** 與 **Show only**（`Fix available`、`Scan failed`）篩選
 - **Export CSV** 匯出
 
-![單一 Registry 的 Image 掃描結果](/img/features/registries/detail.png)
+![單一 Registry 的 Image 掃描結果](/img/v0.93/features/registries/detail.png)
 
-![展開 Image 的弱點明細](/img/features/registries/image-expanded.png)
+![展開 Image 的弱點明細](/img/v0.93/features/registries/image-expanded.png)
 
 ### 掃描失敗不等於乾淨
 

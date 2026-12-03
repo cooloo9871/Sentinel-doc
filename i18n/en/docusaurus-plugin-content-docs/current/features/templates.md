@@ -1,79 +1,123 @@
 ---
 id: templates
-title: Policy Templates
+title: Templates
 sidebar_position: 7
 ---
 
-# Policy Templates
+# Templates
 
 ## About This Feature
 
-Policy Templates is a library of pre-defined TracingPolicy templates, including built-in common security policy templates and user-created custom templates. With Templates, you can apply validated policy definitions with one click to quickly deploy security monitoring rules - no need to write YAML from scratch.
+**Policies → Templates** is the library of policy templates: the built-in ones and the custom ones you make. A template is stored in K8s Sentinel and reaches the cluster only when you create a policy from it.
+
+There are three kinds of template, each under its own tab:
+
+| Tab | YAML it holds |
+|---|---|
+| **Tracing Policy** | `TracingPolicy`, `TracingPolicyNamespaced` |
+| **Admission Policy** | `ValidatingAdmissionPolicy`, `ValidatingAdmissionPolicyBinding` |
+| **Network Policy** | `CiliumNetworkPolicy`, `CiliumClusterwideNetworkPolicy`, the Kubernetes `NetworkPolicy` |
+
+A template is **filed by the `kind` of its YAML**, not by a choice of yours, so it is always under the kind of policy it would create. YAML of any other kind is refused.
 
 ---
 
 ## Viewing the Template List
 
-Navigate to the **"Templates"** page to see all available templates displayed as cards.
+The page shows the templates of the current tab as cards. The built-in templates are under **Tracing Policy**; the Admission Policy and Network Policy tabs hold custom templates only.
 
-![Templates list page](/img/features/templates/list.png)
-
-Each template card contains:
+![The Tracing Policy tab of Templates](/img/features/templates/list.png)
 
 | Element | Description |
 |---|---|
-| **Template name** | Display name of the template, briefly describing its purpose |
-| **Tags** | Labels categorizing the template's use case (e.g., `cluster-wide`, `process`, `monitoring`) |
-| **Description** | Brief explanation of what this template does and when to use it |
-| **YAML preview** | Shows the first few lines of the template YAML for a quick glance |
-| **Use Template** | Create a new TracingPolicy immediately using this template |
-| **View YAML** | View the complete YAML definition of this template |
+| **Name and tags** | The template's display name and its tags (for example `cluster-wide`, `process`, `monitoring`). A custom template also carries a purple **Custom** tag |
+| **Description** | What the template is for |
+| **YAML preview** | The first lines of the template's YAML |
+| **Use Template** | Creates a policy from the template, see below |
+| **View YAML** | Built-in templates: shows the whole YAML |
+| **Open in Editor** / **Delete** | Custom templates: edit the YAML, or delete the template |
+| **Search by name...** | Searches by name |
+| **All scopes** | Filters by scope (cluster-wide or namespaced). An admission policy is always the cluster's, so that tab has no such filter |
+
+![Custom templates under the Network Policy tab](/img/features/templates/network.png)
 
 ---
 
-## Creating a Policy from a Template
+## Creating a Policy From a Template
 
-Click the **"Use Template"** button on a template card to open a confirmation dialog.
+Click **Use Template** on a card. What follows depends on the kind of template.
+
+### Tracing Policy Templates
+
+A dialog opens and the policy is created on the spot:
 
 ![Use Template dialog](/img/features/templates/use-dialog.png)
 
-**Steps:**
+1. Enter a **Policy Name** that follows Kubernetes naming rules (lowercase letters, digits and hyphens)
+2. Click **Create**
 
-1. The system auto-generates a Policy Name (format: `<template-name>-<random-suffix>`)
-2. Optionally edit the Policy Name - must follow Kubernetes naming conventions (lowercase letters, numbers, and hyphens)
-3. Click **"Create"** to complete
+K8s Sentinel takes the template's YAML, replaces `metadata.name` with the name you entered, and creates the TracingPolicy in the cluster. It then appears in the Tracing Policy list.
 
-**How it works:** K8s Sentinel uses the template's YAML structure as a base, replaces `metadata.name` with the Policy Name you entered, and creates the corresponding TracingPolicy resource in the cluster via the Kubernetes API Server. The newly created Policy will appear on the TracingPolicy list page.
+### Admission Policy and Network Policy Templates
+
+Nothing is created yet: you are taken to that policy's own YAML editor, opened on the template's text. Review or change it and click **Apply**; it is applied with that page's own checks.
+
+| The template's `kind` | The page that opens |
+|---|---|
+| `ValidatingAdmissionPolicy` | New YAML of Admission Policy |
+| `ValidatingAdmissionPolicyBinding` | New YAML of Admission Policy Bindings |
+| `CiliumNetworkPolicy`, `CiliumClusterwideNetworkPolicy`, `NetworkPolicy` | New YAML of Network Policy |
+
+![The YAML editor opened from a Network Policy template](/img/features/templates/use-network.png)
 
 ---
 
-## Viewing Template YAML
+## Viewing a Template's YAML
 
-Click the **"View YAML"** link at the bottom of a template card to open the full YAML view page.
+Click **View YAML** at the bottom of a built-in template's card to see its whole YAML. **Cancel** goes back to the list.
 
-![View YAML page](/img/features/templates/view-yaml.png)
-
-This page displays the complete TracingPolicy YAML definition with syntax highlighting, making it easy to understand the full configuration of the template or use it as a reference when writing your own YAML. Click **"← Back"** to return to the template list.
+![View Template page](/img/features/templates/view-yaml.png)
 
 ---
 
 ## Creating a Custom Template
 
-Click the **"+ New Template"** button in the top-right corner of the page to expand the custom template creation form.
+Click **+ New Template** at the top right of the page.
 
-![New custom template form](/img/features/templates/new-form.png)
-
-**Form fields:**
+![New Template form](/img/features/templates/new-form.png)
 
 | Field | Required | Description |
 |---|---|---|
-| **Name** | ✅ | Display name for the template; use a meaningful, descriptive name |
-| **Tags** | - | Comma-separated labels for categorization and quick identification (e.g., `namespace, process`) |
-| **Description** | - | Explains the template's purpose to help team members understand when to use it |
-| **YAML** | ✅ | Complete TracingPolicy YAML definition, must comply with the `cilium.io/v1alpha1` schema |
+| **Name** | ✅ | The template's display name |
+| **Tags** | - | Comma-separated tags (for example `namespace, process`) |
+| **Description** | - | What the template is for |
+| **YAML** | ✅ | The whole policy YAML, of one of the kinds in the table above |
 
-Click **"Apply"** to save. The custom template will appear in the template list for future reuse.
+Click **Apply** to save. The form has no field for the kind: once saved, the page switches to the tab the template was filed under.
+
+YAML that is none of those kinds is refused with:
+
+```text
+the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPolicy or its binding
+```
 
 :::tip
-Before creating a custom template, design and test your policy in the TracingPolicy page using the Form Editor or YAML Editor first. Once you confirm the rules are correct, save it as a template - this ensures the template YAML is valid before sharing it with your team.
+Before saving a custom template, design and test the policy on its own page first, so the template holds YAML that is known to work.
 :::
+
+---
+
+## Permissions
+
+A template's permissions follow the kind of policy it belongs to, see [Roles and Permissions](./roles.md):
+
+- A role that can **View** a kind of policy sees that kind's tab; one that can **Manage** it can add, change and delete those templates
+- A role that sees only one kind of policy is shown no tab bar
+- Saving a template of a kind the role does not manage is refused with `your role does not manage this kind of policy`
+- An [account limited to namespaces](./namespace-access.md) can read templates and create policies from them, but cannot add, change or delete templates
+
+---
+
+## Storage
+
+Custom templates are kept in K8s Sentinel's data directory and need [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.

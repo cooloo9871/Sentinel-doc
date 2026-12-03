@@ -10,7 +10,7 @@ sidebar_position: 5
 
 ## 登入畫面
 
-![K8s Sentinel 登入畫面](/img/access/login.png)
+![K8s Sentinel 登入畫面](/img/v0.93/access/login.png)
 
 ## 預設帳號密碼
 
@@ -27,7 +27,7 @@ sidebar_position: 5
 
 以預設的 `admin` / `admin` 首次登入時，系統會**強制要求先設定新密碼**才能進入主控台：
 
-![首次登入強制變更密碼](/img/access/first-login.png)
+![首次登入強制變更密碼](/img/v0.93/access/first-login.png)
 
 | 欄位 | 說明 |
 |---|---|

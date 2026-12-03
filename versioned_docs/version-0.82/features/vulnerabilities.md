@@ -18,7 +18,7 @@ sidebar_position: 11
 
 ## 列表的排序與判讀
 
-![Vulnerabilities Workloads 列表](/img/features/vulnerabilities/workloads.png)
+![Vulnerabilities Workloads 列表](/img/v0.93/features/vulnerabilities/workloads.png)
 
 列表上方的摘要列顯示工作負載總數、Critical 與 High 弱點總數，以及「critical and exposed」的工作負載數。工作負載有多個 Image 時，`Image` 欄顯示第一個並標示「+N more」。
 
@@ -62,7 +62,7 @@ Image 必須相同：相同的 repository 與 tag（或 digest）；若取自其
 
 若展開當下報告無法讀取（Trivy Operator 每次重新掃描都會改寫報告），該列會明確說明，而不是顯示成沒有弱點；按 **Refresh** 重試即可。
 
-![展開工作負載的弱點明細](/img/features/vulnerabilities/workload-expanded.png)
+![展開工作負載的弱點明細](/img/v0.93/features/vulnerabilities/workload-expanded.png)
 
 ---
 

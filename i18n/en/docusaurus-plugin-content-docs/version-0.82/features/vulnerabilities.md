@@ -18,7 +18,7 @@ This page only **presents and orders** results and does not block deployments by
 
 ## Ordering and Reading the List
 
-![Vulnerabilities Workloads list](/img/features/vulnerabilities/workloads.png)
+![Vulnerabilities Workloads list](/img/v0.93/features/vulnerabilities/workloads.png)
 
 The summary line above the list shows the number of workloads, the Critical and High totals, and the number of workloads that are "critical and exposed". When a workload has several images, the `Image` column shows the first one with "+N more".
 
@@ -62,7 +62,7 @@ The image has to be the same: same repository and tag (or digest); when the repo
 
 If a report cannot be read at the moment you expand the row (Trivy Operator rewrites the report on every rescan), the row says so explicitly instead of showing no findings; click **Refresh** to retry.
 
-![Expanded workload findings](/img/features/vulnerabilities/workload-expanded.png)
+![Expanded workload findings](/img/v0.93/features/vulnerabilities/workload-expanded.png)
 
 ---
 

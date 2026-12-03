@@ -24,7 +24,7 @@ K8s Sentinel 後端透過各節點 Tetragon Agent 的 **gRPC `GetEvents` 串流*
 
 進入「**Security Events**」頁面後，事件會以時間倒序列出，最新事件顯示於最上方。
 
-![Security Events 頁面](/img/features/notifications/list.png)
+![Security Events 頁面](/img/v0.93/features/notifications/list.png)
 
 **頁面頂部工具列說明：**
 
@@ -65,7 +65,7 @@ K8s Sentinel 後端透過各節點 Tetragon Agent 的 **gRPC `GetEvents` 串流*
 
 **點擊任意事件列**可展開該事件的詳細資訊面板：
 
-![事件詳細資訊面板](/img/features/notifications/detail.png)
+![事件詳細資訊面板](/img/v0.93/features/notifications/detail.png)
 
 詳細面板包含 **Binary**（完整執行檔路徑與參數）、**Parent**（父行程完整指令）、**User**（執行者與 uid）、**Namespace**、**Pod / Container**、**Policy**、**Function**（觸發的 Kernel 函式，例如 `__x64_sys_execve`）、**Hook**（掛勾類型，例如 kprobe）、**Node**（事件發生的節點）與 **Time** 等原始資料。
 

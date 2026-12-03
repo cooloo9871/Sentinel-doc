@@ -36,7 +36,7 @@ Navigate to **"Settings → Users"** to see all current user accounts.
 
 Click "**Change Password**" on an account row to open the dialog:
 
-![Change Password dialog](/img/features/users/change-password.png)
+![Change Password dialog](/img/v0.93/features/users/change-password.png)
 
 Password security rules:
 

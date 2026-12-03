@@ -36,7 +36,7 @@ sidebar_position: 13
 
 點擊帳號列的「**Change Password**」開啟變更密碼對話框：
 
-![Change Password 對話框](/img/features/users/change-password.png)
+![Change Password 對話框](/img/v0.93/features/users/change-password.png)
 
 密碼安全規則：
 

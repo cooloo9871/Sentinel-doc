@@ -19,7 +19,7 @@ The Admission Policy page has two tabs:
 - **Policies** - lists all `ValidatingAdmissionPolicy` resources in the cluster
 - **Bindings** - lists all `ValidatingAdmissionPolicyBinding` resources that associate Policies with specific Namespaces or resources
 
-![Admission Policy list](/img/features/admission-policy/list.png)
+![Admission Policy list](/img/v0.93/features/admission-policy/list.png)
 
 ---
 
@@ -27,7 +27,7 @@ The Admission Policy page has two tabs:
 
 Click **"+ New Policy"** in the top-right corner to open the visual builder.
 
-![Create Admission Policy form](/img/features/admission-policy/new-form.png)
+![Create Admission Policy form](/img/v0.93/features/admission-policy/new-form.png)
 
 :::note[A taken name is refused]
 Creating a policy or a binding under a name that already exists is refused with `An admission policy named "..." already exists. Choose another name.` (or `A binding named ...`) instead of replacing the existing one. Editing an existing policy from the list is not affected.
@@ -37,7 +37,7 @@ Creating a policy or a binding under a name that already exists is refused with 
 
 K8s Sentinel provides fourteen built-in rule types, chosen from the **Rule Type** dropdown:
 
-![The fourteen rule types in the Rule Type dropdown](/img/features/admission-policy/rule-types.png)
+![The fourteen rule types in the Rule Type dropdown](/img/v0.93/features/admission-policy/rule-types.png)
 
 | Rule Type | Description |
 |---|---|
@@ -92,7 +92,7 @@ A policy built with the form reopens in the **form** (defaults the kube-apiserve
 
 Switch to the **"Bindings"** tab to manage `ValidatingAdmissionPolicyBinding` resources.
 
-![Bindings tab](/img/features/admission-policy/bindings.png)
+![Bindings tab](/img/v0.93/features/admission-policy/bindings.png)
 
 A Binding associates an existing ValidatingAdmissionPolicy with a scope and configures the action on violation (Deny / Audit / Warn).
 

@@ -37,7 +37,7 @@ kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/
 
 Job 在 `sentinel-system` 中執行，因此要先建立這個 Namespace。Namespace 刻意不寫在 Job 的檔案中：清理失敗的 Job 時使用的是 `kubectl delete -f deploy/install-job.yaml`，若檔案包含 Namespace，這個指令會連 K8s Sentinel 與 Tetragon 一起刪除。
 
-Job 的 Pod 以非 root 使用者執行，移除所有 capability、不允許提升權限，並使用預設的 seccomp profile（v0.93.0）。它不需要節點上的任何東西，只與 API Server 溝通並下載 chart。
+Job 的 Pod 以非 root 使用者執行，移除所有 capability、不允許提升權限，並使用預設的 seccomp profile。它不需要節點上的任何東西，只與 API Server 溝通並下載 chart。
 
 **原理**：此命令建立三個資源，全部位於 **`sentinel-system`**：ServiceAccount `sentinel-installer`、綁定 `cluster-admin` 的 ClusterRoleBinding，以及 Job `sentinel-installer`。Job 啟動一個 Pod 在叢集內執行安裝，網路環境一致，不受本機防火牆或 proxy 影響。
 

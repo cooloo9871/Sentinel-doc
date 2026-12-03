@@ -19,7 +19,7 @@ TracingPolicy is a Custom Resource Definition (CRD) defined by Cilium/Tetragon t
 
 Navigate to the **"TracingPolicy"** page to see all created Policies listed in a table.
 
-![TracingPolicy list page](/img/features/policy/list.png)
+![TracingPolicy list page](/img/v0.93/features/policy/list.png)
 
 **Toolbar:**
 
@@ -57,7 +57,7 @@ K8s Sentinel offers two ways to write a policy yourself (for one with nothing to
 - **"+ New Policy"**: the graphical form editor, with the rules on the left and a live **Generated YAML** preview on the right (see [Form Editor](./form-editor.md))
 - **"+ New YAML"**: a full-screen YAML editor for writing a complete TracingPolicy manifest (see [YAML Editor](./yaml-editor.md))
 
-![Create Policy form](/img/features/policy/create.png)
+![Create Policy form](/img/v0.93/features/policy/create.png)
 
 Common settings:
 
@@ -104,6 +104,6 @@ Protect is turned on one policy at a time, in the **Mode** column of the list.
 
 While any policy is in Protect, the list shows a **Set all to Monitoring** button at the top right, which stops every policy blocking at once.
 
-![Set all to Monitoring confirmation dialog](/img/features/mode/set-all-monitoring.png)
+![Set all to Monitoring confirmation dialog](/img/v0.93/features/mode/set-all-monitoring.png)
 
 See [Execution Mode](./execution-mode.md).

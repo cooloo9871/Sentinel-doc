@@ -19,7 +19,7 @@ Besides the graphical form, K8s Sentinel offers two YAML-oriented workflows for 
 
 Clicking "**+ New YAML**" on the list page opens a full-screen dark-themed YAML code editor.
 
-![YAML editor](/img/features/yaml-editor/open.png)
+![YAML editor](/img/v0.93/features/yaml-editor/open.png)
 
 **Usage:**
 

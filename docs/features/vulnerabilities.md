@@ -51,7 +51,7 @@ Image 必須相同：相同的 repository 與 tag（或 digest）；若取自其
 
 | 元素 | 說明 |
 |---|---|
-| **Search workload or image...** | 以工作負載名稱或 Image 搜尋 |
+| **Search workload, image or CVE...** | 以工作負載名稱、Image 或弱點編號搜尋，見下方 [以弱點編號搜尋](#以弱點編號搜尋) |
 | **Namespace 篩選** | 可同時選擇多個 Namespace |
 | **Filter → Severity** | `Critical` / `High` / `Medium` / `Low` / `Unknown` |
 | **Filter → Show only** | `Exposed`、`Fix available`、`Not fully scanned`，可複選疊加；例如 Exposed 加上 Fix available 就是一份待辦清單 |
@@ -63,6 +63,14 @@ Image 必須相同：相同的 repository 與 tag（或 digest）；若取自其
 若展開當下報告無法讀取（Trivy Operator 每次重新掃描都會改寫報告），該列會明確說明，而不是顯示成沒有弱點；按 **Refresh** 重試即可。
 
 ![展開工作負載的弱點明細](/img/features/vulnerabilities/workload-expanded.png)
+
+### 以弱點編號搜尋
+
+搜尋框除了工作負載與 Image 名稱，也接受弱點編號：輸入 `CVE-2024-3094` 找出單一弱點，輸入 `CVE-2024` 找出該年度的所有弱點。**至少要輸入四個字元**才會比對弱點編號。
+
+列表會列出含有該弱點的工作負載；展開其中一列時，明細只顯示符合搜尋內容的弱點，不必在數百筆結果中尋找。
+
+![以 CVE-2024 搜尋並展開工作負載](/img/features/vulnerabilities/cve-search.png)
 
 ---
 

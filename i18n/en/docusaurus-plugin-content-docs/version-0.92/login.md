@@ -10,7 +10,7 @@ After installation, open the K8s Sentinel console in a browser using the access 
 
 ## Login Screen
 
-![K8s Sentinel login screen](/img/access/login.png)
+![K8s Sentinel login screen](/img/v0.93/access/login.png)
 
 ## Default Credentials
 
@@ -27,7 +27,7 @@ Enter them and click **Sign in**.
 
 On the first sign-in with the default `admin` / `admin`, the console **forces you to set a new password** before it opens:
 
-![Forced password change on first login](/img/access/first-login.png)
+![Forced password change on first login](/img/v0.93/access/first-login.png)
 
 | Field | Description |
 |---|---|

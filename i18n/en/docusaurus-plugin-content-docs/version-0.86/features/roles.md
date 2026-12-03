@@ -14,7 +14,7 @@ What an account may do is decided by its **role**. A role grants each of eight p
 - Other roles are made under **Settings → Roles**
 - An account has one role, which can be changed in the **Access** dialog under **Settings → Users**
 
-![Roles list](/img/features/roles/list.png)
+![Roles list](/img/v0.93/features/roles/list.png)
 
 ---
 
@@ -62,7 +62,7 @@ No page shows Alerts, Syslog or Settings to a Viewer, and the API refuses them t
 
 Under **Settings → Roles**, click **+ New Role**, enter a name, choose a level for each area and click **Create**.
 
-![New Role form](/img/features/roles/new-role.png)
+![New Role form](/img/v0.93/features/roles/new-role.png)
 
 | Item | Description |
 |---|---|

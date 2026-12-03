@@ -24,13 +24,13 @@ sidebar_position: 14
 
 在「**Settings → Users**」點擊「**+ New User**」，於 **Access** 選擇「**Selected namespaces**」並勾選 Namespace。選擇此項時至少要勾選一個 Namespace，否則無法建立。
 
-![新增使用者表單的 Access 設定](/img/features/users/new-user.png)
+![新增使用者表單的 Access 設定](/img/v0.93/features/users/new-user.png)
 
 ### 調整既有帳號
 
 在使用者列表中點擊該帳號的「**Access**」，選擇「**Whole cluster**」或「**Selected namespaces**」後按「**Save**」。
 
-![Access 對話框](/img/features/users/access-dialog.png)
+![Access 對話框](/img/v0.93/features/users/access-dialog.png)
 
 - 變更會**立即生效**，包含該帳號已經開啟的 Session，不需要重新登入
 - 受限帳號的 Namespace 會以標籤顯示在使用者列表中該帳號的名稱旁

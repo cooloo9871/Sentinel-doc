@@ -20,8 +20,9 @@ K8s Sentinel 官方 manifest 中的資料目錄 `/data/sentinel` 預設掛載的
 
 - 使用者帳號與密碼（回到預設 `admin` / `admin`）
 - Alerts 告警規則與 Syslog 轉送設定
-- 自訂 Policy Templates
+- 自訂 Templates
 - Security Events / Admission Events 歷史事件
+- Network Topology 的連線歷史（`topology-history/`，每小時一個壓縮檔）
 - [Registry 掃描](../features/registry-scanning.md)的 Registry 設定（含認證）與掃描結果（`registries.json` 與 `registry-scans/`）
 - 自訂的 [角色](../features/roles.md)（`roles.json`）
 - Session Timeout 等系統設定

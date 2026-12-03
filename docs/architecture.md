@@ -57,6 +57,7 @@ Go backend 在編譯時透過 `embed.go` 將前端 React SPA 的靜態檔案（H
 |---|---|
 | `/data/sentinel/users.json` | 使用者帳號與密碼雜湊 |
 | `/data/sentinel/.jwt-secret` | JWT Token 簽署金鑰，首次啟動時自動產生；可被 `JWT_SECRET` 環境變數覆蓋 |
-| `/data/sentinel/`（其餘） | Alerts / Syslog 設定、自訂 Policy Templates、Security / Admission 事件歷史、Audit Log |
+| `/data/sentinel/`（其餘） | Alerts / Syslog 設定、自訂 Templates、Security / Admission 事件歷史、Audit Log |
+| `/data/sentinel/topology-history/` | Network Topology 的連線歷史，每小時一個壓縮檔，依保留天數刪除 |
 | `/data/sentinel/registries.json` | Registry 掃描的 Registry 設定（含認證） |
 | `/data/sentinel/registry-scans/` | Registry 掃描結果，每個 Registry 一個目錄 |

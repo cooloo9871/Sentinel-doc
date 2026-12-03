@@ -16,7 +16,7 @@ The User Management page provides administration for K8s Sentinel dashboard loca
 
 Navigate to **"Settings → Users"** to see all current user accounts.
 
-![User list](/img/features/users/list.png)
+![User list](/img/v0.93/features/users/list.png)
 
 **Column descriptions:**
 
@@ -36,7 +36,7 @@ Navigate to **"Settings → Users"** to see all current user accounts.
 
 Click "**Change Password**" on an account row to open the dialog:
 
-![Change Password dialog](/img/features/users/change-password.png)
+![Change Password dialog](/img/v0.93/features/users/change-password.png)
 
 Password security rules:
 
@@ -53,7 +53,7 @@ Also note: the first sign-in with the default `admin` / `admin` **forces a passw
 
 Click **"+ New User"** in the top-right corner to open the new-user page (every editor has its own URL - bookmarkable, and F5 stays on the editor).
 
-![New user form](/img/features/users/new-user.png)
+![New user form](/img/v0.93/features/users/new-user.png)
 
 **Form fields:**
 
@@ -81,7 +81,7 @@ You can also make roles of your own under **Settings → Roles**, granting each 
 
 Click **Access** on the account's row, choose the new role in the **Role** select and click **Save**. It takes effect at once, in sessions the account already has open too.
 
-![Access dialog](/img/features/users/access-dialog.png)
+![Access dialog](/img/v0.93/features/users/access-dialog.png)
 
 - Managing accounts (creating, deleting, changing roles, resetting passwords) needs Manage on System
 - The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces

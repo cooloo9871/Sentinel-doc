@@ -16,7 +16,7 @@ Policy Templates 是預先定義好的 TracingPolicy 範本庫，包含內建的
 
 進入「**Templates**」頁面後，所有可用的範本會以卡片形式排列顯示。
 
-![Templates 列表頁](/img/features/templates/list.png)
+![Templates 列表頁](/img/v0.93/features/templates/list.png)
 
 每張模板卡片包含以下資訊：
 
@@ -35,7 +35,7 @@ Policy Templates 是預先定義好的 TracingPolicy 範本庫，包含內建的
 
 點擊模板卡片上的「**Use Template**」按鈕，會彈出確認對話框。
 
-![Use Template 對話框](/img/features/templates/use-dialog.png)
+![Use Template 對話框](/img/v0.93/features/templates/use-dialog.png)
 
 **操作步驟：**
 
@@ -51,7 +51,7 @@ Policy Templates 是預先定義好的 TracingPolicy 範本庫，包含內建的
 
 點擊模板卡片下方的「**View YAML**」連結，進入完整 YAML 檢視頁面。
 
-![View YAML 頁面](/img/features/templates/view-yaml.png)
+![View YAML 頁面](/img/v0.93/features/templates/view-yaml.png)
 
 此頁面以語法高亮方式呈現完整的 TracingPolicy YAML 定義，方便您了解範本的完整設定內容，或作為自行撰寫 YAML 的參考。點擊「**← Back**」返回範本列表。
 
@@ -61,7 +61,7 @@ Policy Templates 是預先定義好的 TracingPolicy 範本庫，包含內建的
 
 點擊頁面右上角的「**+ New Template**」按鈕，展開自訂範本建立表單。
 
-![新增自訂範本表單](/img/features/templates/new-form.png)
+![新增自訂範本表單](/img/v0.93/features/templates/new-form.png)
 
 **表單欄位說明：**
 

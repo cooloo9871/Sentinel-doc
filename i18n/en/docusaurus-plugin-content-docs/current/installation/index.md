@@ -41,15 +41,16 @@ After installation:
 - **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
 :::
 
-## Upgrading to v0.93
+## Upgrading to v0.94
 
-Upgrading from v0.92 needs only the new image, with no data migration. On a cluster that is not OpenShift nothing changes: the API server's audit webhook is the way to Admission Events, as before.
+Upgrading from v0.93 needs only the new image, with no data migration and no need to re-apply `deploy/sentinel.yaml`.
 
-- **Admission Events on OpenShift are complete, through audit forwarders**: until now only the violations that raise a Warning Event were shown there. On an existing OpenShift install run `kubectl apply -f deploy/audit-forwarder.yaml`, see [Audit Webhook](./audit-webhook.md#openshift-audit-forwarders). A forwarder starts at the end of the log, so what was refused while none was running is not sent
-- The audit endpoint reads events sent as an `EventList`, a JSON array, or one to a line
-- The port for K8s Sentinel's own agents (9443) opens when the flow agents or the audit forwarders are installed
+- **The Network Topology can show the past**, see [Network Topology](../features/network-topology.md#looking-at-the-past). The history starts with the upgrade and is kept in `topology-history/` in the data directory: with the default `emptyDir` it is lost when the pod is replaced, every later upgrade included, so keeping days of it needs a [PersistentVolume](./persistent-storage.md)
+- **Templates come in three kinds** (Tracing Policy, Admission Policy, Network Policy). The page is named Templates instead of Policy Templates and sits above Quarantine in the sidebar. Existing custom templates are filed by the `kind` of their YAML and need no change
+- **A role's permission over Templates follows each kind of policy**: before, Templates went with Tracing Policy alone. After the upgrade, a role that views only Network Policy or Admission Policy sees the Templates page too, with the kinds it can view, see [Roles and Permissions](../features/roles.md)
+- The search box of Vulnerabilities takes a vulnerability's ID
 
-When upgrading from a release before v0.92, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+When upgrading from a release before v0.93, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

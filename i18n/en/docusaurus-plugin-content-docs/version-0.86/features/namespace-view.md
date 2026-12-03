@@ -18,7 +18,7 @@ A Pod's Kubernetes readiness only says the agent is up - **not that the event st
 
 Open "**Cluster → Event Sources**":
 
-![Event Sources page](/img/features/namespace/event-sources.png)
+![Event Sources page](/img/v0.93/features/namespace/event-sources.png)
 
 ### Tetragon agents section
 

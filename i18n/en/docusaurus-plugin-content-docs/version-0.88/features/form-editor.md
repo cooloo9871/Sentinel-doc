@@ -12,7 +12,7 @@ The form editor provides a graphical interface for configuring the four sections
 
 Click "**+ New Policy**" on the Tracing Policy list page to open the form editor; click "**Edit**" on an existing policy to edit it in form mode. If you prefer writing YAML directly, use "**+ New YAML**" instead (see [YAML Editor](./yaml-editor.md)).
 
-![TracingPolicy form editor](/img/features/policy/create.png)
+![TracingPolicy form editor](/img/v0.93/features/policy/create.png)
 
 :::note
 Pod **network access rules** are not part of the TracingPolicy form - they are managed by [Network Policy](./network-policy.md) (Cilium Network Policy). The one exception: **process-bound network control** (e.g. "kill any binary outside an allow-list the moment it opens an outbound connection") cannot be expressed in CNP, which judges by workload identity and cannot distinguish processes inside a pod. Such a `tcp_connect` kprobe can be written in the [YAML editor](./yaml-editor.md); a policy carrying network kprobes opens as YAML on edit so a form save cannot drop those rules.
@@ -40,7 +40,7 @@ Pod **network access rules** are not part of the TracingPolicy form - they are m
 
 The Containers section sits below the Pod Selector and names the containers of the selected pods the policy applies to.
 
-![Containers section of the form](/img/features/policy/containers.png)
+![Containers section of the form](/img/v0.93/features/policy/containers.png)
 
 - Click **+ Add Container** and choose a container from the list; add as many as needed, and **Remove** takes one out. The list holds the containers of the pods the selector matches now, init containers among them; when it matches no pod, the name is typed instead. With every container already chosen the button is off
 - With none named the section reads `All containers` and the policy applies to **every container** of the pods it selects: sidecars, containers a webhook adds, and init containers too. All of them are checked against the same rules, so a process whitelist then has to list what each of them runs

@@ -8,13 +8,13 @@ sidebar_position: 16
 
 ## 功能說明
 
-Event Retention 頁面提供 Security Events 與 Admission Events 的資料保留策略設定，讓管理員可依據儲存空間與合規需求，調整事件資料庫的最大容量（筆數上限）與自動清除週期（TTL）。
+Event Retention 頁面提供 Security Events 與 Admission Events 的資料保留策略設定，讓管理員可依據儲存空間與合規需求，調整事件資料庫的最大容量（筆數上限）與自動清除週期（TTL）。Network Topology 的連線歷史要保留幾天，也在這裡設定。
 
 ---
 
 ## 設定頁面
 
-進入「**Settings → Event Retention**」頁面後，提供兩個標籤頁分別設定不同來源的事件保留策略。
+進入「**Settings → Event Retention**」頁面後，提供三個標籤頁：**Security Events**、**Admission Events** 與 **Network Topology**。
 
 ![Event Retention 設定頁面](/img/features/retention/overview.png)
 
@@ -40,9 +40,23 @@ Event Retention 頁面提供 Security Events 與 Admission Events 的資料保�
 
 ---
 
+## Network Topology 保留設定
+
+切換至「**Network Topology**」標籤頁，可設定 [Network Topology 的連線歷史](./network-topology.md#查看過去的連線) 保留幾天。
+
+![Network Topology Retention](/img/features/retention/topology.png)
+
+| 設定項目 | 說明 | 預設值 | 範圍 |
+|---|---|---|---|
+| **TTL (days)** | 連線歷史的保留天數，超過的每小時檔案會被刪除 | 7 | 1 – 7 天 |
+
+設定完成後點擊「**Save**」儲存。歷史存放在資料目錄的 `topology-history/`，需要 [持久化儲存](../installation/persistent-storage.md) 才能在 Pod 重啟後保留。
+
+---
+
 ## 清除機制說明
 
-K8s Sentinel 後端以兩種條件觸發自動清除：
+Security Events 與 Admission Events 以兩種條件觸發自動清除：
 
 1. **超過數量上限**：當同一嚴重性等級的事件數量超過設定的最大值時，從最舊的事件開始刪除
 2. **超過 TTL**：定期掃描資料庫，刪除所有建立時間超過 TTL 設定天數的事件

@@ -43,7 +43,7 @@ Open "**Vulnerabilities → Registries**" and click "**+ Add Registry**" in the 
 
 After you click "**Save**", the registry's first scan starts immediately.
 
-![Add Registry form with the Test filters result](/img/features/registries/new.png)
+![Add Registry form with the Test filters result](/img/v0.93/features/registries/new.png)
 
 ### A Registry With a Certificate Issued by Your Own CA
 
@@ -81,7 +81,7 @@ Before saving you can click "**Test filters**": it only lists the registry conte
 
 ## Viewing Results
 
-![Registries list](/img/features/registries/list.png)
+![Registries list](/img/v0.93/features/registries/list.png)
 
 The Registries list columns are `Registry`, `Filters`, `Schedule`, `Last scan`, `Images`, `Critical`, `High` and `Failed`, and each row offers **Scan now**, **Edit** and **Delete**.
 
@@ -91,9 +91,9 @@ Clicking into a single registry shows each image's `Critical` / `High` / `Medium
 - Search with **Search image...**; filter with **Severity** and **Show only** (`Fix available`, `Scan failed`)
 - Export with **Export CSV**
 
-![Image scan results of one registry](/img/features/registries/detail.png)
+![Image scan results of one registry](/img/v0.93/features/registries/detail.png)
 
-![Expanded image findings](/img/features/registries/image-expanded.png)
+![Expanded image findings](/img/v0.93/features/registries/image-expanded.png)
 
 ### A Failed Scan Is Not Clean
 

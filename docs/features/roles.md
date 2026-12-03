@@ -24,20 +24,22 @@ sidebar_position: 14
 
 | 範圍 | 包含的頁面 |
 |---|---|
-| **Tracing Policy** | Tracing Policy、Templates、Behavior Discovery |
-| **Network Policy** | Network Policy、Network Topology |
-| **Admission Policy** | Admission Policy、Bindings |
+| **Tracing Policy** | Tracing Policy、Behavior Discovery、Tracing Policy 的 Templates |
+| **Network Policy** | Network Policy、Network Topology、Network Policy 的 Templates |
+| **Admission Policy** | Admission Policy、Bindings、Admission Policy 的 Templates |
 | **Quarantine** | Pod 的隔離與解除 |
 | **Events** | Security Events、Admission Events、Event Sources |
 | **Vulnerabilities** | Workloads、Registries |
 | **Notifications** | Alerts、Syslog |
-| **System** | Users、Roles、Audit Log、Event Retention、Session Timeout |
+| **System** | Users、Roles、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Session Timeout |
 
 | 等級 | 說明 |
 |---|---|
 | **None** | 看不到該範圍的頁面，API 也會拒絕 |
 | **View** | 可以讀取 |
 | **Manage** | 可以新增、修改與刪除。Manage 包含 View |
+
+[Templates](./templates.md) 頁面跟著三種 Policy 的權限：角色可以查看哪一種 Policy，就看得到該種範本的分頁；可以管理哪一種，就能新增、修改與刪除該種範本。New Role 表單只在 Tracing Policy 的說明文字中列出 Templates，但實際的權限如上所述。
 
 角色沒有授予的頁面不只是被隱藏：側邊欄不會列出，直接開啟網址會被導回 Dashboard，API 也會拒絕讀取（回應 `this account's role does not allow this`）。Dashboard 上的卡片同樣只顯示角色看得到的部分。
 

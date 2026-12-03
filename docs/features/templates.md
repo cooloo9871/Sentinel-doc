@@ -1,79 +1,123 @@
 ---
 id: templates
-title: Policy Templates
+title: Templates
 sidebar_position: 7
 ---
 
-# Policy Templates
+# Templates
 
 ## 功能說明
 
-Policy Templates 是預先定義好的 TracingPolicy 範本庫，包含內建的常用安全策略範本，以及使用者自行建立的自訂範本。透過 Templates，您可以一鍵套用經過驗證的策略定義，快速部署安全監控規則，無需從零撰寫 YAML。
+「**Policies → Templates**」是 Policy 的範本庫，包含內建範本與使用者自行建立的自訂範本。範本存放在 K8s Sentinel 中，只有在你用它建立 Policy 時才會套用到叢集。
+
+範本分為三種，各有自己的分頁：
+
+| 分頁 | 可存放的 YAML |
+|---|---|
+| **Tracing Policy** | `TracingPolicy`、`TracingPolicyNamespaced` |
+| **Admission Policy** | `ValidatingAdmissionPolicy`、`ValidatingAdmissionPolicyBinding` |
+| **Network Policy** | `CiliumNetworkPolicy`、`CiliumClusterwideNetworkPolicy`、Kubernetes 的 `NetworkPolicy` |
+
+範本**依 YAML 的 `kind` 歸類**，不是由你選擇，因此它一定會出現在它所建立的那種 Policy 的分頁下。其他 `kind` 的 YAML 會被拒絕。
 
 ---
 
-## 查看模板清單
+## 查看範本清單
 
-進入「**Templates**」頁面後，所有可用的範本會以卡片形式排列顯示。
+進入頁面後，目前分頁的範本以卡片形式顯示。內建範本位於 **Tracing Policy** 分頁；Admission Policy 與 Network Policy 分頁只有自訂範本。
 
-![Templates 列表頁](/img/features/templates/list.png)
-
-每張模板卡片包含以下資訊：
+![Templates 的 Tracing Policy 分頁](/img/features/templates/list.png)
 
 | 元素 | 說明 |
 |---|---|
-| **模板名稱** | 範本的顯示名稱，簡述其用途 |
-| **Tags** | 以標籤分類範本的適用場景（例如 `cluster-wide`、`process`、`monitoring`） |
-| **Description** | 簡要說明此範本的功能與適用情境 |
-| **YAML 預覽** | 顯示範本 YAML 的前幾行，方便快速確認內容 |
-| **Use Template** | 以此範本為基礎，立即建立一條新的 TracingPolicy |
-| **View YAML** | 查看此範本的完整 YAML 定義 |
+| **名稱與 Tags** | 範本的顯示名稱與分類標籤（例如 `cluster-wide`、`process`、`monitoring`）。自訂範本另有紫色的 **Custom** 標籤 |
+| **Description** | 範本的用途說明 |
+| **YAML 預覽** | 範本 YAML 的前幾行 |
+| **Use Template** | 以此範本建立 Policy，見下方說明 |
+| **View YAML** | 內建範本：查看完整的 YAML |
+| **Open in Editor** / **Delete** | 自訂範本：在編輯器中修改 YAML，或刪除範本 |
+| **Search by name...** | 以名稱搜尋 |
+| **All scopes** | 依範圍篩選（叢集層級或 Namespace 層級）。Admission Policy 一律屬於整個叢集，該分頁沒有這個篩選器 |
+
+![Network Policy 分頁中的自訂範本](/img/features/templates/network.png)
 
 ---
 
-## 使用模板建立 Policy
+## 使用範本建立 Policy
 
-點擊模板卡片上的「**Use Template**」按鈕，會彈出確認對話框。
+點擊卡片上的「**Use Template**」。接下來的動作依範本種類而不同：
+
+### Tracing Policy 範本
+
+會彈出對話框，直接建立 Policy：
 
 ![Use Template 對話框](/img/features/templates/use-dialog.png)
 
-**操作步驟：**
+1. 輸入 **Policy Name**，需符合 Kubernetes 命名規範（小寫英文、數字與連字號）
+2. 點擊「**Create**」
 
-1. 系統自動產生一個 Policy Name（格式為 `<模板名稱>-<隨機後綴>`）
-2. 可自行修改 Policy Name，需符合 Kubernetes 命名規範（小寫英文、數字與連字號）
-3. 點擊「**Create**」即完成建立
+K8s Sentinel 以範本的 YAML 為基礎，將 `metadata.name` 換成你輸入的名稱，在叢集中建立對應的 TracingPolicy。完成後可以在 Tracing Policy 列表看到它。
 
-**執行原理：** K8s Sentinel 以範本的 YAML 結構為基礎，將 `metadata.name` 替換為您輸入的 Policy Name，並透過 Kubernetes API Server 在叢集中建立對應的 TracingPolicy 資源。建立完成後可在 TracingPolicy 列表頁查看新建立的 Policy。
+### Admission Policy 與 Network Policy 範本
+
+不會直接建立，而是帶你到該種 Policy 自己的 YAML 編輯器，編輯器中已經填入範本的內容。確認或修改後按「**Apply**」，套用時會經過該頁面原有的檢查。
+
+| 範本的 `kind` | 開啟的頁面 |
+|---|---|
+| `ValidatingAdmissionPolicy` | Admission Policy 的 New YAML |
+| `ValidatingAdmissionPolicyBinding` | Admission Policy Bindings 的 New YAML |
+| `CiliumNetworkPolicy`、`CiliumClusterwideNetworkPolicy`、`NetworkPolicy` | Network Policy 的 New YAML |
+
+![從 Network Policy 範本開啟的 YAML 編輯器](/img/features/templates/use-network.png)
 
 ---
 
-## 檢視模板 YAML
+## 檢視範本 YAML
 
-點擊模板卡片下方的「**View YAML**」連結，進入完整 YAML 檢視頁面。
+點擊內建範本卡片下方的「**View YAML**」，可以看到完整的 YAML 定義。點擊「**Cancel**」返回範本列表。
 
-![View YAML 頁面](/img/features/templates/view-yaml.png)
-
-此頁面以語法高亮方式呈現完整的 TracingPolicy YAML 定義，方便您了解範本的完整設定內容，或作為自行撰寫 YAML 的參考。點擊「**← Back**」返回範本列表。
+![View Template 頁面](/img/features/templates/view-yaml.png)
 
 ---
 
 ## 建立自訂範本
 
-點擊頁面右上角的「**+ New Template**」按鈕，展開自訂範本建立表單。
+點擊頁面右上角的「**+ New Template**」。
 
-![新增自訂範本表單](/img/features/templates/new-form.png)
-
-**表單欄位說明：**
+![New Template 表單](/img/features/templates/new-form.png)
 
 | 欄位 | 必填 | 說明 |
 |---|---|---|
-| **Name** | ✅ | 範本的顯示名稱，建議使用有意義的描述性名稱 |
-| **Tags** | - | 以逗號分隔的標籤，用於分類與快速識別（例如 `namespace, process`） |
-| **Description** | - | 說明此範本的用途，幫助團隊成員了解適用場景 |
-| **YAML** | ✅ | 完整的 TracingPolicy YAML 定義，需符合 `cilium.io/v1alpha1` Schema |
+| **Name** | ✅ | 範本的顯示名稱 |
+| **Tags** | - | 以逗號分隔的標籤（例如 `namespace, process`） |
+| **Description** | - | 範本的用途說明 |
+| **YAML** | ✅ | 完整的 Policy YAML，必須是上方表格列出的 `kind` 之一 |
 
-填寫完成後點擊「**Apply**」儲存。自訂範本建立後會出現在範本列表中，供後續重複使用。
+填寫後點擊「**Apply**」儲存。表單沒有「種類」欄位：範本儲存後，頁面會切換到它被歸類的分頁。
+
+YAML 不是上述任何一種 `kind` 時，會被拒絕並顯示：
+
+```text
+the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPolicy or its binding
+```
 
 :::tip
-建立自訂範本前，建議先在 TracingPolicy 頁面以表單編輯器或 YAML 編輯器設計並測試好策略，確認規則正確後再轉存為範本，以確保範本 YAML 的正確性。
+建立自訂範本前，建議先在對應的 Policy 頁面設計並測試好內容，確認正確後再存成範本。
 :::
+
+---
+
+## 權限
+
+範本的權限跟著它所屬的 Policy 種類，見 [角色與權限](./roles.md)：
+
+- 角色可以 **View** 某一種 Policy，就看得到該種範本的分頁；可以 **Manage**，就能新增、修改與刪除該種範本
+- 只能看到一種 Policy 的角色，頁面上不會顯示分頁列
+- 儲存一個角色無權管理的種類時，會被拒絕並顯示 `your role does not manage this kind of policy`
+- [受 Namespace 限制的帳號](./namespace-access.md) 可以讀取範本並用來建立 Policy，但不能新增、修改或刪除範本
+
+---
+
+## 儲存位置
+
+自訂範本存放在 K8s Sentinel 的資料目錄中，需要 [持久化儲存](../installation/persistent-storage.md) 才能在 Pod 重啟後保留。

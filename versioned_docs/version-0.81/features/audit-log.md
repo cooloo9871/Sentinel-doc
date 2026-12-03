@@ -12,7 +12,7 @@ Audit Log 記錄**每一筆透過 K8s Sentinel 執行的操作**，回答「誰�
 
 進入「**Notifications → Audit Log**」即可查看（僅 Admin 可存取，Viewer 不會看到此選單項目）：
 
-![Audit Log 頁面](/img/features/audit/list.png)
+![Audit Log 頁面](/img/v0.93/features/audit/list.png)
 
 ---
 

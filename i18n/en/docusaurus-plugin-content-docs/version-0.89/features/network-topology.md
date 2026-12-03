@@ -18,7 +18,7 @@ On a cluster without Cilium the flows come from K8s Sentinel's own flow agents, 
 
 Open the "**Network Topology**" page and the observed connections render automatically as a node graph. The graph shows live traffic within a **15-minute window**: a connection that stops falls off, and one that resumes reappears. With Auto refresh on, it updates silently every 60 seconds (no flicker, no camera reset).
 
-![Network Topology overview](/img/features/network-topology/overview.png)
+![Network Topology overview](/img/v0.93/features/network-topology/overview.png)
 
 **Nodes and legend** (the legend lists only the kinds actually on the canvas):
 
@@ -44,7 +44,7 @@ Click any pod node to open the **Pod Detail** panel on the right, with the pod's
 
 Click any edge to open the **Connection Detail** panel:
 
-![Connection Detail panel](/img/features/network-topology/connection-detail.png)
+![Connection Detail panel](/img/v0.93/features/network-topology/connection-detail.png)
 
 | Field | Description |
 |---|---|
@@ -60,7 +60,7 @@ If Trivy Operator is installed, a red bug icon appears in the **top-left corner*
 
 The mark follows **the image each Pod is itself running**: a Pod still running an old, unscanned image is not marked on the strength of the scan results of the new image. For the full list of vulnerabilities, see [Workload Vulnerabilities](./vulnerabilities.md).
 
-![A Pod with the vulnerability mark and its detail panel](/img/features/network-topology/vulnerability-marker.png)
+![A Pod with the vulnerability mark and its detail panel](/img/v0.93/features/network-topology/vulnerability-marker.png)
 
 When such a Pod is on screen, the legend gains a "Critical CVEs" entry.
 

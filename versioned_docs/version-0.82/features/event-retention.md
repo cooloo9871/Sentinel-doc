@@ -16,7 +16,7 @@ Event Retention 頁面提供 Security Events 與 Admission Events 的資料保�
 
 進入「**Settings → Event Retention**」頁面後，提供兩個標籤頁分別設定不同來源的事件保留策略。
 
-![Event Retention 設定頁面](/img/features/retention/overview.png)
+![Event Retention 設定頁面](/img/v0.93/features/retention/overview.png)
 
 ---
 

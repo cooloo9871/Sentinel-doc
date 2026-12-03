@@ -22,13 +22,13 @@ K8s Sentinel 會在節點上從執行中的容器讀取執行檔清單，工作�
 1. 進入「**Tracing Policy**」頁面，點擊右上角的「**+ Image Lockdown**」
 2. 在對話框中選擇 **Namespace** 與 **Workload**（清單列出該 Namespace 的 Deployment、StatefulSet 與 DaemonSet）
 3. 選擇 **Mode**：預設為 `Monitoring`，建議先觀察一段時間再切換為 `Protect`
-![Image Lockdown 對話框](/img/features/image-lockdown/dialog.png)
+![Image Lockdown 對話框](/img/v0.93/features/image-lockdown/dialog.png)
 
 4. 點擊「**Lock**」。按鈕會顯示 `Reading the image...`，K8s Sentinel 此時正在節點上讀取容器的執行檔清單
 
 完成後會顯示 `<工作負載> locked to its image`，Tracing Policy 列表多出一個名為 **`image-lock-<工作負載名稱>`** 的 Policy（Namespace 層級，位於該工作負載的 Namespace）。
 
-![列表中的 image-lock Policy](/img/features/policy/list.png)
+![列表中的 image-lock Policy](/img/v0.93/features/policy/list.png)
 
 | 情況 | 訊息 |
 |---|---|

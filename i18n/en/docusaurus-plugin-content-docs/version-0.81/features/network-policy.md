@@ -18,7 +18,7 @@ As of this version, Pod-level network access control is handled by Cilium Networ
 
 Open "**Policies → Network Policy**" to see all existing Network Policies in a table.
 
-![Network Policy list page](/img/features/network-policy/list.png)
+![Network Policy list page](/img/v0.93/features/network-policy/list.png)
 
 **Table columns:**
 
@@ -41,7 +41,7 @@ The toolbar at the top provides a "**Search by name...**" box and an "**All name
 
 Click "**+ New Policy**" to open the graphical builder - the form is on the left, with a live **Generated YAML** preview on the right.
 
-![New Network Policy form](/img/features/network-policy/new-form.png)
+![New Network Policy form](/img/v0.93/features/network-policy/new-form.png)
 
 ### Basic fields
 

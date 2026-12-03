@@ -51,7 +51,7 @@ The image has to be the same: same repository and tag (or digest); when the repo
 
 | Element | Description |
 |---|---|
-| **Search workload or image...** | Search by workload name or image |
+| **Search workload, image or CVE...** | Search by workload name, image or a vulnerability's ID, see [Searching by Vulnerability ID](#searching-by-vulnerability-id) below |
 | **Namespace filter** | Several namespaces can be selected at once |
 | **Filter → Severity** | `Critical` / `High` / `Medium` / `Low` / `Unknown` |
 | **Filter → Show only** | `Exposed`, `Fix available`, `Not fully scanned`; the flags can be combined, for example Exposed plus Fix available is a to-do list |
@@ -63,6 +63,14 @@ The image has to be the same: same repository and tag (or digest); when the repo
 If a report cannot be read at the moment you expand the row (Trivy Operator rewrites the report on every rescan), the row says so explicitly instead of showing no findings; click **Refresh** to retry.
 
 ![Expanded workload findings](/img/features/vulnerabilities/workload-expanded.png)
+
+### Searching by Vulnerability ID
+
+The search box takes a vulnerability's ID as well as a workload or image name: `CVE-2024-3094` for one, `CVE-2024` for a year of them. **At least four characters** are needed before IDs are matched.
+
+The list shows the workloads that have it, and an expanded row shows only the findings that match the search, instead of leaving you to find them among hundreds.
+
+![Searching for CVE-2024 and expanding a workload](/img/features/vulnerabilities/cve-search.png)
 
 ---
 

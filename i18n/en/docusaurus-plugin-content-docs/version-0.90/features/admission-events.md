@@ -21,7 +21,7 @@ The **Source** filter on the page shows which pipeline each event came from.
 
 Navigate to **"Admission Events"** to see the list of captured admission violation events.
 
-![Admission Events page](/img/features/admission-events/list.png)
+![Admission Events page](/img/v0.93/features/admission-events/list.png)
 
 **Page elements:**
 

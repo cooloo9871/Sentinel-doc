@@ -16,7 +16,7 @@ The Dashboard is the home page after logging in to K8s Sentinel. It provides a r
 
 After logging in, the top of the Dashboard displays four statistics cards providing a real-time snapshot of cluster status.
 
-![Dashboard statistics cards](/img/features/dashboard/overview.png)
+![Dashboard statistics cards](/img/v0.93/features/dashboard/overview.png)
 
 | Card | Description |
 |---|---|
@@ -31,7 +31,7 @@ The Dashboard shows only the cards and lists the account's [role](./roles.md) ca
 
 ## Vulnerabilities Card
 
-![Vulnerabilities card on the Dashboard](/img/features/dashboard/vulnerabilities-card.png)
+![Vulnerabilities card on the Dashboard](/img/v0.93/features/dashboard/vulnerabilities-card.png)
 
 The Dashboard shows a **Vulnerabilities** card, with data from Trivy Operator's scan reports (see [Workload Vulnerabilities](./vulnerabilities.md)):
 
@@ -50,7 +50,7 @@ The Dashboard shows the most recently created TracingPolicies (up to 4), includi
 
 If no TracingPolicies have been created yet, this section displays a **"Create your first policy"** guide button.
 
-![Create your first policy button](/img/features/dashboard/create-first-policy.png)
+![Create your first policy button](/img/v0.93/features/dashboard/create-first-policy.png)
 
 ---
 

@@ -74,7 +74,7 @@ Each card contains:
 
 After confirming that the workload behavior summary matches expectations, you can generate a TracingPolicy directly from the Behavior Discovery page with one click.
 
-![Create Policy button](/img/features/discovery/generate-policy.png)
+![Create Policy button](/img/v0.93/features/discovery/generate-policy.png)
 
 **Steps:**
 

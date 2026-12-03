@@ -61,7 +61,7 @@ K8s Sentinel 提供兩種自行撰寫規則的建立方式（不需要填寫規�
 - 「**+ New Policy**」：圖形化表單編輯器，左側填寫規則、右側 **Generated YAML** 即時預覽（詳見[表單編輯器](./form-editor.md)）
 - 「**+ New YAML**」：全螢幕 YAML 編輯器，直接撰寫完整的 TracingPolicy 定義（詳見 [YAML 編輯器](./yaml-editor.md)）
 
-![建立 Policy 表單](/img/features/policy/create.png)
+![建立 Policy 表單](/img/v0.93/features/policy/create.png)
 
 **共同設定：**
 
@@ -86,6 +86,6 @@ Protect 只能在列表的 **Mode** 欄位逐一為每個 Policy 開啟。
 
 只要有任何 Policy 處於 Protect，列表右上角就會出現「**Set all to Monitoring**」按鈕，可以一次停止所有 Policy 的阻擋。頁首則會顯示有幾個 Policy 處於 Protect（例如 `2 / 4 in Protect`）。
 
-![Set all to Monitoring 確認對話框](/img/features/mode/set-all-monitoring.png)
+![Set all to Monitoring 確認對話框](/img/v0.93/features/mode/set-all-monitoring.png)
 
 詳見 [執行模式切換](./execution-mode.md)。

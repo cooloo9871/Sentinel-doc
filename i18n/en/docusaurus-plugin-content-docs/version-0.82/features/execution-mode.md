@@ -31,7 +31,7 @@ The Tetragon Agent applies the new mode within seconds - no need to open the edi
 
 When creating a new Policy or clicking **"Edit"** from the list, the **Mode** dropdown in the top-right corner of the page sets the execution mode for that Policy.
 
-![Create Policy page - Mode dropdown](/img/features/policy/create.png)
+![Create Policy page - Mode dropdown](/img/v0.93/features/policy/create.png)
 
 After changing the mode, click **"Apply"**. The Tetragon Agent applies the change immediately.
 
@@ -43,7 +43,7 @@ Protect is turned on one policy at a time (Method 1 or 2), and there is no switc
 
 The other direction can be done in one step. While any policy is in Protect, the Tracing Policy list shows a **Set all to Monitoring** button at the top right, which stops every policy blocking at once:
 
-![Set all to Monitoring confirmation dialog](/img/features/mode/set-all-monitoring.png)
+![Set all to Monitoring confirmation dialog](/img/v0.93/features/mode/set-all-monitoring.png)
 
 Once confirmed, every TracingPolicy and TracingPolicyNamespaced in the cluster is set to Monitoring. Violations are still recorded, only no longer blocked; to block again, Protect has to be turned back on one policy at a time. The change is recorded in the [Audit Log](./audit-log.md).
 

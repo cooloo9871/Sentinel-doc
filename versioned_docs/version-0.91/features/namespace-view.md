@@ -18,7 +18,7 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 
 進入「**Cluster → Event Sources**」頁面：
 
-![Event Sources 頁面](/img/features/namespace/event-sources.png)
+![Event Sources 頁面](/img/v0.93/features/namespace/event-sources.png)
 
 ### Tetragon agents 區塊
 

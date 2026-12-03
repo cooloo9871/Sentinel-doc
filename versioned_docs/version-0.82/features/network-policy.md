@@ -18,7 +18,7 @@ Network Policy 頁面提供 **Cilium Network Policy** 的視覺化管理功能�
 
 進入「**Policies → Network Policy**」頁面後，所有已建立的 Network Policy 會以表格形式列出。
 
-![Network Policy 列表頁](/img/features/network-policy/list.png)
+![Network Policy 列表頁](/img/v0.93/features/network-policy/list.png)
 
 **表格欄位說明：**
 
@@ -41,7 +41,7 @@ Network Policy 頁面提供 **Cilium Network Policy** 的視覺化管理功能�
 
 點擊「**+ New Policy**」按鈕進入圖形化建立頁面，左側為表單、右側為 **Generated YAML** 即時預覽。
 
-![建立 Network Policy 表單](/img/features/network-policy/new-form.png)
+![建立 Network Policy 表單](/img/v0.93/features/network-policy/new-form.png)
 
 ### 基本欄位
 

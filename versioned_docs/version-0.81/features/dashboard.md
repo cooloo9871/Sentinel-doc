@@ -16,7 +16,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 登入後，Dashboard 頂部會顯示四個統計卡片：
 
-![Dashboard 統計卡片](/img/features/dashboard/overview.png)
+![Dashboard 統計卡片](/img/v0.93/features/dashboard/overview.png)
 
 | 卡片名稱 | 說明 |
 |---|---|
@@ -29,7 +29,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 ## Vulnerabilities 卡片
 
-![Dashboard 的 Vulnerabilities 卡片](/img/features/dashboard/vulnerabilities-card.png)
+![Dashboard 的 Vulnerabilities 卡片](/img/v0.93/features/dashboard/vulnerabilities-card.png)
 
 Dashboard 會顯示 **Vulnerabilities** 卡片，資料來自 Trivy Operator 的掃描報告（見 [工作負載弱點](./vulnerabilities.md)）：
 
@@ -48,7 +48,7 @@ Dashboard 中段會顯示最新建立的 Tracing Policy（最多 4 筆），包�
 
 若叢集中尚未建立任何 TracingPolicy，該區塊會顯示「**Create your first policy**」引導按鈕。
 
-![Create your first policy 按鈕](/img/features/dashboard/create-first-policy.png)
+![Create your first policy 按鈕](/img/v0.93/features/dashboard/create-first-policy.png)
 
 ---
 

@@ -63,6 +63,34 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 ---
 
+## 查看過去的連線
+
+即時的拓撲圖只保留最近 15 分鐘，沒有人注意到的拒絕連線會隨之消失。K8s Sentinel 另外以小時為單位保存每一條連線（允許與被拒絕的都保存），工具列的第一個選單可以在 **Live** 與過去的一段時間之間切換：`Last hour`、`Last 6 hours`、`Last 24 hours`、`Last 3 days`、`Last 7 days`。
+
+![時間範圍選單](/img/features/network-topology/range.png)
+
+過去的拓撲圖與即時的有幾點不同：
+
+- **已經不存在的 Pod 仍然會畫出來**，以虛線外框與淡色文字顯示，並保留當時的 IP 位址。圖例會多出 **Deleted**。這種 Pod 的詳情面板沒有 Quarantine 按鈕
+- **在這段時間內曾經被拒絕過的來源/目標，會畫成被拒絕的連線**，並顯示當時判定的 Policy。回頭找出沒有人注意到的拒絕，正是這個功能的用途
+- **不會自動更新**，只在按 **Refresh** 時重新讀取。連線詳情會多出 **Last seen**（最後一次出現的時間）
+- 這段時間內沒有任何連線時，顯示 `No connections were recorded in this period.`
+
+![Last hour 的拓撲圖：已刪除的掃描 Pod 與連線的 Last seen](/img/features/network-topology/history.png)
+
+| 項目 | 說明 |
+|---|---|
+| **時間範圍以整點計算** | `Last hour` 會回溯到上一個小時的開頭，因此實際涵蓋的時間介於一到兩小時之間 |
+| **保留天數** | 在「**Settings → Event Retention → Network Topology**」設定，預設與上限都是 7 天，最少 1 天，見 [事件保留設定](./event-retention.md#network-topology-保留設定) |
+| **儲存位置** | K8s Sentinel 資料目錄下的 `topology-history/`，每小時一個壓縮檔。使用預設的 `emptyDir` 時，Pod 被取代（包含升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](../installation/persistent-storage.md) |
+| **大小** | 小型叢集每小時約數十 KB，隨互相連線的 Pod 數量以及 Pod 的建立與刪除而增加。每個小時最多記錄 50,000 組來源/目標，超過的新組合不再記錄 |
+
+:::note
+上游測試時只讀取過 `Last hour`；在大型叢集上讀取一週歷史所需的時間尚未量測。
+:::
+
+---
+
 ## Pod 詳情與隔離
 
 點擊任一個 Pod 節點，右側會開啟 **Pod Detail** 面板，顯示 Pod 名稱、Namespace、IP 與對外暴露的路徑。Admin 可以直接在這個面板點擊「**Quarantine this pod**」隔離該 Pod，操作方式見 [Quarantine](./quarantine.md)。
@@ -101,9 +129,10 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 | 元素 | 說明 |
 |---|---|
+| **Live** | 時間範圍：即時的拓撲圖，或過去的一段時間，見 [查看過去的連線](#查看過去的連線) |
 | **All namespaces** | 選擇特定 Namespace，僅顯示該 Namespace 相關的連線。清單可以搜尋，名稱會完整顯示（各頁面的 Namespace 篩選器皆同） |
 | **Pod name...** | 輸入 Pod 名稱關鍵字，快速定位特定節點 |
-| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟。工作負載的 DNS 查詢仍會保留，見下方說明）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟） |
+| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟。工作負載的 DNS 查詢仍會保留，見下方說明）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟，只作用於 Live） |
 | **Auto Layout** | 重新自動排列所有節點位置 |
 | **Refresh** | 立即重新查詢最新的連線資料 |
 

@@ -21,7 +21,7 @@ K8s Sentinel 的每條 TracingPolicy 皆支援兩種執行模式，可依照部�
 
 **最快速**的切換方式：在 Tracing Policy 列表頁的 **Mode** 欄位，直接點擊下拉選單選擇 `Monitoring` 或 `Protect`。
 
-![Tracing Policy 列表（Mode 欄位下拉）](/img/features/policy/list.png)
+![Tracing Policy 列表（Mode 欄位下拉）](/img/v0.93/features/policy/list.png)
 
 Tetragon Agent 會在數秒內套用新模式，無需進入編輯頁面或重啟任何服務。
 
@@ -31,7 +31,7 @@ Tetragon Agent 會在數秒內套用新模式，無需進入編輯頁面或重�
 
 建立新 Policy 或點擊列表中的「**Edit**」進入編輯頁面時，頁面右上角的 **Mode** 下拉選單可設定該 Policy 的執行模式。
 
-![建立 Policy 頁面（Mode 下拉）](/img/features/policy/create.png)
+![建立 Policy 頁面（Mode 下拉）](/img/v0.93/features/policy/create.png)
 
 修改後點擊「**Apply**」套用，Tetragon Agent 立即生效。
 
@@ -43,7 +43,7 @@ Protect 只能逐一為每個 Policy 開啟（方法一或方法二），沒有�
 
 相反的方向可以一次完成。只要有任何 Policy 處於 Protect，Tracing Policy 列表右上角就會出現「**Set all to Monitoring**」按鈕，用來立刻停止所有 Policy 的阻擋：
 
-![Set all to Monitoring 確認對話框](/img/features/mode/set-all-monitoring.png)
+![Set all to Monitoring 確認對話框](/img/v0.93/features/mode/set-all-monitoring.png)
 
 確認後，叢集內所有 TracingPolicy 與 TracingPolicyNamespaced 都會改為 Monitoring。違規行為仍會被記錄，只是不再被阻擋；要恢復阻擋，需要再逐一把 Policy 切回 Protect。這個操作會記錄在 [Audit Log](./audit-log.md)。
 

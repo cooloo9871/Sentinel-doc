@@ -24,7 +24,7 @@ The K8s Sentinel backend collects runtime events from each node's Tetragon Agent
 
 Navigate to the **"Security Events"** page. Events are listed in reverse chronological order with the most recent at the top.
 
-![Security Events page](/img/features/notifications/list.png)
+![Security Events page](/img/v0.93/features/notifications/list.png)
 
 **Toolbar elements:**
 
@@ -65,7 +65,7 @@ Three filters at the top of the page can be applied simultaneously (AND logic):
 
 **Click any event row** to expand an inline detail panel:
 
-![Event detail panel](/img/features/notifications/detail.png)
+![Event detail panel](/img/v0.93/features/notifications/detail.png)
 
 The panel shows the raw event data: **Binary** (full executable path and arguments), **Parent** (full parent process command line), **User** (user and uid), **Namespace**, **Pod / Container**, **Policy**, **Function** (the kernel function that fired, e.g. `__x64_sys_execve`), **Hook** (hook type, e.g. kprobe), **Node**, and **Time**.
 

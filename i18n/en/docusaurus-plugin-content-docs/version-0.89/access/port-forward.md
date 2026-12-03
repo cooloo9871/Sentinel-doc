@@ -37,7 +37,7 @@ Default credentials:
 
 ## Step 3: Confirm the Login Screen
 
-![Login screen](/img/access/login.png)
+![Login screen](/img/v0.93/access/login.png)
 
 Enter your Username and Password, then click **Sign in** to complete login.
 

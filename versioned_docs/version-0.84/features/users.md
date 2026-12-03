@@ -16,7 +16,7 @@ sidebar_position: 13
 
 進入「**Settings → Users**」頁面後，目前所有使用者帳號會以列表形式呈現。
 
-![使用者列表](/img/features/users/list.png)
+![使用者列表](/img/v0.93/features/users/list.png)
 
 **列表欄位說明：**
 
@@ -36,7 +36,7 @@ sidebar_position: 13
 
 點擊帳號列的「**Change Password**」開啟變更密碼對話框：
 
-![Change Password 對話框](/img/features/users/change-password.png)
+![Change Password 對話框](/img/v0.93/features/users/change-password.png)
 
 密碼安全規則：
 
@@ -53,7 +53,7 @@ sidebar_position: 13
 
 點擊頁面右上角的「**+ New User**」按鈕，進入新增使用者頁面（編輯器皆有獨立網址，可書籤、F5 重新整理不會遺失頁面）。
 
-![新增使用者表單](/img/features/users/new-user.png)
+![新增使用者表單](/img/v0.93/features/users/new-user.png)
 
 **表單欄位說明：**
 
@@ -81,7 +81,7 @@ sidebar_position: 13
 
 在使用者列表點擊該帳號的「**Access**」，於 **Role** 下拉選單選擇新的角色後按「**Save**」。變更立即生效，包含該帳號已經開啟的 Session。
 
-![Access 對話框](/img/features/users/access-dialog.png)
+![Access 對話框](/img/v0.93/features/users/access-dialog.png)
 
 - 管理帳號（建立、刪除、變更角色、重設密碼）需要 System 的 Manage 權限
 - 最後一個「角色為 Admin 且存取整個叢集」的帳號不能被刪除、改成其他角色或限制在部分 Namespace

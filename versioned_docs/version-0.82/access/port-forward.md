@@ -37,7 +37,7 @@ http://localhost:8080
 
 ## 步驟三：確認登入畫面
 
-![登入畫面](/img/access/login.png)
+![登入畫面](/img/v0.93/access/login.png)
 
 輸入 Username 與 Password 後點擊 **Sign in** 按鈕完成登入。
 

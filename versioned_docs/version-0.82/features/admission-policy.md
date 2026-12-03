@@ -19,7 +19,7 @@ Admission Policy 頁面分為兩個標籤頁：
 - **Policies**：列出叢集中所有 ValidatingAdmissionPolicy 資源
 - **Bindings**：列出所有 ValidatingAdmissionPolicyBinding 資源，用於將 Policy 綁定至特定 Namespace 或資源
 
-![Admission Policy 列表頁](/img/features/admission-policy/list.png)
+![Admission Policy 列表頁](/img/v0.93/features/admission-policy/list.png)
 
 ---
 
@@ -27,7 +27,7 @@ Admission Policy 頁面分為兩個標籤頁：
 
 點擊頁面右上角的「**+ New Policy**」按鈕，進入圖形化建立介面。
 
-![建立 Admission Policy 表單](/img/features/admission-policy/new-form.png)
+![建立 Admission Policy 表單](/img/v0.93/features/admission-policy/new-form.png)
 
 :::note[名稱已存在時會被拒絕]
 以已存在的名稱建立 Policy 或 Binding 會被拒絕，訊息為 `An admission policy named "..." already exists. Choose another name.`（Binding 則為 `A binding named ...`），不會覆蓋既有的物件。從列表編輯既有的 Policy 不受影響。
@@ -37,7 +37,7 @@ Admission Policy 頁面分為兩個標籤頁：
 
 K8s Sentinel 提供十四種內建規則類型，從「**Rule Type**」下拉選單選擇：
 
-![Rule Type 下拉選單中的十四種規則類型](/img/features/admission-policy/rule-types.png)
+![Rule Type 下拉選單中的十四種規則類型](/img/v0.93/features/admission-policy/rule-types.png)
 
 | 規則類型 | 說明 |
 |---|---|
@@ -92,7 +92,7 @@ K8s Sentinel 提供十四種內建規則類型，從「**Rule Type**」下拉選
 
 切換至「**Bindings**」標籤頁可管理 `ValidatingAdmissionPolicyBinding` 資源。
 
-![Bindings 標籤頁](/img/features/admission-policy/bindings.png)
+![Bindings 標籤頁](/img/v0.93/features/admission-policy/bindings.png)
 
 Binding 用於將已建立的 ValidatingAdmissionPolicy 綁定至指定範圍，並設定違規時的行為（Deny / Audit / Warn）。
 

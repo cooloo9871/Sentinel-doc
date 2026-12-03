@@ -16,7 +16,7 @@ Policy Templates is a library of pre-defined TracingPolicy templates, including 
 
 Navigate to the **"Templates"** page to see all available templates displayed as cards.
 
-![Templates list page](/img/features/templates/list.png)
+![Templates list page](/img/v0.93/features/templates/list.png)
 
 Each template card contains:
 
@@ -35,7 +35,7 @@ Each template card contains:
 
 Click the **"Use Template"** button on a template card to open a confirmation dialog.
 
-![Use Template dialog](/img/features/templates/use-dialog.png)
+![Use Template dialog](/img/v0.93/features/templates/use-dialog.png)
 
 **Steps:**
 
@@ -51,7 +51,7 @@ Click the **"Use Template"** button on a template card to open a confirmation di
 
 Click the **"View YAML"** link at the bottom of a template card to open the full YAML view page.
 
-![View YAML page](/img/features/templates/view-yaml.png)
+![View YAML page](/img/v0.93/features/templates/view-yaml.png)
 
 This page displays the complete TracingPolicy YAML definition with syntax highlighting, making it easy to understand the full configuration of the template or use it as a reference when writing your own YAML. Click **"← Back"** to return to the template list.
 
@@ -61,7 +61,7 @@ This page displays the complete TracingPolicy YAML definition with syntax highli
 
 Click the **"+ New Template"** button in the top-right corner of the page to expand the custom template creation form.
 
-![New custom template form](/img/features/templates/new-form.png)
+![New custom template form](/img/v0.93/features/templates/new-form.png)
 
 **Form fields:**
 

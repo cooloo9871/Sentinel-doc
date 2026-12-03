@@ -52,7 +52,6 @@ const sidebars: SidebarsConfig = {
             'features/execution-mode',
             'features/image-lockdown',
             'features/behavior-discovery',
-            'features/templates',
           ],
         },
         {
@@ -72,6 +71,7 @@ const sidebars: SidebarsConfig = {
             'features/network-policy',
           ],
         },
+        'features/templates',
         {
           type: 'category',
           label: 'Quarantine',

@@ -21,7 +21,7 @@ Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 
 
 進入「**Admission Events**」頁面後，所有已捕捉的 Admission 違規事件會以清單形式列出。
 
-![Admission Events 頁面](/img/features/admission-events/list.png)
+![Admission Events 頁面](/img/v0.93/features/admission-events/list.png)
 
 **頁面元素說明：**
 

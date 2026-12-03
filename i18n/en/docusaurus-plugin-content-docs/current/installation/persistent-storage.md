@@ -20,8 +20,9 @@ An `emptyDir` lives and dies with the Pod - **every restart or reschedule wipes 
 
 - User accounts and passwords (back to the default `admin` / `admin`)
 - Alert rules and Syslog forwarding configs
-- Custom Policy Templates
+- Custom Templates
 - Security Events / Admission Events history
+- The Network Topology's connection history (`topology-history/`, one compressed file an hour)
 - The registry settings (including credentials) and scan results of [Registry Scanning](../features/registry-scanning.md) (`registries.json` and `registry-scans/`)
 - The [roles](../features/roles.md) you make (`roles.json`)
 - System settings such as Session Timeout

@@ -12,7 +12,7 @@ The Audit Log records **every operation performed through K8s Sentinel**, answer
 
 Open "**Notifications → Audit Log**" to view it (Admins only; the menu item is hidden from Viewers):
 
-![Audit Log page](/img/features/audit/list.png)
+![Audit Log page](/img/v0.93/features/audit/list.png)
 
 ---
 

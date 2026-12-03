@@ -14,7 +14,7 @@ sidebar_position: 14
 - 其他角色在「**Settings → Roles**」建立
 - 每個帳號有一個角色，可以在「**Settings → Users**」的 **Access** 對話框中更換
 
-![Roles 列表](/img/features/roles/list.png)
+![Roles 列表](/img/v0.93/features/roles/list.png)
 
 ---
 
@@ -62,7 +62,7 @@ Viewer 看不到 Alerts、Syslog 與 Settings 的頁面，API 也不能直接讀
 
 在「**Settings → Roles**」點擊「**+ New Role**」，填入名稱，並為每一個範圍選擇等級後按「**Create**」。
 
-![New Role 表單](/img/features/roles/new-role.png)
+![New Role 表單](/img/v0.93/features/roles/new-role.png)
 
 | 項目 | 說明 |
 |---|---|

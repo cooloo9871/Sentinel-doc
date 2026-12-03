@@ -29,7 +29,7 @@ Pod-level network access control belongs to Network Policy, and the TracingPolic
 
 Open "**Policies → Network Policy**" to see all existing Network Policies in a table.
 
-![Network Policy list page](/img/features/network-policy/list.png)
+![Network Policy list page](/img/v0.93/features/network-policy/list.png)
 
 **Table columns:**
 
@@ -55,7 +55,7 @@ The `cluster` scope and the Default Deny directions are gray badges: they descri
 
 Click "**+ New Policy**" to open the graphical builder and choose the **Kind** first: `Cilium` or `Native`. The form is on the left, with a live **Generated YAML** preview on the right (the two stack on a narrow window). What follows is the Cilium form.
 
-![New Network Policy form](/img/features/network-policy/new-form.png)
+![New Network Policy form](/img/v0.93/features/network-policy/new-form.png)
 
 ### Basic fields
 

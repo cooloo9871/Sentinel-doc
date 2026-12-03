@@ -24,20 +24,22 @@ A role gives each of these areas one level:
 
 | Area | Pages it covers |
 |---|---|
-| **Tracing Policy** | Tracing Policy, Templates, Behavior Discovery |
-| **Network Policy** | Network Policy, Network Topology |
-| **Admission Policy** | Admission Policy, Bindings |
+| **Tracing Policy** | Tracing Policy, Behavior Discovery, the Templates of Tracing Policy |
+| **Network Policy** | Network Policy, Network Topology, the Templates of Network Policy |
+| **Admission Policy** | Admission Policy, Bindings, the Templates of Admission Policy |
 | **Quarantine** | Quarantine and release of pods |
 | **Events** | Security Events, Admission Events, Event Sources |
 | **Vulnerabilities** | Workloads, Registries |
 | **Notifications** | Alerts, Syslog |
-| **System** | Users, Roles, Audit Log, Event Retention, Session Timeout |
+| **System** | Users, Roles, Audit Log, Event Retention (the days of Network Topology history included), Session Timeout |
 
 | Level | Meaning |
 |---|---|
 | **None** | The area's pages are not shown and the API refuses its data |
 | **View** | Read only |
 | **Manage** | Create, change and delete. Manage includes View |
+
+The [Templates](./templates.md) page follows the three kinds of policy: a role sees the tab of each kind it can view, and adds, changes and deletes the templates of each kind it manages. The New Role form names Templates only in the caption of Tracing Policy, but the permissions are as described here.
 
 A page the role does not grant is not merely hidden: it is absent from the sidebar, opening its URL goes back to the Dashboard, and the API refuses the read (`this account's role does not allow this`). The cards on the Dashboard likewise show only what the role can view.
 
