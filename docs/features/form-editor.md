@@ -42,7 +42,7 @@ Containers 區段位於 Pod Selector 下方，用來指定 Policy 要套用到 P
 
 ![表單的 Containers 區段](/img/features/policy/containers.png)
 
-- 點擊「**+ Add Container**」並填入容器名稱，可新增多個；「**Remove**」移除
+- 點擊「**+ Add Container**」後，從清單選擇容器，可新增多個；「**Remove**」移除。清單列出 Pod Selector 目前選到的 Pod 所擁有的容器（包含 init container）；選不到任何 Pod 時改為自行輸入名稱。所有容器都已選完時，按鈕會停用
 - 沒有指定任何容器時顯示 `All containers`，Policy 套用到所選 Pod 的**每一個容器**，包含 sidecar、由 webhook 加入的容器與 init container。這些容器全部以同一組規則檢查，因此 Process 白名單必須列出每一個容器會執行的程式
 - 指定主要容器的名稱後，其他容器不受這個 Policy 影響
 - 產生的 YAML 為 `containerSelector`，以容器名稱比對（`name In [...]`）
@@ -88,7 +88,13 @@ Process Rules 用於控制 Pod 內可以執行的程式（process/binary）。
 路徑必須是**絕對路徑且完整比對**，僅輸入程式名稱（例如 `curl`）不會被接受。
 :::
 
-**執行原理：** Tetragon 在 Kernel 層掛載 `sys_execve` kprobe 攔截所有 exec syscall。Whitelist 模式以 `NotEqual` 運算子比對（不在列表內即違規）；Blacklist 模式以 `Equal` 運算子比對（在列表內即違規）。Monitoring 模式下違規僅記錄事件，Protect 模式下直接阻擋執行。
+**執行原理：** 比對的是程式**被啟動時使用的路徑**，不會解開連結：`/bin/sh` 就寫 `/bin/sh`，不論它連結到哪裡。Whitelist 模式以 `NotEqual` 運算子比對（不在列表內即違規）；Blacklist 模式以 `Equal` 運算子比對（在列表內即違規）。Monitoring 模式下違規僅記錄事件，Protect 模式下直接阻擋執行。
+
+比對發生在 kernel 已經找到檔案之後（`security_bprm_check`），因此會沿著 `PATH` 逐一嘗試各目錄的程式（`env`、`nice`、`xargs`、`timeout`，或以程式名稱呼叫的 subprocess）不會因為指令不在的那些目錄而被擋下。
+
+:::caution[v0.84.6 之前儲存的 Policy 需要重新套用]
+v0.84.6 之前儲存的 Policy 是在 `execve` 呼叫時比對，上述的嘗試會被看見，在 Protect 下會被終止（例如白名單同時列了 `/usr/bin/ls` 與 `/usr/bin/env`，`env ls` 仍會被終止）。請開啟該 Policy 並按「**Apply**」重新儲存。新的寫法使用 kprobe 參數的 `resolve` 屬性，在 Tetragon 1.8.0 上量測，較舊的 Tetragon 可能不接受。
+:::
 
 ---
 
@@ -120,6 +126,23 @@ File Rules 用於控制 Pod 對檔案系統的存取行為。與 Process Rules �
 | **Exception processes** | 選填；這些行程的檔案存取完全不受監控 |
 
 **執行原理：** Tetragon 掛載 `security_file_permission` kprobe（LSM hook）監控檔案存取。Blacklist 為每條路徑一個 `Prefix` selector（Tetragon 的 selector 之間為 OR）；Whitelist 則產生**單一** selector，以一個 `NotPrefix` 涵蓋所有排除路徑、一個 `matchBinaries: NotIn` 涵蓋所有例外行程（多 selector 的 OR 語意會讓排除失效，故必須合併為一組）。
+
+### 例外行程以檔案本身指定
+
+File Rules 的例外行程（**Exceptions**、**Exception processes**）要填**檔案本身的路徑，不是連結**。這與 Process Rules 以及事件顯示的名稱不同，後兩者用的是程式被啟動時的路徑，表單上也有說明。
+
+例如 `/bin/cat` 是連到 `/bin/busybox` 的連結時，把 `/bin/cat` 設為例外不會有任何效果；要填 `/bin/busybox`，而且這會讓所有連結到它的指令都成為例外，因為實際上只有一個檔案。
+
+### 讓 `kubectl exec` 在檔案規則下仍可使用
+
+container runtime 進入容器時會讀取 `/etc/passwd` 與 `/etc/group`（用來決定執行的使用者）。對這些檔案設定規則並切換為 Protect 後，所有 `kubectl exec` 都會失敗（exit code 137）。
+
+- runtime 被終止時會留下一筆 Security Event，註明 Pod 與容器，行程顯示為 runtime（例如 `runc`）。Monitoring 模式下 runtime 自己的讀取不會被記錄，因為那不是工作負載的行為
+- 要讓 `kubectl exec` 繼續可用，請把 runtime 加入該規則的例外行程，路徑以事件顯示的為準（某個節點可能是 `/usr/local/sbin/runc`，另一個可能是 `/usr/bin/crun`，依 runtime 與安裝方式而不同）
+
+:::note[YAML 中的 `/sentinel/none` selector 請保留]
+同時有 Process Rules 與帶例外行程的 File Rules 時，表單產生的 YAML 會在檔案 kprobe 最前面多一個比對 `/sentinel/none`（不存在的路徑）的 selector。它只出現在 YAML，不出現在表單。少了它，例外行程啟動的任何程式都不會再受 Process Rules 檢查（Tetragon 1.8.0 的行為），因此**不可移除**。v0.84.8 之前儲存的這類 Policy 請開啟後按「**Apply**」重新儲存。
+:::
 
 :::note[表單無法呈現的 YAML 不會被改寫]
 手寫 YAML 若使用表單無法表達的形態（混用 `Prefix` / `NotPrefix`、`Mask` 運算子、多值 permission 等），編輯時會維持以 YAML 編輯器開啟，不會被表單儲存時改寫。
