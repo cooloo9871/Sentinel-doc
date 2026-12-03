@@ -41,17 +41,14 @@ After installation:
 - **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
 :::
 
-## Upgrading to v0.86
+## Upgrading to v0.87
 
-Upgrading from v0.85 takes the new image and **the ClusterRole in `deploy/sentinel.yaml` applied again**: it now grants `networkpolicies` in `networking.k8s.io` (read the caution below first). There is no data migration.
+Upgrading from v0.86 needs only the new image: no data migration, and nothing behaves differently on an existing cluster.
 
-- **The Network Policy page manages Kubernetes' own NetworkPolicy**: the list has a **Kind** column (`Cilium` / `Native`) and a kind filter, see [Network Policy](../features/network-policy.md). Without the ClusterRole applied again the page shows Cilium policies only and the Native kind reads **no access**
-- **What a Kubernetes NetworkPolicy drops becomes a Security Event**: under Cilium, a cluster that already has such policies will start to see their denials in Security Events, and alerts fire
-- `uninstall.sh --purge` also removes the Kubernetes NetworkPolicies made in K8s Sentinel
-- On a narrow window or a larger display scale, tables scroll sideways and a form stacks above its YAML preview (v0.86.2)
-- The Scope, Default Deny and Failure Policy badges are gray instead of red (v0.86.3)
+- **OpenShift is supported**: the install commands are the same as on any other cluster, and the installers install Tetragon privileged by themselves, see [Installing on OpenShift](./openshift.md)
+- `deploy/sentinel.yaml` has one more RoleBinding, `sentinel-openshift-nonroot`, which has an effect on OpenShift only. Applying the file again is needed only to run on OpenShift
 
-When upgrading from a release before v0.85, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+When upgrading from a release before v0.86, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

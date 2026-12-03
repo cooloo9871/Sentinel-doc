@@ -20,6 +20,7 @@ const sidebars: SidebarsConfig = {
         'installation/job-install',
         'installation/script-install',
         'installation/offline-install',
+        'installation/openshift',
         'installation/trivy-operator',
         'installation/persistent-storage',
         'login',

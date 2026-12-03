@@ -41,17 +41,14 @@ K8s Sentinel 提供三種安裝方式，可依據使用場景與需求選擇最�
 - **叢集無法連上網際網路**時使用 [離線安裝](./offline-install.md)：先把 Image 搬到私有 Registry，再以離線套件安裝。
 :::
 
-## 升級到 v0.86
+## 升級到 v0.87
 
-從 v0.85 升級需要更新 Image，並**重新套用 `deploy/sentinel.yaml` 中的 ClusterRole**：它新增了 `networking.k8s.io` 的 `networkpolicies` 權限（請先閱讀下方的注意事項）。沒有資料移轉。
+從 v0.86 升級只需要更新 Image，沒有資料移轉，既有叢集的行為沒有改變。
 
-- **Network Policy 頁面可以管理 Kubernetes 原生的 NetworkPolicy**：列表新增 **Kind** 欄位（`Cilium` / `Native`）與 Kind 篩選器，見 [Network Policy](../features/network-policy.md)。沒有重新套用 ClusterRole 時，頁面只顯示 Cilium 的 Policy，Native 顯示 **no access**
-- **Kubernetes NetworkPolicy 的阻擋會成為 Security Events**：在 Cilium 之下，叢集中既有的 Kubernetes NetworkPolicy 所丟棄的流量會開始出現在 Security Events 並觸發 Alert
-- `uninstall.sh --purge` 也會移除在 K8s Sentinel 中建立的 Kubernetes NetworkPolicy
-- 視窗較窄或顯示比例較大時，表格可以左右捲動，表單與 YAML 預覽上下排列（v0.86.2）
-- Scope、Default Deny 與 Failure Policy 的標籤由紅色改為灰色（v0.86.3）
+- **支援 OpenShift**：安裝指令與其他叢集相同，安裝程式會自動以 privileged 安裝 Tetragon，見 [在 OpenShift 上安裝](./openshift.md)
+- `deploy/sentinel.yaml` 新增 RoleBinding `sentinel-openshift-nonroot`，只在 OpenShift 上有作用。要在 OpenShift 上執行才需要重新套用
 
-從 v0.85 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
+從 v0.86 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

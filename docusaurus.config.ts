@@ -49,7 +49,8 @@ const config: Config = {
           // 出新的中間版本時：npm run docusaurus docs:version <目前版本>，再把下方 current 的 label 改成新版本。
           lastVersion: 'current',
           versions: {
-            current: {label: 'v0.86'},
+            current: {label: 'v0.87'},
+            '0.86': {label: 'v0.86', path: 'v0.86', banner: 'none'},
             '0.85': {label: 'v0.85', path: 'v0.85', banner: 'none'},
             '0.84': {label: 'v0.84', path: 'v0.84', banner: 'none'},
             '0.83': {label: 'v0.83', path: 'v0.83', banner: 'none'},

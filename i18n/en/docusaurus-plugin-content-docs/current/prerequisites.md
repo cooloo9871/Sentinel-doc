@@ -12,7 +12,7 @@ Before deploying K8s Sentinel, confirm your environment meets all of the followi
 
 | Component | Minimum Version | Notes |
 |---|---|---|
-| Kubernetes | 1.32+ | Cluster must be running and accessible via kubeconfig |
+| Kubernetes | 1.32+ | Cluster must be running and accessible via kubeconfig. OpenShift needs 4.19 or later, see [Installing on OpenShift](./installation/openshift.md) |
 | Cilium | 1.14+ | The cluster CNI; **kube-proxy replacement**, **Hubble** and **Hubble Relay** must be enabled (see [Installing and Configuring Cilium](./installation/cilium-install.md)) |
 | Tetragon | 1.0+ | Deployed as a DaemonSet, with **gRPC bound to the pod network** (`0.0.0.0:54321`, see [Installing Tetragon](./installation/tetragon-install.md)) |
 | Trivy Operator | Optional | Provides the workload vulnerability scan results. The Job and script installations install it into `sentinel-system` as well; without it the rest of K8s Sentinel works as usual (see [Installing Trivy Operator](./installation/trivy-operator.md)) |
