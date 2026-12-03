@@ -70,5 +70,5 @@ A cluster that already runs the Network Observability Operator has its own copy 
 
 | Item | Description |
 |---|---|
-| Environment variable `FLOW_COLLECTOR_ADDR` | `:9443` by default. Where K8s Sentinel listens for the flow agents; the `sentinel-flows` Service and the agents' `TARGET_PORT` must agree with it |
+| Environment variable `FLOW_COLLECTOR_ADDR` | `:9443` by default. Where K8s Sentinel listens for its own agents: the flow agents on a cluster without Cilium, and the audit forwarders on OpenShift. Closed until one of them is installed; the `sentinel-flows` Service and the agents' `TARGET_PORT` must agree with it |
 | RBAC | `deploy/flow-agent.yaml` adds a Role in `sentinel-system` for the two Secrets above only: `get` on both, `update` on the agents', and `create`. These are the only Secrets K8s Sentinel can read |

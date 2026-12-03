@@ -53,7 +53,7 @@ OpenShift has no Cilium, and the network features are supplied as follows:
 | **Route** | A pod reached through a Route is marked as exposed in the Network Topology, see [Network Topology](../features/network-topology.md#openshift-route) |
 | **HTTP detail in the topology** | None: that is Cilium's |
 
-**Admission Events** need the API server's audit log sent to K8s Sentinel, and [Audit Webhook](./audit-webhook.md) does not cover OpenShift, where the API server's settings belong to the platform. Admission policies themselves are enforced.
+**Admission Events** need the API server's audit log, and on OpenShift the API server's settings belong to the platform: it cannot be pointed at K8s Sentinel. The installers add audit forwarders instead, a DaemonSet on the control-plane nodes that reads the audit log the API server writes there and sends K8s Sentinel the requests an admission policy refused or warned about, see [Audit Webhook](./audit-webhook.md#openshift-audit-forwarders).
 
 ---
 

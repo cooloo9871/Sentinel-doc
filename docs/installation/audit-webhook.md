@@ -273,3 +273,36 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep -i audit
 ```
 
 修正 `/etc/kubernetes/audit-webhook.yaml` 中的 Token 後，依上方方式重啟 kube-apiserver 即生效。最常見的錯誤原因是把 Token 放在 kubeconfig 的 `user.token` 而非 URL：在 plain HTTP 下 client-go 會靜默丟棄 bearer token，apiserver 完全不帶 Token 送出，且任何一端都不會有錯誤訊息。
+
+---
+
+## OpenShift：audit forwarder
+
+OpenShift 的 kube-apiserver 參數屬於平台，無法為它設定 audit webhook，因此本頁上方的步驟不適用。不過 API Server 仍會把 audit log 寫在 control-plane 節點上，K8s Sentinel 改為直接在那裡讀取。**安裝程式在 OpenShift 上會自動套用 `deploy/audit-forwarder.yaml`，不需要手動執行本頁的任何步驟。**
+
+要加到既有的 OpenShift 安裝：
+
+```bash
+kubectl apply -f deploy/audit-forwarder.yaml
+```
+
+| 項目 | 說明 |
+|---|---|
+| **安裝的內容** | DaemonSet `sentinel-audit-forwarder`，位於 `sentinel-system`，執行在 control-plane 節點。每個 Pod 追蹤 `/var/log/kube-apiserver/audit.log` 與 `/var/log/openshift-apiserver/audit.log`，後者涵蓋 OpenShift 自己的資源（例如 `Route`） |
+| **離開節點的資料** | 只有被 Admission Policy 拒絕或警告的請求。audit log 其餘的內容（幾乎是全部）在節點上讀取後就丟棄 |
+| **如何送到 K8s Sentinel** | 使用 flow agent 的同一個 Port（9443），它只接受持有 K8s Sentinel 簽發憑證的呼叫者，見 [沒有 Cilium 的叢集](./without-cilium.md)。不使用 `AUDIT_WEBHOOK_TOKEN` |
+| **需要的權限** | 以 root 執行（audit log 只有 root 能讀），在啟用 SELinux 的節點上使用 unconfined type，並在 `privileged` security context constraint 下執行，由 `deploy/audit-forwarder.yaml` 中的 RoleBinding 只授予它的 ServiceAccount。它不是 privileged 容器：沒有任何 capability、不能提升權限、根檔案系統唯讀，兩個 log 目錄以唯讀掛載 |
+| **不會涵蓋的部分** | forwarder 沒有在執行時發生的請求：每個 forwarder 都從 log 的結尾開始讀。連不上 K8s Sentinel 的 forwarder 會保留最新的 5000 筆事件，待連線恢復後送出 |
+
+叢集的 audit profile 不需要更動，`Default` 就會記錄所需的內容。
+
+確認是否正常運作：
+
+```bash
+kubectl -n sentinel-system logs ds/sentinel-audit-forwarder
+# audit-forwarder: forwarding /var/log/kube-apiserver/audit.log, ... to https://sentinel-flows.sentinel-system.svc:9443/audit-events
+```
+
+:::tip[其他無法修改 API Server 參數的叢集]
+同一個檔案也適用於「API Server 參數無法修改，但 audit log 位於 control-plane 節點上」的叢集：把 `AUDIT_LOG_PATHS` 與兩個 `hostPath` volume 改成 log 實際的位置即可。
+:::

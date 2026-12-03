@@ -70,5 +70,5 @@ kubectl apply -f deploy/flow-agent.yaml
 
 | 項目 | 說明 |
 |---|---|
-| 環境變數 `FLOW_COLLECTOR_ADDR` | 預設 `:9443`。K8s Sentinel 接收 flow agent 資料的位址，必須與 `sentinel-flows` Service 及 agent 的 `TARGET_PORT` 一致 |
+| 環境變數 `FLOW_COLLECTOR_ADDR` | 預設 `:9443`。K8s Sentinel 接收自己的 agent 資料的位址：沒有 Cilium 時的 flow agent，以及 OpenShift 上的 audit forwarder。兩者都沒有安裝時不會開啟。必須與 `sentinel-flows` Service 及 agent 的 `TARGET_PORT` 一致 |
 | RBAC | `deploy/flow-agent.yaml` 在 `sentinel-system` 新增一個 Role，只針對上述兩個 Secret：兩者的 `get`、agent 憑證的 `update`，以及 `create`。這是 K8s Sentinel 唯一能讀取的 Secret |

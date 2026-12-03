@@ -273,3 +273,36 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep -i audit
 ```
 
 After fixing the token in `/etc/kubernetes/audit-webhook.yaml`, restart the kube-apiserver as above. The most common cause of a mismatch is carrying the token as a kubeconfig `user.token` instead of in the server URL - over plain HTTP, client-go silently drops bearer tokens, so the apiserver posts with no token at all and no error anywhere says why.
+
+---
+
+## OpenShift: Audit Forwarders
+
+On OpenShift the kube-apiserver's flags belong to the platform, and it cannot be given an audit webhook, so the steps above do not apply. It writes its audit log to the control-plane nodes all the same, and K8s Sentinel reads it there. **The installers apply `deploy/audit-forwarder.yaml` on OpenShift; nothing on this page needs doing by hand.**
+
+To add it to an existing OpenShift install:
+
+```bash
+kubectl apply -f deploy/audit-forwarder.yaml
+```
+
+| Item | Description |
+|---|---|
+| **What it installs** | A DaemonSet, `sentinel-audit-forwarder`, on the control-plane nodes in `sentinel-system`. Each pod follows `/var/log/kube-apiserver/audit.log` and `/var/log/openshift-apiserver/audit.log`, the second for the resources that are OpenShift's own (a `Route`, for one) |
+| **What leaves the node** | Only the requests an admission policy refused or warned about. The rest of the log, which is nearly all of it, is read and dropped where it is |
+| **How it reaches K8s Sentinel** | Over the port the flow agents use (9443), which takes a caller only with the certificate K8s Sentinel issues, see [Clusters Without Cilium](./without-cilium.md). `AUDIT_WEBHOOK_TOKEN` plays no part |
+| **What it needs** | Root, to read a file only root may read, the unconfined type on a node with SELinux, and the `privileged` security context constraint, granted to its ServiceAccount alone by a RoleBinding in `deploy/audit-forwarder.yaml`. It is not a privileged container: no capabilities, no privilege escalation, a read-only root filesystem, and the two log directories mounted read only |
+| **What it does not catch** | Requests made while a forwarder was not running: each starts at the end of the log. A forwarder that cannot reach K8s Sentinel keeps the newest 5000 events and sends them when it can |
+
+The audit profile is left as the cluster has it: `Default` records what is needed.
+
+To check that it works:
+
+```bash
+kubectl -n sentinel-system logs ds/sentinel-audit-forwarder
+# audit-forwarder: forwarding /var/log/kube-apiserver/audit.log, ... to https://sentinel-flows.sentinel-system.svc:9443/audit-events
+```
+
+:::tip[Other clusters whose API server flags are out of reach]
+The same file serves any cluster where the API server's flags are out of reach but its audit log is on the control-plane nodes: set `AUDIT_LOG_PATHS` and the two `hostPath` volumes to where the log is.
+:::
