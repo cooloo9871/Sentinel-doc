@@ -41,13 +41,15 @@ K8s Sentinel 提供三種安裝方式，可依據使用場景與需求選擇最�
 - **叢集無法連上網際網路**時使用 [離線安裝](./offline-install.md)：先把 Image 搬到私有 Registry，再以離線套件安裝。
 :::
 
-## 升級到 v0.91
+## 升級到 v0.92
 
-從 v0.90 升級需要更新 Image。**在 OpenShift 上請重新套用 `deploy/sentinel.yaml`**（請先閱讀下方的注意事項）：ClusterRole 新增了 `route.openshift.io` 的 `routes`（`get`、`list`）。不是 OpenShift 的叢集沒有任何改變。
+從 v0.91 升級只需要更新 Image，不需要重新套用 manifest，也沒有資料移轉。
 
-- **Network Topology 會追蹤 OpenShift Route**：透過 Route 對外的 Pod 會標示為 Exposed，並顯示 host、path、TLS 終止方式與背後的 Service，見 [Network Topology](../features/network-topology.md#openshift-route)
+- **Network Topology 可以分辨 host network 上的 Pod**：這類 Pod 的流量先前一律畫成節點的流量，現在會依 Port 與 Tetragon 的連線事件歸到 Pod，見 [Network Topology](../features/network-topology.md)
+- **叢集中會多一條 Tracing Policy `sentinel-host-connections`**：由 K8s Sentinel 自行建立與維護，不會出現在 Tracing Policy 列表，刪除後一分鐘內會重新建立。它計入 Tetragon 每個叢集 127 個 Tracing Policy 的上限
+- **Namespace 篩選器**可以搜尋，名稱完整顯示
 
-從 v0.90 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
+從 v0.91 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

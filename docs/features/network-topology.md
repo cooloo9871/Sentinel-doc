@@ -42,6 +42,25 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 這需要 `deploy/sentinel.yaml` 的 ClusterRole 授予 `route.openshift.io` 的 `routes`（`get`、`list`）。不是 OpenShift 的叢集不受影響。
 
+### host network 上的 Pod
+
+使用 host network 的 Pod 與 kubelet、API Server 以及同一節點上其他 host network 的 Pod 共用節點的 IP，而流量只帶有這個位址。K8s Sentinel 以兩種方式分辨這類 Pod 與節點本身的流量，兩種方式都無法判定的仍歸為節點：
+
+| 方向 | 判定方式 |
+|---|---|
+| **進入節點的流量** | 目的 Port 恰好由一個 host network 的 Pod 宣告時，畫到該 Pod。沒有 Pod 宣告，或有多個 Pod 宣告的 Port，仍歸為節點 |
+| **Pod 送出的流量** | Tetragon 看到該 Pod 的行程開啟連線時，從該 Pod 畫出 |
+
+以 host network 執行的 ingress router（例如 bare metal 上 OpenShift 的 router）因此會出現在圖上：外部流量落在它身上，它再連到各 Route 背後的 Pod。
+
+為了判定送出的流量，K8s Sentinel 自己維護一條 Tracing Policy **`sentinel-host-connections`**，回報 Pod 從 host network 開啟的 TCP 連線：
+
+- 它**不會出現在 Tracing Policy 列表**，它的事件也不是 Security Events
+- 被刪除後會在一分鐘內重新建立
+- `uninstall.sh` 會移除它
+
+限制：K8s Sentinel 啟動前就已開啟的連線，在重新開啟之前仍歸為節點；UDP 不會被追蹤。已在 OpenShift 4.22（OVN-Kubernetes）上測試，尚未在 Cilium 叢集上執行過；在 Cilium 叢集上，流量可能比指出來源的事件更早到達，這時會被畫成節點的流量。
+
 ---
 
 ## Pod 詳情與隔離
@@ -82,7 +101,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 | 元素 | 說明 |
 |---|---|
-| **All namespaces** | 選擇特定 Namespace，僅顯示該 Namespace 相關的連線 |
+| **All namespaces** | 選擇特定 Namespace，僅顯示該 Namespace 相關的連線。清單可以搜尋，名稱會完整顯示（各頁面的 Namespace 篩選器皆同） |
 | **Pod name...** | 輸入 Pod 名稱關鍵字，快速定位特定節點 |
 | **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟） |
 | **Auto Layout** | 重新自動排列所有節點位置 |

@@ -42,6 +42,25 @@ On OpenShift, a pod reached through a `Route` is marked as exposed, with the pat
 
 This needs the ClusterRole in `deploy/sentinel.yaml` to grant `routes` in `route.openshift.io` (`get`, `list`). On a cluster that is not OpenShift nothing changes.
 
+### Pods on the Host Network
+
+A pod on the host network shares the node's IP with the kubelet, the API server and every other host network pod there, and a flow carries only that address. K8s Sentinel tells such a pod's traffic from the node's in two ways, and what neither settles stays the node's:
+
+| Direction | How it is told |
+|---|---|
+| **What arrives at the node** | On a port exactly one host network pod declares, it is drawn to that pod. A port no pod declares, or more than one does, stays the node's |
+| **What the pod sends** | Drawn from the pod where Tetragon saw the pod's process open the connection |
+
+This is how an ingress router on the host network (OpenShift's, on bare metal) shows up, with the traffic from outside landing on it and its connections to the pods behind each Route.
+
+For what a pod sends, K8s Sentinel keeps a tracing policy of its own, **`sentinel-host-connections`**, which reports the TCP connections pods open from the host network:
+
+- It is **not in the Tracing Policy list**, and its events are not security events
+- Deleted, it is put back within a minute
+- `uninstall.sh` removes it
+
+Limits: a connection opened before K8s Sentinel started is the node's until it is opened again, and UDP is not followed. Tested on OpenShift 4.22 with OVN-Kubernetes; not yet run on a Cilium cluster, where a flow can arrive before the event that names it and is then drawn as the node's.
+
 ---
 
 ## Pod Detail and Quarantine
@@ -82,7 +101,7 @@ The toolbar at the top offers:
 
 | Element | Description |
 |---|---|
-| **All namespaces** | Show only connections involving a specific namespace |
+| **All namespaces** | Show only connections involving a specific namespace. The list can be searched and shows each name whole (the same on every page's namespace filter) |
 | **Pod name...** | Search box to quickly locate a node by name |
 | **View menu** | View options: `Hide kube-system` (on by default), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default) |
 | **Auto Layout** | Re-run the automatic layout of all nodes |

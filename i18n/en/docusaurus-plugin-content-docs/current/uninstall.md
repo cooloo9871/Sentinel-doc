@@ -25,6 +25,7 @@ What it removes:
 - What the installer Job left
 - The Role and RoleBinding `sentinel-tetragon-exec`
 - The object K8s Sentinel keeps its scan results in, `sentinel-vulnerability-gate` (removed only after K8s Sentinel is gone)
+- `sentinel-host-connections`, the tracing policy K8s Sentinel keeps for itself
 - **The quarantine policy and the quarantine labels on Pods**: a pod left isolated with no K8s Sentinel to release it would stay that way
 
 | Option | Effect |
