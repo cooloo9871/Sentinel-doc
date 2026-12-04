@@ -55,7 +55,7 @@ DevSecOps 工程師與 Platform 團隊不需手寫 YAML 或逐一 kubectl 操作
 flowchart LR
     A([開始]) --> B[前置需求]
     B --> C[安裝部署]
-    C --> D[存取 UI]
+    C --> D[登入]
     D --> E[功能操作]
     E --> F([完成])
 ```

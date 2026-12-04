@@ -55,7 +55,7 @@ We recommend reading this documentation in the following order for the fastest p
 flowchart LR
     A([Start]) --> B[Prerequisites]
     B --> C[Installation]
-    C --> D[Access UI]
+    C --> D[Log In]
     D --> E[Feature Tutorials]
     E --> F([Done])
 ```

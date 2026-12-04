@@ -30,12 +30,6 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: '存取 UI',
-      collapsed: false,
-      items: ['access/port-forward', 'access/ingress'],
-    },
-    {
-      type: 'category',
       label: '功能操作教學',
       collapsed: false,
       items: [
