@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "technical-documentation": {
+      "commit": "19dd53184ef2755504d985d68f98ff73b05cacda",
+      "computedHash": "501683b31aa0f63be2d7105c2580333453dd64648d03a8b9b73a9b5598780253",
+      "skillPath": "skills/technical-documentation/SKILL.md",
+      "source": "dsebastien/technical-documentation-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
