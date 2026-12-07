@@ -31,7 +31,7 @@ A role gives each of these areas one level:
 | **Events** | Security Events, Admission Events, Event Sources |
 | **Vulnerabilities** | Workloads, Registries |
 | **Notifications** | Alerts, Syslog |
-| **System** | Users, Roles, Audit Log, Event Retention (the days of Network Topology history included), Session Timeout |
+| **System** | Users, Roles, Audit Log, Event Retention (the days of Network Topology history included), Internal Networks, Session Timeout |
 
 | Level | Meaning |
 |---|---|

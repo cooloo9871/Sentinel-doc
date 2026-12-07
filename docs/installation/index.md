@@ -43,14 +43,18 @@ K8s Sentinel 提供三種安裝方式，可依據使用場景與需求選擇最�
 
 ## 升級到 v0.94
 
-從 v0.93 升級只需要更新 Image，沒有資料移轉，也不需要重新套用 `deploy/sentinel.yaml`。
+從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 或 v0.94.3 升級到 v0.94.4 只需要更新 Image。
 
 - **Network Topology 可以查看過去的連線**，見 [Network Topology](../features/network-topology.md#查看過去的連線)。歷史從升級後開始累積，存放在資料目錄的 `topology-history/`：使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](./persistent-storage.md)
 - **Templates 分為三種**（Tracing Policy、Admission Policy、Network Policy），頁面名稱由 Policy Templates 改為 Templates，在側邊欄中位於 Quarantine 上方。既有的自訂範本會依 YAML 的 `kind` 自動歸類，不需要調整
 - **角色的 Templates 權限改為跟著各種 Policy**：先前 Templates 只屬於 Tracing Policy。升級後，只能查看 Network Policy 或 Admission Policy 的角色也會看到 Templates 頁面（只有它能查看的種類），見 [角色與權限](../features/roles.md)
 - Vulnerabilities 的搜尋框可以輸入弱點編號
+- **Network Topology 可以依流量方向篩選，並區分內部網路**：新增 **Traffic** 選單與「Settings → Internal Networks」，見 [內部網路](../features/internal-networks.md)。清單預設是空的
+- **內建的 DNS Visibility 範本**讓 Cilium 叢集的 Network Topology 顯示 DNS 查詢的名稱，見 [DNS 查詢顯示的內容](../features/network-topology.md#dns-查詢顯示的內容)
+- **過去的時間範圍預設不再畫出所有已刪除的 Pod**，只畫出有連線被拒絕的，其餘可以用 View 選單的 `Show deleted pods` 顯示
+- 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
 
-從 v0.93 以前的版本升級時，請重新套用 `deploy/sentinel.yaml` 再重啟 K8s Sentinel，並確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
+重新套用 `deploy/sentinel.yaml` 後請重啟 K8s Sentinel。從 v0.93 以前的版本升級時，另外請確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

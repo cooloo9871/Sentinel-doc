@@ -31,7 +31,7 @@ sidebar_position: 14
 | **Events** | Security Events、Admission Events、Event Sources |
 | **Vulnerabilities** | Workloads、Registries |
 | **Notifications** | Alerts、Syslog |
-| **System** | Users、Roles、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Session Timeout |
+| **System** | Users、Roles、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Internal Networks、Session Timeout |
 
 | 等級 | 說明 |
 |---|---|

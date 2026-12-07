@@ -58,6 +58,7 @@ Persistent data is stored at the following paths:
 | `/data/sentinel/users.json` | User accounts and password hashes |
 | `/data/sentinel/.jwt-secret` | The JWT token signing key, auto-generated on first startup; can be overridden by the `JWT_SECRET` environment variable |
 | `/data/sentinel/` (rest) | Alert / syslog configs, custom templates, Security / Admission event history and the Audit Log |
+| `/data/sentinel/internal-networks.json` | The internal networks of Settings → Internal Networks |
 | `/data/sentinel/topology-history/` | The Network Topology's connection history, one compressed file an hour, removed past the retention |
 | `/data/sentinel/registries.json` | Registry settings for registry scanning (including credentials) |
 | `/data/sentinel/registry-scans/` | Registry scan results, one directory per registry |

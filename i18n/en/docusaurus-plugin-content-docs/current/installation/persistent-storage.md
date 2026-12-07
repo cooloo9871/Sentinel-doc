@@ -23,6 +23,7 @@ An `emptyDir` lives and dies with the Pod - **every restart or reschedule wipes 
 - Custom Templates
 - Security Events / Admission Events history
 - The Network Topology's connection history (`topology-history/`, one compressed file an hour)
+- The list of [internal networks](../features/internal-networks.md) (`internal-networks.json`)
 - The registry settings (including credentials) and scan results of [Registry Scanning](../features/registry-scanning.md) (`registries.json` and `registry-scans/`)
 - The [roles](../features/roles.md) you make (`roles.json`)
 - System settings such as Session Timeout

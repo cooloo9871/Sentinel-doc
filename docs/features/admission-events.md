@@ -44,7 +44,7 @@ Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 
 | **Critical** | validation action 為 `Deny`：請求已被 API Server **實際攔截** |
 | **Warning** | validation action 為 `Audit`：請求被放行，但違規已記錄 |
 
-事件以 30 秒為窗做內容去重並持久化保存，預設保留 500 筆、TTL 30 天（可在 Event Retention 調整）。
+事件以 30 秒為窗做內容去重並持久化保存（同一個物件的請求先被拒絕、30 秒內又在警告下放行時，會記錄為兩筆事件），預設保留 500 筆、TTL 30 天（可在 Event Retention 調整）。
 
 ---
 

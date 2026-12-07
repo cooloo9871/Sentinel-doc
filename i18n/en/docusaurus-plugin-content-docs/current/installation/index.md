@@ -43,14 +43,18 @@ After installation:
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 needs only the new image, with no data migration and no need to re-apply `deploy/sentinel.yaml`.
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or v0.94.3 to v0.94.4 needs only the new image.
 
 - **The Network Topology can show the past**, see [Network Topology](../features/network-topology.md#looking-at-the-past). The history starts with the upgrade and is kept in `topology-history/` in the data directory: with the default `emptyDir` it is lost when the pod is replaced, every later upgrade included, so keeping days of it needs a [PersistentVolume](./persistent-storage.md)
 - **Templates come in three kinds** (Tracing Policy, Admission Policy, Network Policy). The page is named Templates instead of Policy Templates and sits above Quarantine in the sidebar. Existing custom templates are filed by the `kind` of their YAML and need no change
 - **A role's permission over Templates follows each kind of policy**: before, Templates went with Tracing Policy alone. After the upgrade, a role that views only Network Policy or Admission Policy sees the Templates page too, with the kinds it can view, see [Roles and Permissions](../features/roles.md)
 - The search box of Vulnerabilities takes a vulnerability's ID
+- **The Network Topology filters by direction and tells internal networks apart**: there is a new **Traffic** menu and a new **Settings → Internal Networks** page, see [Internal Networks](../features/internal-networks.md). The list is empty by default
+- **The built-in DNS Visibility template** makes the Network Topology of a Cilium cluster show the names DNS lookups asked for, see [What a DNS Lookup Shows](../features/network-topology.md#what-a-dns-lookup-shows)
+- **The past no longer draws every deleted pod by default**, only those a connection was refused to or from. `Show deleted pods` in the View menu draws the rest
+- With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
-When upgrading from a release before v0.93, re-apply `deploy/sentinel.yaml`, restart K8s Sentinel, and make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
+After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

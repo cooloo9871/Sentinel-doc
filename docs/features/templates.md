@@ -24,7 +24,7 @@ sidebar_position: 7
 
 ## 查看範本清單
 
-進入頁面後，目前分頁的範本以卡片形式顯示。內建範本位於 **Tracing Policy** 分頁；Admission Policy 與 Network Policy 分頁只有自訂範本。
+進入頁面後，目前分頁的範本以卡片形式顯示。內建範本位於 **Tracing Policy** 與 **Network Policy** 分頁；Admission Policy 分頁只有自訂範本。
 
 ![Templates 的 Tracing Policy 分頁](/img/features/templates/list.png)
 
@@ -39,7 +39,11 @@ sidebar_position: 7
 | **Search by name...** | 以名稱搜尋 |
 | **All scopes** | 依範圍篩選（叢集層級或 Namespace 層級）。Admission Policy 一律屬於整個叢集，該分頁沒有這個篩選器 |
 
-![Network Policy 分頁中的自訂範本](/img/features/templates/network.png)
+![Network Policy 分頁與內建的 DNS Visibility 範本](/img/features/templates/network.png)
+
+Network Policy 分頁有一個內建範本 **DNS Visibility**：一條 `CiliumClusterwideNetworkPolicy`，讓 Hubble 得知每一個 Pod 的 DNS 查詢，Network Topology 因此能顯示查詢的名稱。它不會阻擋任何連線，需要 Cilium 1.16 以上，用法見 [DNS 查詢顯示的內容](./network-topology.md#dns-查詢顯示的內容)。
+
+叢集無法建立的內建範本不會列出：DNS Visibility 只在有 Cilium 的叢集出現。
 
 ---
 

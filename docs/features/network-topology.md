@@ -28,9 +28,12 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 | **Node 節點** | Kubernetes Node（藍色），顯示節點名稱與 IP 位址 |
 | **Link-local 節點** | `169.254.0.0/16` 等本地鏈路位址（灰色），例如 Sidecar 對 cloud metadata（`169.254.169.254`）的探測，與外部流量區分開 |
 | **External 節點** | 叢集外部的連線來源或目標（琥珀色）；經節點 SNAT 進入的外部流量標為「world via 節點名」 |
-| **紅色虛線邊** | 被 Network Policy **拒絕**的連線；點擊可看到是哪一條 Policy 擋下的（default-deny 造成的丟棄無規則可歸因時會如實顯示，不會捏造） |
+| **Internal network 節點** | 位於 [內部網路](./internal-networks.md) 清單中的叢集外部位址（藍綠色），節點上顯示該網路的名稱而不是 External |
+| **紅色虛線邊** | 被 Network Policy **拒絕**的連線；點擊可看到是哪一條 Policy 擋下的（default-deny 造成的丟棄無規則可歸因時會如實顯示，不會捏造）。同一組來源/目標只畫一條邊，只要有任何一個 Port 被拒絕就是紅色，見 [被拒絕的連線](#被拒絕的連線) |
 | **Exposed 連線** | 標示為 Exposed 的邊線，代表外部可直接觸及 Pod / Node 的暴露路徑。偵測來源涵蓋 Service（NodePort / LoadBalancer / externalIPs）、Kubernetes Ingress、OpenShift Route、Gateway API（HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute）、Istio VirtualService / Gateway、Traefik IngressRoute 系列、Contour HTTPProxy 與 hostNetwork / hostPort；未安裝的 CRD 會自動略過 |
-| **×N 標籤** | 同一組來源/目標的連線彙整為一條邊，數字為連線次數，各 Port 明細在點擊後的詳情面板中 |
+| **×N 標籤** | 同一組來源/目標的連線彙整為一條邊，數字為次數，各 Port 明細在點擊後的詳情面板中 |
+
+網路本身的雜訊不會畫出來：來源或目的是未指定位址、multicast、broadcast 或 IPv6 link-local 位址的流量（例如 neighbour discovery、router advertisement）都會略過。
 
 ### OpenShift Route
 
@@ -63,6 +66,42 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 ---
 
+## 依流量方向篩選
+
+工具列的 **Traffic** 選單只留下以某個方向穿越叢集邊界的連線。它可以和其他篩選條件一起使用，在即時的拓撲圖與過去的時間範圍都有效。
+
+![Traffic 選單](/img/features/network-topology/traffic.png)
+
+| 選項 | 留下的連線 |
+|---|---|
+| **All traffic** | 全部（預設） |
+| **Inbound** | 從叢集外部的位址連到 Pod |
+| **Outbound** | 從叢集連到外部的位址 |
+| **Within the cluster** | 兩端都在叢集內 |
+| **Inbound from internet**、**Inbound from internal networks** | 進入叢集的連線，依來源是網際網路或內部網路分開 |
+| **Outbound to internet**、**Outbound to internal networks** | 離開叢集的連線，依目的是網際網路或內部網路分開 |
+
+區分網際網路與內部網路的四個選項，只有在圖上有位址屬於某個內部網路時才會出現。
+
+### 內部網路
+
+從辦公室連進來的連線來自叢集外部，但不是來自網際網路。在「**Settings → Internal Networks**」列出組織自己的網路（名稱與位址範圍）之後，屬於這些範圍的外部位址會以藍綠色顯示，並標上網路的名稱。設定方式見 [內部網路](./internal-networks.md)。
+
+![屬於 Office 網路的外部位址](/img/features/network-topology/internal-network.png)
+
+- 點擊這種節點，詳情面板會多出 **Internal Network** 欄位
+- 圖例會多出 **Internal network** 與 **to Internal network**
+- 沒有宣告任何對外暴露路徑的 Pod 收到內部網路的流量時仍然會被標示，訊息為 `Receiving traffic from an internal network without any declared exposure path`
+
+K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個限制：
+
+| 情況 | 結果 |
+|---|---|
+| 連線經過會改寫來源位址的 NodePort 或 load balancer | 畫成 **world via 節點名**，無法歸到任何網路 |
+| 連線經過 ingress controller 或 OpenShift router | 用戶端的位址出現在連到 router 的那一段，不在 router 連到 Pod 的那一段 |
+
+---
+
 ## 查看過去的連線
 
 即時的拓撲圖只保留最近 15 分鐘，沒有人注意到的拒絕連線會隨之消失。K8s Sentinel 另外以小時為單位保存每一條連線（允許與被拒絕的都保存），工具列的第一個選單可以在 **Live** 與過去的一段時間之間切換：`Last hour`、`Last 6 hours`、`Last 24 hours`、`Last 3 days`、`Last 7 days`。
@@ -72,15 +111,18 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 過去的拓撲圖與即時的有幾點不同：
 
 - **已經不存在的 Pod 仍然會畫出來**，以虛線外框與淡色文字顯示，並保留當時的 IP 位址。圖例會多出 **Deleted**。這種 Pod 的詳情面板沒有 Quarantine 按鈕
+- **預設只畫出有連線被拒絕的已刪除 Pod**（來源或目的皆算）。Job 每執行一次就留下一個 Pod，一週的數量超過一張圖能呈現的範圍。在 **View** 選單勾選 `Show deleted pods` 可以畫出全部
 - **在這段時間內曾經被拒絕過的來源/目標，會畫成被拒絕的連線**，並顯示當時判定的 Policy。回頭找出沒有人注意到的拒絕，正是這個功能的用途
 - **不會自動更新**，只在按 **Refresh** 時重新讀取。連線詳情會多出 **Last seen**（最後一次出現的時間）
 - 這段時間內沒有任何連線時，顯示 `No connections were recorded in this period.`
 
-![Last hour 的拓撲圖：已刪除的掃描 Pod 與連線的 Last seen](/img/features/network-topology/history.png)
+![Last hour 的拓撲圖：已刪除的 Pod 被拒絕的連線與 Last seen](/img/features/network-topology/history.png)
+
+![View 選單在過去的時間範圍多出 Show deleted pods](/img/features/network-topology/show-deleted.png)
 
 | 項目 | 說明 |
 |---|---|
-| **時間範圍以整點計算** | `Last hour` 會回溯到上一個小時的開頭，因此實際涵蓋的時間介於一到兩小時之間 |
+| **時間範圍與次數** | 最後一次出現在時間範圍開始之前的連線不會畫出來。次數以整點為單位保存，因此畫出來的連線，次數會包含時間範圍起點所在的那個小時裡較早發生的部分 |
 | **保留天數** | 在「**Settings → Event Retention → Network Topology**」設定，預設與上限都是 7 天，最少 1 天，見 [事件保留設定](./event-retention.md#network-topology-保留設定) |
 | **儲存位置** | K8s Sentinel 資料目錄下的 `topology-history/`，每小時一個壓縮檔。使用預設的 `emptyDir` 時，Pod 被取代（包含升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](../installation/persistent-storage.md) |
 | **大小** | 小型叢集每小時約數十 KB，隨互相連線的 Pod 數量以及 Pod 的建立與刪除而增加。每個小時最多記錄 50,000 組來源/目標，超過的新組合不再記錄 |
@@ -93,7 +135,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 ## Pod 詳情與隔離
 
-點擊任一個 Pod 節點，右側會開啟 **Pod Detail** 面板，顯示 Pod 名稱、Namespace、IP 與對外暴露的路徑。Admin 可以直接在這個面板點擊「**Quarantine this pod**」隔離該 Pod，操作方式見 [Quarantine](./quarantine.md)。
+點擊任一個 Pod 節點，會開啟 **Pod Detail** 面板，顯示 Pod 名稱、Namespace、IP 與對外暴露的路徑。Admin 可以直接在這個面板點擊「**Quarantine this pod**」隔離該 Pod，操作方式見 [Quarantine](./quarantine.md)。
 
 ---
 
@@ -105,9 +147,54 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 | 欄位 | 說明 |
 |---|---|
-| **來源 / 目標** | 連線兩端的 Pod 名稱與 IP 位址 |
-| **Connections** | 累計連線次數 |
-| **Ports** | 使用的目標 Port 及各 Port 的連線次數 |
+| **From / To** | 連線兩端的名稱與 IP 位址 |
+| **Count** | 次數。在 Cilium 叢集上單位是 **flows**：Hubble 回報它追蹤到的每一個封包，一個 HTTP 請求會是好幾個 flow。使用 flow agent 的叢集單位是 **connections** |
+| **Counted since** | 只在即時的拓撲圖出現：次數從什麼時候開始計算。次數從這組來源/目標第一次出現時起算，不是從 15 分鐘視窗的開頭 |
+| **Last seen** | 只在過去的時間範圍出現：最後一次出現的時間 |
+| **Ports** | 使用的目的 Port 及各 Port 的次數 |
+| **Blocked ports** / **Allowed ports** | 只在被拒絕的連線出現，見 [被拒絕的連線](#被拒絕的連線) |
+| **Protocol** | L7 資訊，例如 DNS 查詢的名稱，見 [DNS 查詢顯示的內容](#dns-查詢顯示的內容) |
+
+### 被拒絕的連線
+
+同一組來源/目標只畫一條邊，只要有任何 Port 被拒絕就畫成紅色。詳情面板在 **Blocked ports** 列出被拒絕的 Port，並在 **Allowed ports** 列出同一組來源/目標有通過的 Port，因此「一個 Port 被擋」不會被誤讀成「全部不通」。被拒絕過的 Port 不會同時列在 Allowed ports。
+
+![被拒絕的連線：Blocked ports、Allowed ports 與擋下它的 Policy](/img/features/network-topology/blocked-allowed.png)
+
+在即時的拓撲圖上，被拒絕的連線何時消失取決於之後發生的事：
+
+| 情況 | 結果 |
+|---|---|
+| 目的端在同一個 Port 回應了 TCP handshake（例如 Pod 解除隔離或 Policy 修改之後） | 紅色的邊立即消失 |
+| 沒有這樣的回應 | 最後一次丟棄後維持紅色 2 分鐘 |
+| 被拒絕的 L7 請求、UDP | 維持紅色 2 分鐘 |
+
+過去的時間範圍不適用這些規則：只要在該時間範圍內被拒絕過，就畫成被拒絕。
+
+### DNS 查詢顯示的內容
+
+DNS 查詢能顯示多少，取決於流量的來源：
+
+| 流量來源 | 顯示的內容 |
+|---|---|
+| **flow agent**（沒有 Cilium 的叢集） | 直接從封包讀取 DNS，每一筆查詢都帶有 **Protocol DNS**。限制見 [沒有 Cilium 的叢集](../installation/without-cilium.md) |
+| **Cilium（Hubble）** | 只有經過 Cilium DNS proxy 的查詢才知道名稱，而 proxy 只處理「被帶有 DNS 規則的 Policy 選到」的 Pod。其他 Pod 的查詢只是一條連到 Port 53 的連線 |
+
+要讓 Cilium 叢集上每一個 Pod 的查詢都顯示名稱，請套用內建的 **DNS Visibility** 範本：
+
+1. 進入「**Policies → Templates**」的 **Network Policy** 分頁
+2. 在 **DNS Visibility** 卡片點擊「**Use Template**」
+3. 在開啟的 YAML 編輯器按「**Apply**」
+
+套用後，連到 DNS Pod 的連線詳情會顯示 **Protocol DNS** 與查詢的名稱：
+
+![套用 DNS Visibility 後的 DNS 查詢](/img/features/network-topology/dns-lookup.png)
+
+這條 Policy 是 `CiliumClusterwideNetworkPolicy`，選取所有 Pod，並設定 `enableDefaultDeny.egress: false`，因此不會阻擋任何原本允許的連線。使用前請留意：
+
+- 需要 Cilium 1.16 以上
+- 所有 DNS 查詢都會經過 Cilium 的 DNS proxy，會增加少許延遲
+- 範本只在有 Cilium 的叢集列出
 
 ---
 
@@ -130,9 +217,10 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 | 元素 | 說明 |
 |---|---|
 | **Live** | 時間範圍：即時的拓撲圖，或過去的一段時間，見 [查看過去的連線](#查看過去的連線) |
+| **All traffic** | 流量方向，見 [依流量方向篩選](#依流量方向篩選) |
 | **All namespaces** | 選擇特定 Namespace，僅顯示該 Namespace 相關的連線。清單可以搜尋，名稱會完整顯示（各頁面的 Namespace 篩選器皆同） |
 | **Pod name...** | 輸入 Pod 名稱關鍵字，快速定位特定節點 |
-| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟。工作負載的 DNS 查詢仍會保留，見下方說明）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟，只作用於 Live） |
+| **View 選單** | 勾選檢視選項：`Hide kube-system`（隱藏 kube-system，預設開啟。工作負載的 DNS 查詢仍會保留，見下方說明）、`Hide health probes`（隱藏健康檢查流量，預設開啟）、`Exposed only`（僅顯示對外暴露的連線）、`Auto refresh`（自動更新，預設開啟，只作用於 Live）、`Show deleted pods`（只在過去的時間範圍出現，預設關閉） |
 | **Auto Layout** | 重新自動排列所有節點位置 |
 | **Refresh** | 立即重新查詢最新的連線資料 |
 

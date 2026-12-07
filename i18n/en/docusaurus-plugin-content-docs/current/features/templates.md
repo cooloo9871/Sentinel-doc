@@ -24,7 +24,7 @@ A template is **filed by the `kind` of its YAML**, not by a choice of yours, so 
 
 ## Viewing the Template List
 
-The page shows the templates of the current tab as cards. The built-in templates are under **Tracing Policy**; the Admission Policy and Network Policy tabs hold custom templates only.
+The page shows the templates of the current tab as cards. The built-in templates are under **Tracing Policy** and **Network Policy**; the Admission Policy tab holds custom templates only.
 
 ![The Tracing Policy tab of Templates](/img/features/templates/list.png)
 
@@ -39,7 +39,11 @@ The page shows the templates of the current tab as cards. The built-in templates
 | **Search by name...** | Searches by name |
 | **All scopes** | Filters by scope (cluster-wide or namespaced). An admission policy is always the cluster's, so that tab has no such filter |
 
-![Custom templates under the Network Policy tab](/img/features/templates/network.png)
+![The Network Policy tab with the built-in DNS Visibility template](/img/features/templates/network.png)
+
+The Network Policy tab has one built-in template, **DNS Visibility**: a `CiliumClusterwideNetworkPolicy` that makes every pod's DNS lookups known to Hubble, so the Network Topology can show the name asked for. It blocks nothing and needs Cilium 1.16 or later; to use it, see [What a DNS Lookup Shows](./network-topology.md#what-a-dns-lookup-shows).
+
+A built-in template of a kind the cluster cannot create is not listed: DNS Visibility appears only on a cluster that has Cilium.
 
 ---
 

@@ -44,7 +44,7 @@ Severity follows the binding's **validation action**:
 | **Critical** | Validation action `Deny`: the request was **actually blocked** by the API Server |
 | **Warning** | Validation action `Audit`: the request was allowed, but the violation was recorded |
 
-Events are deduplicated over a 30-second window and persisted; the default retention is 500 events with a 30-day TTL (adjustable in Event Retention).
+Events are deduplicated over a 30-second window and persisted (a request refused and the same request let through with a warning within 30 seconds are two events); the default retention is 500 events with a 30-day TTL (adjustable in Event Retention).
 
 ---
 
