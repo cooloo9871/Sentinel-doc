@@ -33,7 +33,13 @@ Open the "**Network Topology**" page and the observed connections render automat
 | **Exposed edge** | An edge marked Exposed represents a path where a Pod / Node is directly reachable from outside. Detection sources cover Services (NodePort / LoadBalancer / externalIPs), Kubernetes Ingress, OpenShift Route, Gateway API (HTTPRoute / GRPCRoute / TCPRoute / TLSRoute / UDPRoute), Istio VirtualService / Gateway, Traefik IngressRoute variants, Contour HTTPProxy and hostNetwork / hostPort; CRDs that are not installed are skipped silently |
 | **×N label** | Connections are aggregated per source/destination pair; the number is the count, with the per-port breakdown in the detail panel |
 
-The network's own chatter is not drawn: flows to or from an unspecified, multicast, broadcast or IPv6 link-local address (neighbour discovery and router advertisements, for example) are left out.
+The following traffic is not drawn:
+
+| Traffic | Description |
+|---|---|
+| **The network's own chatter** | Flows to or from an unspecified, multicast, broadcast or IPv6 link-local address, such as neighbour discovery and router advertisements |
+| **A connection nobody answered** | A request to a closed port, to a host that is not there, or to anything that does not reply leaves no edge and no port in a connection's detail. No policy refused it, and drawn it would read as a connection that works. On a Cilium cluster, Hubble reports such a request as forwarded; K8s Sentinel keeps it back for up to 15 seconds and draws it when the answer is seen |
+| **Traffic between two addresses outside the cluster** | Only on a cluster with the flow agents: an agent watches its node's interfaces, which also carry what other hosts on the same network segment say to each other and their broadcasts. Traffic with neither end a pod or a node is not the cluster's |
 
 ### OpenShift Route
 
@@ -111,14 +117,15 @@ The live graph keeps the last 15 minutes, and a denial nobody was watching for i
 The past differs from the live graph in a few ways:
 
 - **A pod that no longer exists is still drawn**, with a dashed border and faded text, and the address it had. The legend gains **Deleted**. Such a pod's detail panel has no Quarantine button
-- **By default, only deleted pods that a connection was refused to or from are drawn.** Every run of a Job leaves a pod of its own, and a week of them is more than a graph can show. To draw them all, select `Show deleted pods` in the **View** menu
+- **A pod that ran to an end and has not been deleted** (a Job's pod, for example) is drawn with a solid border and faded text. The legend gains **Completed**
+- **By default, only deleted and completed pods that a connection was refused to or from are drawn.** Every run of a Job leaves a pod of its own, and a week of them is more than a graph can show. To draw them all, select `Show deleted and completed pods` in the **View** menu
 - **A pair that was denied at any time in the period is drawn as denied**, with the policy that denied it as it was worked out at the time. Finding a refusal nobody was watching for is what looking back is for
 - **It is not refreshed on its own**, only when you click **Refresh**. A connection's detail gains **Last seen**
 - When the period holds no connections, the page says `No connections were recorded in this period.`
 
-![The graph for Last hour: a deleted pod's refused connection and its Last seen](/img/features/network-topology/history.png)
+![The graph for Last hour: a deleted pod and a completed pod, a refused connection and its Last seen](/img/features/network-topology/history.png)
 
-![On the past, the View menu gains Show deleted pods](/img/features/network-topology/show-deleted.png)
+![On the past, the View menu gains Show deleted and completed pods](/img/features/network-topology/show-deleted.png)
 
 | Item | Description |
 |---|---|
@@ -148,10 +155,10 @@ Click any edge to open the **Connection Detail** panel:
 | Field | Description |
 |---|---|
 | **From / To** | Names and IP addresses of both ends |
-| **Count** | The count. On a Cilium cluster the unit is **flows**: Hubble reports each packet it traces, so one HTTP request is several flows. On a cluster with the flow agents the unit is **connections** |
+| **Count** | The count. On a Cilium cluster the unit is **flows**: Hubble reports each packet it traces, so one HTTP request is several flows. On a cluster with the flow agents the unit is **connections**, each counted once: a connection between pods on two nodes is reported by the agent of each node, and only the one on the node of the pod that opened it is counted |
 | **Counted since** | On the live graph only: when the count began. It runs from when the pair was first seen, not from the start of the 15-minute window |
 | **Last seen** | On the past only: when the connection was last seen |
-| **Ports** | Destination ports used, with a count per port |
+| **Ports** | Destination ports with their protocol, each with its own count. The same number on two protocols is listed apart, for example `53/UDP` and `53/TCP`. A history recorded before v0.94.12 has the port number alone |
 | **Blocked ports** / **Allowed ports** | On a denied connection only, see [Denied connections](#denied-connections) |
 | **Protocol** | L7 information such as the name of a DNS lookup, see [What a DNS Lookup Shows](#what-a-dns-lookup-shows) |
 
@@ -168,6 +175,8 @@ On the live graph, when a denied connection goes away depends on what follows:
 | The destination answers a TCP handshake on the same port (after a pod is released from quarantine or a policy is changed, for example) | The red edge goes at once |
 | No such answer | It stays red for 2 minutes after the last drop |
 | A refused L7 request, UDP | It stays red for 2 minutes |
+| The policy that denied the connection is deleted, and no other policy governs the pod in its place | The red edge goes within half a minute |
+| A denial with no policy to attribute (a default-deny drop, for example) | Deleting a policy does not end it early, since nothing says its cause is over. It goes by the rules in the rows before |
 
 The past does not follow these rules: a pair that was denied at any time in the period is drawn as denied.
 
@@ -177,7 +186,7 @@ How much a DNS lookup shows depends on where the flows come from:
 
 | Source of flows | What is shown |
 |---|---|
-| **Flow agents** (a cluster without Cilium) | DNS is read off the wire, so every lookup carries **Protocol DNS**. For the limits, see [Clusters Without Cilium](../installation/without-cilium.md) |
+| **Flow agents** (a cluster without Cilium) | DNS is read off the wire, so every lookup carries **Protocol DNS**. The agent carries about the first 30 characters of a name and drops the label that does not fit, so a longer name arrives cut short at a dot. When the lookup resolved and the name begins with a Service that exists in the cluster, K8s Sentinel gives it its end back: `web.shop.svc.cluster` is shown as `web.shop.svc.cluster.local`. Any other long name stays as it arrived. For the other limits, see [Clusters Without Cilium](../installation/without-cilium.md) |
 | **Cilium (Hubble)** | The name is known only where Cilium's DNS proxy handled the lookup, and the proxy handles it only for pods that a policy with a DNS rule selects. For any other pod the lookup is a connection to port 53 and nothing more |
 
 To show the name for every pod's lookups on a Cilium cluster, apply the built-in **DNS Visibility** template:
@@ -220,7 +229,7 @@ The toolbar at the top offers:
 | **All traffic** | The direction of traffic, see [Filtering by Direction](#filtering-by-direction) |
 | **All namespaces** | Show only connections involving a specific namespace. The list can be searched and shows each name whole (the same on every page's namespace filter) |
 | **Pod name...** | Search box to quickly locate a node by name |
-| **View menu** | View options: `Hide kube-system` (on by default; a workload's DNS lookups are kept, see the note below), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default; it applies to Live only), `Show deleted pods` (on the past only; off by default) |
+| **View menu** | View options: `Hide kube-system` (on by default; a workload's DNS lookups are kept, see the note below), `Hide health probes` (on by default), `Exposed only` (show only externally exposed connections), `Auto refresh` (on by default; it applies to Live only), `Show deleted and completed pods` (on the past only; off by default) |
 | **Auto Layout** | Re-run the automatic layout of all nodes |
 | **Refresh** | Re-query the latest connection data immediately |
 

@@ -64,6 +64,17 @@ Image 必須相同：相同的 repository 與 tag（或 digest）；若取自其
 
 ![展開工作負載的弱點明細](/img/features/vulnerabilities/workload-expanded.png)
 
+### 掃描失敗的原因
+
+展開的內容會在每個沒有報告的 Image 旁標示狀態：
+
+| 標示 | 意義 |
+|---|---|
+| **scan failed** | Trivy Operator 嘗試掃描這個 Image 但失敗。Image 下方顯示 Operator 記錄的原因，通常是 Registry 的回應：找不到 Image、存取被拒或超過速率限制。問題出在 Registry 或認證，必須從那一端修正 |
+| **not scanned** | 這個 Image 沒有被掃描過。例如准入階段才注入的 Sidecar，不在 Operator 掃描的 Pod template 內 |
+
+失敗的原因取自 Trivy Operator 的 log。K8s Sentinel 只能讀取 `sentinel-system` 內的 Pod log；Trivy Operator 安裝在其他 Namespace 時，必須依 [Trivy Operator 位於其他 Namespace](../installation/trivy-operator.md#trivy-operator-位於其他-namespace) 授權，否則失敗的 Image 只會顯示為 not scanned。
+
 ### 以弱點編號搜尋
 
 搜尋框除了工作負載與 Image 名稱，也接受弱點編號：輸入 `CVE-2024-3094` 找出單一弱點，輸入 `CVE-2024` 找出該年度的所有弱點。**至少要輸入四個字元**才會比對弱點編號。

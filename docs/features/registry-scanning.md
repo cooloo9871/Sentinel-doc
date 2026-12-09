@@ -20,6 +20,8 @@ Trivy Operator 只會查看叢集內的工作負載，因此這裡的掃描由 *
 | **Docker Registry**（自架） | `https://registry.hub.docker.com` |
 | **Quay**（quay.io） | `https://quay.io` |
 
+類型決定 K8s Sentinel 如何列出 Registry 中的 repository，因此類型必須與 Registry 實際的產品一致。儲存或測試 Registry 時，K8s Sentinel 會詢問 Registry 自己是什麼，類型不符時拒絕並顯示原因，例如把 Docker Hub 填成 Harbor 時顯示 `<URL> is not Harbor: choose Docker Registry`。不是 Harbor 也不是 Quay 的 Registry 一律選擇 **Docker Registry**。無法連線的 Registry 不會因為這項檢查被拒絕。
+
 :::note
 此頁面只回報結果，目前也不會標示 Registry 中哪些 Image 正在叢集內執行。要依掃描結果拒絕 Image 的部署，請見 [以掃描結果阻擋部署](./vulnerability-admission.md)：Registry 掃描的結果正是讓 Image 在**第一次部署前**就能被檢查的來源。
 :::

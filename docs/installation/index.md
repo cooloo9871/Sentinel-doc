@@ -31,7 +31,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 
 ## 升級到 v0.94
 
-從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.7 只需要更新 Image。
+從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.14 只需要更新 Image。
 
 使用 Cilium 的叢集必須啟用 `hubble.metrics.enableNetworkPolicyCorrelation`，Network Topology 才能顯示是哪一條 Policy 拒絕了連線。尚未啟用的叢集請依 [已安裝 Cilium 的叢集](./cilium-install.md#已安裝-cilium-的叢集) 補上。
 
@@ -41,8 +41,12 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 - Vulnerabilities 的搜尋框可以輸入弱點編號
 - **Network Topology 可以依流量方向篩選，並區分內部網路**：新增 **Traffic** 選單與「Settings → Internal Networks」，見 [內部網路](../features/internal-networks.md)。清單預設是空的
 - **內建的 DNS Visibility 範本**讓 Cilium 叢集的 Network Topology 顯示 DNS 查詢的名稱，見 [DNS 查詢顯示的內容](../features/network-topology.md#dns-查詢顯示的內容)
-- **過去的時間範圍預設不再畫出所有已刪除的 Pod**，只畫出有連線被拒絕的，其餘可以用 View 選單的 `Show deleted pods` 顯示
+- **過去的時間範圍預設不再畫出所有已刪除的 Pod**，只畫出有連線被拒絕的，其餘可以用 View 選單的 `Show deleted and completed pods` 顯示。執行結束但還沒被刪除的 Pod 以 **Completed** 標示
 - **Overview 的第一張卡片由 Tetragon Agents 改為 Event Sources**，計算所有正在送出資料的來源，見 [Dashboard 總覽](../features/dashboard.md#統計卡片總覽)
+- **連線詳情的 Port 帶有協定**（例如 `53/UDP`）。v0.94.12 之前記錄的拓撲歷史只有 Port 號碼
+- **沒有人回應的連線在 Cilium 叢集上也不再畫出來**，見 [查看網路拓撲圖](../features/network-topology.md#查看網路拓撲圖)
+- **Vulnerabilities 會顯示 Image 掃描失敗的原因**。Trivy Operator 不在 `sentinel-system` 的叢集必須另外授權，見 [Trivy Operator 位於其他 Namespace](./trivy-operator.md#trivy-operator-位於其他-namespace)
+- **Registry 的類型會被檢查**：儲存或測試 Registry 時，類型與 Registry 實際的產品不符會被拒絕。既有的 Registry 若類型填錯，下次儲存時必須改為正確的類型，見 [Registry 掃描](../features/registry-scanning.md)
 - 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
 
 重新套用 `deploy/sentinel.yaml` 後請重啟 K8s Sentinel。從 v0.93 以前的版本升級時，另外請確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。

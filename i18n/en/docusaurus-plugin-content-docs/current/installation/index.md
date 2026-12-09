@@ -31,7 +31,7 @@ Complete the following in order:
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.7 needs only the new image.
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.14 needs only the new image.
 
 A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelation` enabled for the Network Topology to name the policy that denied a connection. Where it is not enabled yet, add it as described in [A Cluster That Already Has Cilium](./cilium-install.md#a-cluster-that-already-has-cilium).
 
@@ -41,8 +41,12 @@ A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelat
 - The search box of Vulnerabilities takes a vulnerability's ID
 - **The Network Topology filters by direction and tells internal networks apart**: there is a new **Traffic** menu and a new **Settings → Internal Networks** page, see [Internal Networks](../features/internal-networks.md). The list is empty by default
 - **The built-in DNS Visibility template** makes the Network Topology of a Cilium cluster show the names DNS lookups asked for, see [What a DNS Lookup Shows](../features/network-topology.md#what-a-dns-lookup-shows)
-- **The past no longer draws every deleted pod by default**, only those a connection was refused to or from. `Show deleted pods` in the View menu draws the rest
+- **The past no longer draws every deleted pod by default**, only those a connection was refused to or from. `Show deleted and completed pods` in the View menu draws the rest. A pod that ran to an end and has not been deleted is marked **Completed**
 - **The first card on the Overview is Event Sources instead of Tetragon Agents**, counting every source that is delivering, see [Dashboard](../features/dashboard.md#statistics-cards)
+- **A port in a connection's detail carries its protocol** (`53/UDP`, for example). A topology history recorded before v0.94.12 has the port number alone
+- **A connection nobody answered is no longer drawn on a Cilium cluster either**, see [Viewing the Topology Graph](../features/network-topology.md#viewing-the-topology-graph)
+- **Vulnerabilities shows why an image scan failed.** A cluster whose Trivy Operator is not in `sentinel-system` needs an additional grant, see [Trivy Operator in Another Namespace](./trivy-operator.md#trivy-operator-in-another-namespace)
+- **The registry type is checked**: when a registry is saved or tested, a type that does not match what the registry is gets refused. An existing registry with the wrong type has to be changed to the right one the next time it is saved, see [Registry Scanning](../features/registry-scanning.md)
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
 After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.

@@ -64,6 +64,17 @@ If a report cannot be read at the moment you expand the row (Trivy Operator rewr
 
 ![Expanded workload findings](/img/features/vulnerabilities/workload-expanded.png)
 
+### Why a Scan Failed
+
+The expanded row marks each image that has no report:
+
+| Mark | Meaning |
+|---|---|
+| **scan failed** | Trivy Operator tried to scan the image and could not. The reason the operator logged is shown under the image, most often the registry's answer: not found, access denied or rate limited. The cause is on the registry or credentials side and has to be fixed there |
+| **not scanned** | The image was never scanned. A sidecar injected at admission, for example, is not in the pod template the operator scans |
+
+The reason is read from Trivy Operator's log. K8s Sentinel may read pod logs in `sentinel-system` only; when Trivy Operator runs in another namespace, grant access as described in [Trivy Operator in Another Namespace](../installation/trivy-operator.md#trivy-operator-in-another-namespace), or a failed image is shown as not scanned.
+
 ### Searching by Vulnerability ID
 
 The search box takes a vulnerability's ID as well as a workload or image name: `CVE-2024-3094` for one, `CVE-2024` for a year of them. **At least four characters** are needed before IDs are matched.

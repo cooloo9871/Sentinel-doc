@@ -19,6 +19,21 @@ sidebar_position: 3
 | kubectl | 1.32+ | 用於本機操作叢集，需已設定有效的 kubeconfig |
 | 存取權限 | cluster-admin | 安裝程式需要建立 Namespace、ClusterRole 與 CRD |
 
+## 已驗證的版本
+
+K8s Sentinel 讀取下列工具產生的資料，而這些資料的格式並不是對 K8s Sentinel 的承諾。下表是 K8s Sentinel 最近一次在實際運作的叢集上驗證過的版本，其他版本沒有驗證過。
+
+| 元件 | 已驗證的版本 | 說明 |
+|---|---|---|
+| Kubernetes | 1.36（containerd 2.1）、1.35（CRI-O 1.35） | 最低需求為 1.32 |
+| OpenShift | 4.22（OVN-Kubernetes） | 見 [在 OpenShift 上安裝](./installation/openshift.md) |
+| Cilium 與 Hubble | 1.19.5 | DNS Visibility 範本另外在 1.20.3 上執行過 |
+| Tetragon | 1.8.0 | 安裝程式安裝的版本 |
+| Trivy Operator | 0.36.1（Trivy 0.76.1） | 掃描失敗的原因取自 Operator 的 log，log 的用字由 Operator 決定 |
+| Flow agent | NetObserv eBPF agent 2.0.2 | 版本固定在 `deploy/flow-agent.yaml`，只用於沒有 Cilium 的叢集 |
+
+上游另外每週把 K8s Sentinel 與 Kubernetes、Cilium、Tetragon、Trivy Operator 的最新版本一起安裝在臨時叢集上，確認仍然能顯示行程事件、連線、被拒絕的連線與 Image 掃描結果。這項檢查是 GitHub 上的 **Compatibility** workflow，每次執行都會列出當時遇到的版本；第一次通過時的版本是 Kubernetes 1.37、Cilium 1.20.3、Tetragon 1.8.0 與 Trivy Operator 0.37.0。
+
 ## 確認 kubectl 連線
 
 確認本機 kubectl 已正確設定並能與目標叢集通訊：

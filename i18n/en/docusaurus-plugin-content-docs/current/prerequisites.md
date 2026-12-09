@@ -19,6 +19,21 @@ Before deploying K8s Sentinel, confirm your environment meets all of the followi
 | kubectl | 1.32+ | For local cluster operations; a valid kubeconfig must be configured |
 | Access | cluster-admin | The installers create a Namespace, ClusterRoles and CRDs |
 
+## Tested Versions
+
+K8s Sentinel reads what the following tools produce, and none of those formats is promised to it. The releases in this table are the ones K8s Sentinel was last verified against, on running clusters. Other releases are not verified.
+
+| Component | Tested with | Notes |
+|---|---|---|
+| Kubernetes | 1.36 (containerd 2.1) and 1.35 (CRI-O 1.35) | 1.32 is the minimum |
+| OpenShift | 4.22 with OVN-Kubernetes | See [Installing on OpenShift](./installation/openshift.md) |
+| Cilium and Hubble | 1.19.5 | The DNS Visibility template was also run on 1.20.3 |
+| Tetragon | 1.8.0 | The release the installers install |
+| Trivy Operator | 0.36.1, with Trivy 0.76.1 | Why a scan failed is read from the operator's log, whose wording is the operator's own |
+| Flow agent | NetObserv eBPF agent 2.0.2 | Pinned in `deploy/flow-agent.yaml`; only on a cluster without Cilium |
+
+Once a week, upstream also installs K8s Sentinel on a throwaway cluster beside the newest release of Kubernetes, Cilium, Tetragon and Trivy Operator, and checks that it still shows a process event, a connection, a refused connection and an image scan. The check is the **Compatibility** workflow on GitHub, and each run lists the releases it met. It first passed with Kubernetes 1.37, Cilium 1.20.3, Tetragon 1.8.0 and Trivy Operator 0.37.0.
+
 ## Verify kubectl Connectivity
 
 Confirm your local kubectl is correctly configured and can communicate with the target cluster:

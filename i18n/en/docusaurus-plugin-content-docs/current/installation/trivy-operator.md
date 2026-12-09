@@ -58,6 +58,49 @@ kubectl get vulnerabilityreports -A
 
 ---
 
+## Trivy Operator in Another Namespace
+
+The Vulnerabilities page shows why an image scan failed, and the reason is read from Trivy Operator's log. K8s Sentinel may read pod logs in `sentinel-system` only. When the cluster already had a Trivy Operator and it is not in `sentinel-system`, create the following Role and RoleBinding in its namespace; without them an image whose scan failed is shown as not scanned, with no reason.
+
+Replace `<operator-namespace>` with the namespace Trivy Operator runs in and save the manifest as `sentinel-trivy-log.yaml`:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sentinel-trivy-log
+  namespace: <operator-namespace>
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sentinel-trivy-log
+  namespace: <operator-namespace>
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sentinel-trivy-log
+subjects:
+  - kind: ServiceAccount
+    name: sentinel
+    namespace: sentinel-system
+```
+
+Apply it:
+
+```bash
+kubectl apply -f sentinel-trivy-log.yaml
+```
+
+---
+
 ## Upgrade Notes
 
 When upgrading K8s Sentinel, re-apply `deploy/sentinel.yaml` and upgrade the operator with the current values:

@@ -58,6 +58,49 @@ kubectl get vulnerabilityreports -A
 
 ---
 
+## Trivy Operator 位於其他 Namespace
+
+Vulnerabilities 頁面會顯示 Image 掃描失敗的原因，這個原因取自 Trivy Operator 的 log。K8s Sentinel 只能讀取 `sentinel-system` 內的 Pod log。叢集原本就有 Trivy Operator、而且它不在 `sentinel-system` 時，必須在它的 Namespace 建立以下 Role 與 RoleBinding，否則掃描失敗的 Image 只會顯示為未掃描，沒有原因。
+
+把 `<operator-namespace>` 換成 Trivy Operator 所在的 Namespace，存成 `sentinel-trivy-log.yaml`：
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sentinel-trivy-log
+  namespace: <operator-namespace>
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sentinel-trivy-log
+  namespace: <operator-namespace>
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sentinel-trivy-log
+subjects:
+  - kind: ServiceAccount
+    name: sentinel
+    namespace: sentinel-system
+```
+
+套用：
+
+```bash
+kubectl apply -f sentinel-trivy-log.yaml
+```
+
+---
+
 ## 升級注意事項
 
 升級 K8s Sentinel 時，重新套用 `deploy/sentinel.yaml`，並以目前的 values 升級 Operator：

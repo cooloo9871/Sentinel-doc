@@ -20,6 +20,8 @@ Supported registry types:
 | **Docker Registry** (self-hosted) | `https://registry.hub.docker.com` |
 | **Quay** (quay.io) | `https://quay.io` |
 
+The type decides how K8s Sentinel lists the repositories of a registry, so it must match what the registry is. When a registry is saved or tested, K8s Sentinel asks the registry what it is and refuses a type that does not match, with the reason: Docker Hub entered as Harbor is refused with `<URL> is not Harbor: choose Docker Registry`. For a registry that is neither Harbor nor Quay, select **Docker Registry**. A registry that cannot be reached is not refused by this check.
+
 :::note
 This page only reports results, and it does not yet mark which registry images are running in the cluster. To refuse the deployment of images by these results, see [Refusing Vulnerable Images](./vulnerability-admission.md): registry scan results are what lets an image be checked **before its first deployment**.
 :::
