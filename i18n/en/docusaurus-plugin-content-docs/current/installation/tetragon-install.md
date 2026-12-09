@@ -125,15 +125,6 @@ Expected output includes:
 - `tracingpolicies.cilium.io`
 - `tracingpoliciesnamespaced.cilium.io`
 
-(Optional) Watch the live event stream with the `tetra` CLI to confirm the eBPF sensors are working:
-
-```bash
-kubectl exec -it -n sentinel-system ds/tetragon -c tetragon -- \
-  tetra getevents -o compact
-```
-
-A continuous stream of process events from the cluster means Tetragon is capturing correctly.
-
 ---
 
 ## Integration with K8s Sentinel

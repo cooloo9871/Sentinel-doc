@@ -10,19 +10,13 @@ sidebar_position: 5
 
 The [Vulnerabilities](../features/vulnerabilities.md) page shows the scan results of [Trivy Operator](https://github.com/aquasecurity/trivy-operator). **K8s Sentinel itself does not scan the images of running workloads**: Trivy Operator does the scanning and writes `VulnerabilityReport` resources, and K8s Sentinel only reads and presents them.
 
-Trivy Operator is an **optional component**. Without it, the Vulnerabilities page says that scanning is not enabled, and every other feature is completely unaffected.
+All three installation methods put Trivy Operator into **`sentinel-system`** (the same namespace as K8s Sentinel); they skip it when a Trivy Operator Deployment already exists in any namespace of the cluster. The Job and script installations install it with Helm, as the release `trivy-operator`.
 
-| Installation method | Installs Trivy Operator automatically? |
-|---|---|
-| [Kubernetes Job Installation](./job-install.md) | Yes, skipped when it already exists |
-| [Local Script Installation](./script-install.md) | Yes, skipped when it already exists |
-| Applying only `deploy/sentinel.yaml` | No, install it manually by following this page |
-
-Both installers put Trivy Operator into **`sentinel-system`** (the same namespace as K8s Sentinel), as the Helm release `trivy-operator`; they skip it whenever a Trivy Operator Deployment already exists in any namespace of the cluster.
+A cluster where only `deploy/sentinel.yaml` was applied has no Trivy Operator: the Vulnerabilities page says that scanning is not enabled, and Trivy Operator must be installed by following this page.
 
 ---
 
-## Manual Installation
+## Installation
 
 First confirm that `deploy/sentinel.yaml` has been applied (it creates the `sentinel-system` namespace), then run the following from the K8s Sentinel source directory:
 
@@ -161,45 +155,6 @@ Keep them if another tool reads these reports; K8s Sentinel does not use them.
 
 ## Air-gapped Clusters
 
-:::tip
-Every release carries an offline bundle that takes care of carrying the images, rewriting the manifests and setting the environment variables below; see [Offline Installation](./offline-install.md). This section covers the manual setup without the bundle.
-:::
+A cluster with no internet access is deployed with the [offline installation](./offline-install.md). The offline bundle carries the Trivy image and the vulnerability databases to the private registry, and points both Trivy Operator and K8s Sentinel's registry scans (the `TRIVY_IMAGE`, `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` environment variables) at it.
 
-Trivy downloads its vulnerability database as an OCI artifact, and by default pulls the database and its own image from `mirror.gcr.io`. For a cluster with no outbound access, copy the following into a registry the cluster can reach:
-
-| Item | Default location |
-|---|---|
-| Trivy image | `mirror.gcr.io/aquasec/trivy` |
-| Vulnerability database | `mirror.gcr.io/aquasec/trivy-db` |
-| Java index database | `mirror.gcr.io/aquasec/trivy-java-db` |
-
-Then point the chart at that registry with an additional values file (for example `trivy-values.yaml`):
-
-```yaml
-trivy:
-  image:
-    registry: registry.internal.example
-  dbRegistry: registry.internal.example
-  dbRepository: aquasec/trivy-db
-  javaDbRegistry: registry.internal.example
-  javaDbRepository: aquasec/trivy-java-db
-```
-
-```bash
-helm install trivy-operator aqua/trivy-operator \
-  --namespace sentinel-system \
-  --values deploy/trivy-operator-values.yaml \
-  --values trivy-values.yaml
-```
-
-**Registry scans are started by K8s Sentinel, not by the operator**, so the same locations have to be set separately as environment variables on the K8s Sentinel Deployment:
-
-| Environment variable | Default | Description |
-|---|---|---|
-| `TRIVY_IMAGE` | `mirror.gcr.io/aquasec/trivy:0.76.1` | The Trivy image that registry scans run |
-| `TRIVY_DB_REPOSITORY` / `TRIVY_JAVA_DB_REPOSITORY` | Trivy's defaults | Where registry scans download the vulnerability databases from; in an air-gapped cluster point both at the internal mirror |
-| `TRIVY_INSECURE` | unset | `true` has registry scans verify no certificate, neither the database mirror's nor the scanned registry's. For a mirror with a certificate Trivy cannot be made to trust |
-
-:::note
-The database is only as current as the copy in the internal registry, so schedule regular updates of the mirror. The operator's own image and the registries your workloads use need the same treatment; for private registries and credentials, see the [Trivy Operator documentation](https://aquasecurity.github.io/trivy-operator/).
-:::
+The databases are as current as the copy in the private registry, which must be refreshed on a schedule.

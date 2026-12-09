@@ -106,7 +106,7 @@ the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPoli
 ```
 
 :::tip
-建立自訂範本前，建議先在對應的 Policy 頁面設計並測試好內容，確認正確後再存成範本。
+請先在對應的 Policy 頁面建立並測試內容，確認正確後再存成範本。
 :::
 
 ---

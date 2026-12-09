@@ -60,7 +60,7 @@ Click **"+ New User"** in the top-right corner to open the new-user page (every 
 | Field | Required | Description |
 |---|---|---|
 | **Username** | ✅ | Login account name - cannot be changed after creation |
-| **Password** | ✅ | Initial password - recommend the user change it after first login |
+| **Password** | ✅ | Initial password |
 | **Role** | ✅ | Choose the role from the select: `Admin`, `Viewer`, or a role made under Settings → Roles. The default is `Viewer` |
 | **Access** | - | `Whole cluster` (default) or `Selected namespaces`. With the latter, tick the namespaces the account may reach, see [Limiting an Account to Namespaces](./namespace-access.md) |
 

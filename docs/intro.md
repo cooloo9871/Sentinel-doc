@@ -49,7 +49,7 @@ DevSecOps 工程師與 Platform 團隊不需手寫 YAML 或逐一 kubectl 操作
 
 ## 閱讀指引
 
-建議依照以下順序閱讀本份文件，以最快速地完成 K8s Sentinel 的部署與上手：
+依照以下順序閱讀本份文件，完成 K8s Sentinel 的部署：
 
 ```mermaid
 flowchart LR

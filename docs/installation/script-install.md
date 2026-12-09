@@ -6,60 +6,54 @@ sidebar_position: 3
 
 # 本機腳本安裝
 
-## 安裝原理說明
+`deploy/install.sh` 在本機執行，以本機的 `kubectl` 與 Helm 把 K8s Sentinel、Tetragon 與 Trivy Operator 安裝到叢集。它安裝的是本機 clone 下來的 manifest，因此用於安裝指定版本或修改過的 manifest。
 
-`install.sh` 是一個互動式 bash 腳本，會依序執行以下操作：
-
-1. 偵測並安裝 Helm（若本機尚未安裝）
-2. 使用 Helm 安裝 Tetragon 至叢集（若叢集尚未部署）
-3. 透過 `kubectl apply` 將 K8s Sentinel 部署至 `sentinel-system` namespace
-4. 使用 Helm 安裝 Trivy Operator 至 `sentinel-system`（若叢集尚未部署）
-
-整個安裝流程在本機執行，每個步驟均會輸出進度訊息，方便直接觀察安裝狀態，適合快速試用或開發測試環境。
+:::note[前置需求]
+- 本機有 `bash`、`git` 與 `kubectl`，且 `kubectl` 具備叢集管理員權限
+- 本機與叢集都能連上網際網路（無法連外的叢集請改用 [離線安裝](./offline-install.md)）
+:::
 
 ---
 
-## 步驟一：Clone 原始碼
+## 步驟一：取得原始碼
 
 ```bash
 git clone https://github.com/cooloo9871/K8s_Sentinel.git
-cd K8s_Sentinel/deploy
+cd K8s_Sentinel
+git checkout <version>
 ```
 
-取得原始碼後，進入 `deploy/` 目錄，安裝腳本 `install.sh` 即位於此目錄下。
+`<version>` 填入要安裝的版本標籤，例如 `v0.94.7`。
 
 ---
 
-## 步驟二：賦予執行權限
+## 步驟二：固定 Image 版本
+
+`deploy/sentinel.yaml` 中的 Image 標籤是 `latest`。把它改為同一個版本標籤，部署的內容才不會隨上游發布而改變：
 
 ```bash
-chmod +x install.sh
+sed -i 's|ghcr.io/cooloo9871/sentinel:latest|ghcr.io/cooloo9871/sentinel:<version>|' deploy/sentinel.yaml
+grep 'image:' deploy/sentinel.yaml
 ```
-
-**原理**：Linux 系統預設不允許直接執行從網路下載的腳本，需明確使用 `chmod +x` 賦予執行位元（execute bit），才能以 `./install.sh` 方式執行。這是一種安全機制，防止意外執行未知腳本。
 
 ---
 
 ## 步驟三：執行安裝腳本
 
 ```bash
-./install.sh
+bash deploy/install.sh
 ```
 
-**原理**：腳本依序執行以下流程：
+腳本依序執行以下流程：
 
-1. **準備 Helm**：安裝 Tetragon 或 Trivy Operator 需要用到時，若本機未偵測到 `helm` 指令，腳本會自動下載最新穩定版到暫存目錄使用（不會安裝到系統，腳本結束時自動清除）
-2. **kubectl apply 部署 K8s Sentinel 清單**：建立 Namespace、ServiceAccount、ClusterRole、ClusterRoleBinding、Deployment 和 Service 等所需資源。這一步排在 Tetragon 之前，因為 Tetragon 要安裝到它建立的 Namespace
-3. **部署 Tetragon**：叢集任一 Namespace 已有 Tetragon DaemonSet 時跳過；否則以 Cilium 官方 Helm Chart 安裝至 `sentinel-system`，成為 Helm release（使用 `helm install`，之後可直接 `helm upgrade`），設定 `hostNetwork=false` 與 `tetragon.grpc.address=0.0.0.0:54321`。無論 Tetragon 是否為本次安裝，腳本都會套用 `tetragon-grpc-policy.yaml`，讓 gRPC 埠只有 K8s Sentinel 能連（原因見 [安裝 Tetragon](./tetragon-install.md)）
-4. **部署 Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 的 Deployment 時跳過；否則以 `helm install` 安裝至 `sentinel-system`，套用同目錄下的 `trivy-operator-values.yaml`（詳見 [安裝 Trivy Operator](./trivy-operator.md)）
+1. **準備 Helm**：安裝 Tetragon 或 Trivy Operator 需要用到時，若本機未偵測到 `helm` 指令，腳本會下載最新穩定版到暫存目錄使用（不會安裝到系統，腳本結束時自動清除）
+2. **部署 K8s Sentinel**：以 `kubectl apply` 套用 `deploy/sentinel.yaml`，建立 Namespace、ServiceAccount、ClusterRole、ClusterRoleBinding、Deployment 和 Service。這一步排在 Tetragon 之前，因為 Tetragon 要安裝到它建立的 Namespace
+3. **部署 Tetragon**：叢集任一 Namespace 已有 Tetragon DaemonSet 時跳過；否則以 Cilium 官方 Helm Chart 安裝至 `sentinel-system`，成為 Helm release，設定 `hostNetwork=false` 與 `tetragon.grpc.address=0.0.0.0:54321`。無論 Tetragon 是否為本次安裝，腳本都會套用 `tetragon-grpc-policy.yaml`，讓 gRPC 埠只有 K8s Sentinel 能連（原因見 [安裝 Tetragon](./tetragon-install.md)）
+4. **部署 Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 的 Deployment 時跳過；否則以 `helm install` 安裝至 `sentinel-system`，套用 `deploy/trivy-operator-values.yaml`（詳見 [安裝 Trivy Operator](./trivy-operator.md)）
 
 沒有 Cilium 的叢集還會多一個步驟：套用 `deploy/flow-agent.yaml` 安裝 flow agent（有 Cilium 時跳過），見 [沒有 Cilium 的叢集](./without-cilium.md)。
 
----
-
-## 步驟四：觀察安裝輸出
-
-安裝過程中，腳本會輸出各階段的進度訊息，主要區段說明如下：
+腳本會輸出各階段的進度訊息：
 
 | 輸出訊息階段 | 說明 |
 |---|---|
@@ -71,17 +65,9 @@ chmod +x install.sh
 | `[trivy-operator] not found, installing latest version...` | 安裝 Trivy Operator 並等待 Deployment 就緒，完成後輸出 `[trivy-operator] ready` |
 | `Done. Access via:` | 所有步驟完成 |
 
-安裝完成後，腳本最後會顯示建議的 port-forward 指令：
-
-```bash
-kubectl port-forward -n sentinel-system svc/sentinel 8080:80
-```
-
-可複製此指令並在本機執行，即可透過瀏覽器開啟 K8s Sentinel 管理介面。
-
 ---
 
-## 步驟五：確認部署狀態
+## 步驟四：確認部署狀態
 
 ```bash
 kubectl get all -n sentinel-system
@@ -112,6 +98,6 @@ kubectl logs -n sentinel-system deployment/sentinel
 
 ---
 
-:::warning[正式環境注意事項]
-腳本執行過程中會自動下載 Helm 並修改叢集設定（新增 Tetragon 與 Trivy Operator、建立 RBAC 資源等）。在**正式環境**中，這類自動化操作可能繞過變更審查流程，建議改用 [Kubernetes Job 安裝](./job-install.md) 方式，以保有更好的操作透明度與控制性。
+:::info[持久化儲存]
+預設部署使用 `emptyDir`，Pod 重啟後帳號、規則與事件資料會全部重置。請接著完成[設定永久儲存（PV / PVC）](./persistent-storage.md)。
 :::

@@ -20,7 +20,7 @@ The diagram below illustrates the deployment relationships and communication pat
 | Backend | Go 1.x + HTTP Server (port 8080) | RESTful API service with a built-in Kubernetes client, handling cluster communication and user authentication |
 | Cilium Tetragon | eBPF DaemonSet | Security observation agent deployed on every Kubernetes node, capturing syscalls and file access at the kernel layer via eBPF; K8s Sentinel collects events per node over gRPC (`GetEvents`) |
 | Hubble Relay | Cilium component | Aggregates every node's network flows behind one gRPC endpoint; K8s Sentinel reads its `GetFlows` stream as the data source for Network Topology |
-| Trivy Operator | Optional component (Helm, installed in `sentinel-system`) | Scans the images of running workloads and writes `VulnerabilityReport`; K8s Sentinel only reads the reports and does not scan workloads itself |
+| Trivy Operator | Installed in `sentinel-system` by the installers | Scans the images of running workloads and writes `VulnerabilityReport`; K8s Sentinel only reads the reports and does not scan workloads itself |
 | Trivy scan Pods | Kubernetes Job (`sentinel-system`) | Started by K8s Sentinel for [Registry Scanning](./features/registry-scanning.md), one short-lived Pod per image |
 | TracingPolicy | Kubernetes CRD (cilium.io/v1alpha1) | Custom Resource Definition that defines the kprobe rules and security policies Tetragon should enforce |
 | Persistent Storage | /data/sentinel/ | Local persistence path: user accounts, the JWT signing key, alert and syslog configs, custom templates, event history and the Audit Log, registry settings and scan results |

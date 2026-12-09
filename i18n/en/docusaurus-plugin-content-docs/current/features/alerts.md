@@ -74,7 +74,3 @@ The alert payload K8s Sentinel sends is in **Slack format**. Platform support is
 | **Slack** | ✅ | Use a Slack Incoming Webhook URL |
 | **Discord** | ✅ | Append `/slack` to the Discord Webhook URL and Discord accepts the Slack-format payload |
 | **Microsoft Teams** | ❌ | Not supported: Teams requires its own card format and cannot interpret a Slack-format payload |
-
-:::tip
-Consider setting up separate rules for different severity levels - route `critical` alerts to a high-priority channel and `warning` alerts to a general monitoring channel to help triage incidents faster.
-:::

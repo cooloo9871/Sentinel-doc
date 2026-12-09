@@ -80,7 +80,7 @@ K8s Sentinel 提供十四種內建規則類型，從「**Rule Type**」下拉選
 
 ## 以 YAML 建立 Policy
 
-若需要更精細的控制，可點擊「**+ New YAML**」按鈕，直接貼上完整的 `ValidatingAdmissionPolicy` YAML 定義進行建立。
+表單無法表達的規則，點擊「**+ New YAML**」按鈕，直接貼上完整的 `ValidatingAdmissionPolicy` YAML 定義進行建立。
 
 :::note[Edit 的開啟方式]
 以表單建立的 Policy，點擊 `Edit` 會重新以**表單**開啟（kube-apiserver 自動補上的預設欄位如 `matchPolicy: Equivalent` 不影響判定）；以 `kubectl apply` 建立、或包含表單無法呈現之非預設設定的 Policy，則以 **YAML 編輯器**開啟，避免表單儲存時抹掉這些設定。Bindings 的行為相同。
@@ -105,7 +105,7 @@ Binding 用於將已建立的 ValidatingAdmissionPolicy 綁定至指定範圍，
 | **All except these namespaces** | 除勾選外全部生效（`NotIn`），例如排除 `kube-system` / `kube-public` / `kube-node-lease` 的經典全叢集防護 |
 
 :::tip
-搭配 ConfigMap / Secret Size 規則時，建議使用「All except」排除 `kube-system` 等系統 Namespace，避免影響 kubelet 與控制器的系統性寫入。
+使用 ConfigMap / Secret Size 規則時，必須以「All except」排除 `kube-system` 等系統 Namespace，否則 kubelet 與控制器超過上限的系統性寫入也會被拒絕。
 :::
 
 **執行原理：** K8s Sentinel 透過 Kubernetes API Server 建立 `ValidatingAdmissionPolicy` 與 `ValidatingAdmissionPolicyBinding` 資源。API Server 在處理每個符合 `matchConstraints` 的資源請求時，會自動評估 CEL 表達式，驗證不通過時依 `failurePolicy` 設定決定拒絕或警告。

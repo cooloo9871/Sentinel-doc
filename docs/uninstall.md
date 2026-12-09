@@ -8,7 +8,7 @@ sidebar_position: 17
 解除安裝會刪除 `sentinel-system` Namespace 內的所有資料，包含設定、使用者帳號與已儲存的事件。請在執行前確認已備份必要資料。
 :::
 
-## 使用 uninstall.sh（建議）
+## 執行 uninstall.sh
 
 `deploy/uninstall.sh` 會移除 `deploy/install.sh` 與 `deploy/install-job.yaml` 所安裝的全部內容。於 K8s Sentinel 原始碼目錄下執行（以 [離線安裝](./installation/offline-install.md) 部署者，請使用離線套件內的 `uninstall.sh`）：
 
@@ -51,7 +51,7 @@ Tetragon 會從找到它的 Namespace 移除；要指定其他 Namespace 時，�
 以 **Vulnerability Limit** 與 **Blocked CVEs** 規則建立的 Admission Policy 是例外：它們依據的掃描結果會被移除，因此從解除安裝起會**全部放行**，見 [以掃描結果阻擋部署](./features/vulnerability-admission.md)。
 :::
 
-若之後想手動清除，可列出並刪除：
+要清除保留下來的 Tracing Policy 時，列出並刪除：
 
 ```bash
 kubectl get tracingpolicy,tracingpolicynamespaced --all-namespaces

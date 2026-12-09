@@ -10,8 +10,8 @@ sidebar_position: 12
 
 Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 的違規事件。事件有兩種來源：
 
-- **Kubernetes Warning Events**（預設）：未做任何設定即可使用，但僅涵蓋會產生 Warning Event 的違規
-- **Audit Webhook**（建議設定）：將 kube-apiserver 的 audit webhook 指向 K8s Sentinel 後可完整涵蓋所有違規，包含 `kubectl apply` 當下直接被拒絕的請求
+- **Kubernetes Warning Events**：不需要設定，但僅涵蓋會產生 Warning Event 的違規
+- **Audit Webhook**：將 kube-apiserver 的 audit webhook 指向 K8s Sentinel 後，涵蓋所有違規，包含 `kubectl apply` 當下直接被拒絕的請求。這是完整記錄違規的必要設定
 
 頁面上的 **Source** 過濾器可辨別每筆事件來自哪個管線。
 
@@ -50,7 +50,7 @@ Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 
 
 ## 設定 Kubernetes Audit Log
 
-要取得完整的違規涵蓋（含 `kubectl apply` 直接被拒的請求），需在每台 control plane 節點上設定 kube-apiserver 的 Audit Policy 與 Webhook，並建議以 Token 保護 Webhook 端點。完整設定步驟請參考「安裝與部署」章節的 [串接 API Server Audit Log](../installation/audit-webhook.md)。
+要取得完整的違規涵蓋（含 `kubectl apply` 直接被拒的請求），必須在每台 control plane 節點上設定 kube-apiserver 的 Audit Policy 與 Webhook，並以 Token 保護 Webhook 端點。完整設定步驟請參考「安裝與部署」章節的 [串接 API Server Audit Log](../installation/audit-webhook.md)。
 
 若此頁面持續沒有 `audit` 來源的事件，通常代表 Audit Webhook 尚未設定、設定有誤，或 Token 不一致（見設定頁的排查章節）。
 

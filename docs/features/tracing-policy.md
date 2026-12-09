@@ -67,7 +67,7 @@ K8s Sentinel 提供兩種自行撰寫規則的建立方式（不需要填寫規�
 
 - **Policy Name**（必填）：TracingPolicy 的資源名稱，需符合 Kubernetes 命名規範（小寫英文、數字與連字號）
 - **Namespace**：選擇目標 Namespace 建立 `TracingPolicyNamespaced`；選 **cluster-wide** 則建立套用全叢集的 `TracingPolicy`
-- **Mode**（頁面右上角下拉）：選擇初始執行模式；建議初次部署選 `Monitoring`，觀察行為後再切換至 `Protect`
+- **Mode**（頁面右上角下拉）：選擇初始執行模式。新的 Policy 以 `Monitoring` 建立，確認沒有誤判後再切換至 `Protect`
 
 填寫完成後，點擊「**Apply**」套用。
 

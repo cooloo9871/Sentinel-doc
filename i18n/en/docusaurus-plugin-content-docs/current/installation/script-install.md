@@ -6,60 +6,54 @@ sidebar_position: 3
 
 # Local Script Installation
 
-## How It Works
+`deploy/install.sh` runs on your machine and installs K8s Sentinel, Tetragon and Trivy Operator into the cluster with the local `kubectl` and Helm. It installs the manifests in your clone, so it is the method for a pinned version or a modified manifest.
 
-`install.sh` is an interactive bash script that performs the following steps in order:
-
-1. Detects and installs Helm (if not already installed locally)
-2. Uses Helm to install Tetragon to the cluster (if not already deployed)
-3. Deploys K8s Sentinel to the `sentinel-system` namespace via `kubectl apply`
-4. Uses Helm to install Trivy Operator into `sentinel-system` (if not already deployed in the cluster)
-
-The entire installation runs locally, printing progress messages at each step, making it easy to observe the installation status. Ideal for quick evaluation or development/test environments.
+:::note[Prerequisites]
+- `bash`, `git` and `kubectl` on your machine, with cluster-admin permissions for `kubectl`
+- Internet access from both your machine and the cluster (for a cluster without it, use the [Offline Installation](./offline-install.md))
+:::
 
 ---
 
-## Step 1: Clone the Repository
+## Step 1: Get the Source
 
 ```bash
 git clone https://github.com/cooloo9871/K8s_Sentinel.git
-cd K8s_Sentinel/deploy
+cd K8s_Sentinel
+git checkout <version>
 ```
 
-After cloning, navigate to the `deploy/` directory where the `install.sh` script is located.
+`<version>` is the release tag to install, for example `v0.94.7`.
 
 ---
 
-## Step 2: Grant Execute Permission
+## Step 2: Pin the Image Version
+
+The image tag in `deploy/sentinel.yaml` is `latest`. Change it to the same release tag, so that what is deployed does not change when a new release is published:
 
 ```bash
-chmod +x install.sh
+sed -i 's|ghcr.io/cooloo9871/sentinel:latest|ghcr.io/cooloo9871/sentinel:<version>|' deploy/sentinel.yaml
+grep 'image:' deploy/sentinel.yaml
 ```
-
-**Why:** Linux systems do not allow direct execution of scripts downloaded from the network by default. You must explicitly grant the execute bit with `chmod +x` before running with `./install.sh`. This is a security mechanism to prevent accidental execution of unknown scripts.
 
 ---
 
 ## Step 3: Run the Installation Script
 
 ```bash
-./install.sh
+bash deploy/install.sh
 ```
 
-**The script executes the following flow:**
+The script runs the following flow:
 
 1. **Prepare Helm** - When Helm is needed to install Tetragon or Trivy Operator and `helm` is not found locally, the script downloads the latest stable release into a temp directory for its own use (nothing is installed system-wide; cleaned up when the script exits)
 2. **kubectl apply the K8s Sentinel manifest** - Creates the required Namespace, ServiceAccount, ClusterRole, ClusterRoleBinding, Deployment, and Service resources. It comes before Tetragon, which is installed into the namespace it makes
-3. **Deploy Tetragon** - Skipped when a Tetragon DaemonSet already exists in any namespace; otherwise installed from the official Cilium Helm Chart into `sentinel-system` as a Helm release (with `helm install`, so a later `helm upgrade` works) with `hostNetwork=false` and `tetragon.grpc.address=0.0.0.0:54321`. Whether or not Tetragon was installed just now, the script applies `tetragon-grpc-policy.yaml` so that only K8s Sentinel can reach the gRPC port (see [Installing Tetragon](./tetragon-install.md) for the reason)
-4. **Deploy Trivy Operator** - Skipped when a Trivy Operator Deployment already exists in any namespace of the cluster; otherwise installed into `sentinel-system` with `helm install`, using the `trivy-operator-values.yaml` in the same directory (see [Installing Trivy Operator](./trivy-operator.md))
+3. **Deploy Tetragon** - Skipped when a Tetragon DaemonSet already exists in any namespace; otherwise installed from the official Cilium Helm Chart into `sentinel-system` as a Helm release with `hostNetwork=false` and `tetragon.grpc.address=0.0.0.0:54321`. Whether or not Tetragon was installed just now, the script applies `tetragon-grpc-policy.yaml` so that only K8s Sentinel can reach the gRPC port (see [Installing Tetragon](./tetragon-install.md) for the reason)
+4. **Deploy Trivy Operator** - Skipped when a Trivy Operator Deployment already exists in any namespace of the cluster; otherwise installed into `sentinel-system` with `helm install`, using `deploy/trivy-operator-values.yaml` (see [Installing Trivy Operator](./trivy-operator.md))
 
 On a cluster without Cilium there is one more step: `deploy/flow-agent.yaml` is applied to install the flow agents (skipped where Cilium is found), see [Clusters Without Cilium](./without-cilium.md).
 
----
-
-## Step 4: Monitor Installation Output
-
-During installation, the script prints progress messages for each phase:
+The script prints progress messages for each phase:
 
 | Output Phase | Description |
 |---|---|
@@ -71,17 +65,9 @@ During installation, the script prints progress messages for each phase:
 | `[trivy-operator] not found, installing latest version...` | Installing Trivy Operator and waiting for the Deployment to become ready; prints `[trivy-operator] ready` when done |
 | `Done. Access via:` | All steps completed |
 
-After installation, the script displays a suggested port-forward command:
-
-```bash
-kubectl port-forward -n sentinel-system svc/sentinel 8080:80
-```
-
-Copy and run this command locally to open the K8s Sentinel management UI in your browser.
-
 ---
 
-## Step 5: Verify Deployment Status
+## Step 4: Verify Deployment Status
 
 ```bash
 kubectl get all -n sentinel-system
@@ -112,6 +98,6 @@ kubectl logs -n sentinel-system deployment/sentinel
 
 ---
 
-:::warning[Production Environment Note]
-The script automatically downloads Helm and modifies cluster configuration (adding Tetragon and Trivy Operator, creating RBAC resources, etc.). In **production environments**, such automated operations may bypass change review processes. Consider using [Kubernetes Job Installation](./job-install.md) instead for better operational transparency and control.
+:::info[Persistent storage]
+The bundled deployment uses `emptyDir`, so accounts, rules and event data reset when the Pod restarts. Continue with [Persistent Storage (PV / PVC)](./persistent-storage.md).
 :::

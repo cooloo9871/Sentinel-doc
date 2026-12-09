@@ -17,7 +17,7 @@ sidebar_position: 2
 
 沒有 Cilium 的叢集還會多一個步驟：套用 `deploy/flow-agent.yaml` 安裝 flow agent（有 Cilium 時跳過），見 [沒有 Cilium 的叢集](./without-cilium.md)。
 
-安裝程序完全在叢集內部執行，不依賴本機環境，適合 CI/CD Pipeline 或無法在本機執行 bash 的情境。
+安裝程序完全在叢集內部執行，不依賴本機環境。
 
 :::note[前置需求]
 - Job 在叢集內執行，需要能對外連線（無法連外的叢集請改用 [離線安裝](./offline-install.md)）至 `helm.cilium.io`、`raw.githubusercontent.com`、`aquasecurity.github.io` 與 `github.com`
@@ -101,9 +101,9 @@ Job 從 GitHub 取得 `deploy/sentinel.yaml` 與 `deploy/trivy-operator-values.y
 
 ---
 
-## 清理安裝 Job（選用）
+## 清理失敗的安裝 Job
 
-安裝 Job 會在最後一步**自行移除**綁定 `cluster-admin` 的 ClusterRoleBinding，不會在 `sentinel-system` 留下一個永久持有 cluster-admin 的 ServiceAccount；Job 本身則在完成 10 分鐘後自動刪除。**失敗的 Job 會保留這個 binding 以便重試**，此時請用下列指令移除。若要一併清除剩下的 ServiceAccount，可執行（不影響已安裝的 K8s Sentinel）：
+安裝 Job 會在最後一步**自行移除**綁定 `cluster-admin` 的 ClusterRoleBinding，不會在 `sentinel-system` 留下一個永久持有 cluster-admin 的 ServiceAccount；Job 本身則在完成 10 分鐘後自動刪除。**失敗的 Job 會保留這個 binding 以便重試**。不再重試時，必須以下列指令移除它與 ServiceAccount（不影響已安裝的 K8s Sentinel）：
 
 ```bash
 kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml
@@ -112,5 +112,5 @@ kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main
 ---
 
 :::info[持久化儲存]
-預設部署使用 `emptyDir`，Pod 重啟後帳號、規則與事件資料會全部重置。正式環境請接著完成[設定永久儲存（PV / PVC）](./persistent-storage.md)。
+預設部署使用 `emptyDir`，Pod 重啟後帳號、規則與事件資料會全部重置。請接著完成[設定永久儲存（PV / PVC）](./persistent-storage.md)。
 :::

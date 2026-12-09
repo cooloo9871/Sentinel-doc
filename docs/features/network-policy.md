@@ -164,5 +164,5 @@ Kind 為 Cilium 的 Policy 需要叢集使用 **Cilium** 作為 CNI。
 :::
 
 :::tip
-建議先到「**Network Topology**」頁面觀察 Pod 之間的實際連線關係（來源、目標與 Port），再依據觀察結果制定 Whitelist 規則，可有效避免遺漏必要連線導致服務中斷。
+制定 Whitelist 規則前，先到「**Network Topology**」頁面確認 Pod 之間的實際連線關係（來源、目標與 Port），再依據觀察結果撰寫規則。遺漏的連線會在 Policy 套用後被阻擋，導致服務中斷。
 :::

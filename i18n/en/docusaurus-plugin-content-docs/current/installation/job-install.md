@@ -17,7 +17,7 @@ A Kubernetes Job (`sentinel-installer`, in **`sentinel-system`**) performs the i
 
 On a cluster without Cilium there is one more step: `deploy/flow-agent.yaml` is applied to install the flow agents (skipped where Cilium is found), see [Clusters Without Cilium](./without-cilium.md).
 
-The whole procedure runs inside the cluster with no dependency on the local machine, which suits CI/CD pipelines and environments where a local bash cannot be used.
+The whole procedure runs inside the cluster with no dependency on the local machine.
 
 :::note[Prerequisites]
 - The Job runs in-cluster and needs egress to `helm.cilium.io`, `raw.githubusercontent.com`, `aquasecurity.github.io` and `github.com`
@@ -101,9 +101,9 @@ The Job fetches `deploy/sentinel.yaml` and `deploy/trivy-operator-values.yaml` f
 
 ---
 
-## Cleaning Up the Installer Job (Optional)
+## Cleaning Up a Failed Installer Job
 
-The installer Job **removes** its `cluster-admin` ClusterRoleBinding itself as its last step, so no ServiceAccount is left holding cluster-admin in `sentinel-system`; the Job itself is deleted ten minutes after it finishes. **A Job that failed keeps the binding so that it can retry**; remove it with the command below. To remove the remaining ServiceAccount as well, run (this does not affect the installed K8s Sentinel):
+The installer Job **removes** its `cluster-admin` ClusterRoleBinding itself as its last step, so no ServiceAccount is left holding cluster-admin in `sentinel-system`; the Job itself is deleted ten minutes after it finishes. **A Job that failed keeps the binding so that it can retry**. When you are not going to retry, remove the binding and the ServiceAccount with the following command (this does not affect the installed K8s Sentinel):
 
 ```bash
 kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/deploy/install-job.yaml
@@ -112,5 +112,5 @@ kubectl delete -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main
 ---
 
 :::info[Persistent storage]
-The bundled deployment uses `emptyDir`, so accounts, rules and event data reset when the Pod restarts. For production, continue with [Persistent Storage (PV / PVC)](./persistent-storage.md).
+The bundled deployment uses `emptyDir`, so accounts, rules and event data reset when the Pod restarts. Continue with [Persistent Storage (PV / PVC)](./persistent-storage.md).
 :::

@@ -126,7 +126,7 @@ kubectl label pod <pod-name> -n <namespace> sentinel.io/quarantine-
 ---
 
 :::warning
-隔離會中斷該 Pod 對外提供的所有服務。若目標 Pod 屬於 Deployment 等具備多副本的工作負載，其餘副本仍會繼續服務；隔離單一副本通常不會造成全面中斷，但仍建議先確認影響範圍再執行。
+隔離會中斷該 Pod 對外提供的所有服務。若目標 Pod 屬於 Deployment 等具備多副本的工作負載，其餘副本仍會繼續服務；執行前請先確認影響範圍。
 :::
 
 :::tip

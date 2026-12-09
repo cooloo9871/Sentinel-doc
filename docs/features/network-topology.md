@@ -250,5 +250,5 @@ Cilium 作為叢集的 CNI，在資料平面觀測所有 Pod 的網路流量（�
 因此本功能需要 Cilium 啟用 `hubble.enabled=true`（流量觀測）**與** `hubble.relay.enabled=true`（K8s Sentinel 讀取的 `hubble-relay` 服務），詳見 [安裝與設定 Cilium](../installation/cilium-install.md)。
 
 :::tip
-建議讓工作負載正常運行一段時間、累積足夠的網路觀測資料後，再依拓撲圖上實際觀察到的連線（來源、目標與 Port）制定 Network Policy 的 Whitelist 規則，可有效避免遺漏必要連線。
+制定 Network Policy 的 Whitelist 規則前，先讓工作負載正常運行並累積網路觀測資料，再依拓撲圖上實際觀察到的連線（來源、目標與 Port）撰寫規則。遺漏的連線會在 Policy 套用後被阻擋。
 :::

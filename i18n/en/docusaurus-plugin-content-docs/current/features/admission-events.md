@@ -11,7 +11,7 @@ sidebar_position: 12
 The Admission Events page records and displays violation events from Kubernetes **ValidatingAdmissionPolicy**. Events come from two sources:
 
 - **Kubernetes Warning Events** (default): works without any setup, but only covers violations that raise a Warning Event
-- **Audit Webhook** (recommended): pointing the kube-apiserver audit webhook at K8s Sentinel gives complete coverage, including requests rejected straight from `kubectl apply`
+- **Audit Webhook**: pointing the kube-apiserver audit webhook at K8s Sentinel covers every violation, including requests rejected straight from `kubectl apply`. It is required for a complete record of violations
 
 The **Source** filter on the page shows which pipeline each event came from.
 
@@ -50,7 +50,7 @@ Events are deduplicated over a 30-second window and persisted (a request refused
 
 ## Configuring Kubernetes Audit Log
 
-Complete violation coverage (including requests rejected straight from `kubectl apply`) requires configuring the kube-apiserver's Audit Policy and Webhook on every control plane node - and protecting the webhook endpoint with a token is recommended. See [Wiring Up the API Server Audit Log](../installation/audit-webhook.md) in the Installation section for the full setup.
+Complete violation coverage (including requests rejected straight from `kubectl apply`) requires configuring the kube-apiserver's Audit Policy and Webhook on every control plane node, and protecting the webhook endpoint with a token. See [Wiring Up the API Server Audit Log](../installation/audit-webhook.md) in the Installation section for the full setup.
 
 If this page shows no events from the `audit` source, the audit webhook is most likely not configured, misconfigured, or the tokens do not match (see the troubleshooting section on the setup page).
 

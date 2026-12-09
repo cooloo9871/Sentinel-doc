@@ -164,5 +164,5 @@ Network Policy requires **Cilium** as the cluster CNI. If the cluster was deploy
 :::
 
 :::tip
-Before writing whitelist rules, check the "**Network Topology**" page to observe the actual connections between Pods (source, destination and ports). Basing rules on observed traffic helps avoid missing a required connection and breaking a service.
+Before writing whitelist rules, check the actual connections between Pods (source, destination and ports) on the "**Network Topology**" page, and write the rules from what it shows. A connection the rules leave out is blocked once the policy is applied, which breaks the service.
 :::

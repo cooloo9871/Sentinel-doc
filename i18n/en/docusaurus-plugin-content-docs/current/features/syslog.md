@@ -43,13 +43,9 @@ Click **"Save"** to activate the configuration.
 
 ---
 
-## Protocol Selection Guide
+## Protocols
 
 | Protocol | When to use |
 |---|---|
 | **UDP** | Stable LAN environment, syslog server on the same network, latency-sensitive - fast but delivery not guaranteed |
 | **TCP** | Reliable delivery required, cross-segment or WAN environments - slight overhead for connection maintenance, but no message loss |
-
-:::tip
-Use **Alerts (Webhook)** alongside Syslog - Webhook for real-time alert notifications and Syslog for long-term event archiving. The two features complement each other, covering both immediate incident response and compliance auditing.
-:::

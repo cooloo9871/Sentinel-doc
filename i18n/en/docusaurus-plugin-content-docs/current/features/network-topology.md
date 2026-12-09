@@ -250,5 +250,5 @@ Cilium, as the cluster CNI, observes all Pod traffic in the data plane, includin
 This feature therefore requires Cilium with both `hubble.enabled=true` (flow observation) **and** `hubble.relay.enabled=true` (the `hubble-relay` service K8s Sentinel reads) - see [Installing and Configuring Cilium](../installation/cilium-install.md).
 
 :::tip
-Let your workloads run under normal traffic for a while to accumulate observations, then base your Network Policy whitelist rules on the connections actually shown in the graph (source, destination and ports). This avoids missing a required connection and breaking a service.
+Before writing Network Policy whitelist rules, let your workloads run under normal traffic to accumulate observations, then write the rules from the connections the graph shows (source, destination and ports). A connection the rules leave out is blocked once the policy is applied.
 :::

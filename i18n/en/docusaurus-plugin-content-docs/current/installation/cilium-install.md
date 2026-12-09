@@ -6,14 +6,13 @@ sidebar_position: 2
 
 # Installing and Configuring Cilium
 
-K8s Sentinel relies on **Cilium** as the cluster CNI, and several K8s Sentinel modules require specific Cilium features to be enabled:
+This page lists the settings a cluster that uses Cilium must have. For a cluster without Cilium, see [Clusters Without Cilium](./without-cilium.md).
 
 | K8s Sentinel feature | Required Cilium capability |
 |---|---|
-| **Network Topology** | Hubble flow observation (including L7) - K8s Sentinel reads the cluster-wide aggregated flows from **Hubble Relay** over gRPC |
+| **Network Topology** | Hubble flow observation (including L7). K8s Sentinel reads the cluster-wide aggregated flows from **Hubble Relay** over gRPC |
 | **Network Policy** | The `CiliumNetworkPolicy` / `CiliumClusterwideNetworkPolicy` CRDs and data-plane enforcement |
 | **Quarantine** | Pod network isolation is implemented with a cluster-wide Cilium policy (`sentinel-quarantine`) |
-| **Tetragon** | Tetragon is the eBPF security component of the Cilium ecosystem and shares its foundation |
 
 ---
 
@@ -35,51 +34,53 @@ rm cilium-linux-${CLI_ARCH}.tar.gz{,.sha256sum}
 
 ## Step 2: Install Cilium
 
-Deploy Cilium to the cluster (replace `<api-server-ip>` with your kube-apiserver address):
+Deploy Cilium to the cluster:
 
 ```bash
-cilium install \
+cilium install --version <version> \
   --set kubeProxyReplacement=true \
   --set k8sServiceHost=<api-server-ip> \
   --set k8sServicePort=6443 \
   --set hubble.enabled=true \
   --set hubble.relay.enabled=true \
+  --set hubble.metrics.enableNetworkPolicyCorrelation=true \
   --set rollOutCiliumPods=true \
   --set operator.rollOutPods=true
 ```
 
-**What each flag does:**
+- `<version>`: the Cilium version to install
+- `<api-server-ip>`: the address of the kube-apiserver
 
-| Flag | Description |
+Every flag is required:
+
+| Flag | What it does |
 |---|---|
-| `hubble.enabled=true` | **Required by K8s Sentinel**: turns on flow observation, the only source for Network Topology and Cilium policy denials |
-| `hubble.relay.enabled=true` | **Required by K8s Sentinel**: deploys **Hubble Relay**, which aggregates every node's flows behind one gRPC endpoint. K8s Sentinel connects to `hubble-relay` rather than reaching into each agent; without Relay there is no aggregated flow source to read |
-| `kubeProxyReplacement=true` | **Required by K8s Sentinel**: Cilium's socket-level load balancer rewrites a Service address to the backend pod *before* the flow is observed, so the topology sees the real endpoint. Left to kube-proxy, the flow carries the ClusterIP and K8s Sentinel drops that edge - a VIP is not an endpoint |
-| `k8sServiceHost` / `k8sServicePort` | Required *by Cilium* once kube-proxy is gone: the agents can no longer reach the API server through a Service VIP (kubeadm default port `6443`) |
-| `rollOutCiliumPods=true` / `operator.rollOutPods=true` | Nothing to do with K8s Sentinel, but worth having: they restart the agent and operator on a config change, so a `cilium upgrade` takes effect without a manual rollout |
+| `hubble.enabled=true` | Turns on Hubble flow observation, the only source for Network Topology and Cilium policy denials |
+| `hubble.relay.enabled=true` | Deploys **Hubble Relay**, which aggregates every node's flows behind one gRPC endpoint. K8s Sentinel connects to `hubble-relay` and does not reach into each node's agent; without Relay there is no flow source to read |
+| `hubble.metrics.enableNetworkPolicyCorrelation=true` | Makes Hubble report **which** policy denied a flow (`egress_denied_by` / `ingress_denied_by`), and K8s Sentinel shows that name. Without it K8s Sentinel can only infer the policy by asking which ones govern that pod in that direction, and lists several candidates |
+| `kubeProxyReplacement=true` | Cilium's socket-level load balancer rewrites a Service address to the backend pod **before** the flow is observed, so the topology sees the real endpoint. Left to kube-proxy, the flow carries the ClusterIP and K8s Sentinel drops that connection (a VIP is not an endpoint) |
+| `k8sServiceHost` / `k8sServicePort` | Once kube-proxy is gone, the Cilium agents can no longer reach the kube-apiserver through a Service VIP and must connect to it directly (`6443` by default on kubeadm) |
+| `rollOutCiliumPods=true` / `operator.rollOutPods=true` | Restart the agent and the operator on a configuration change, so a change made with `cilium upgrade` takes effect at once |
 
-:::note[No Hubble UI needed]
-K8s Sentinel is the only UI - **Relay is required, the Hubble UI is not**. Neither are `hubble.metrics` beyond the correlation flag below; K8s Sentinel does not scrape Hubble metrics.
+:::note[Where the policy name applies]
+Hubble names a policy only for an **explicit** `ingressDeny` / `egressDeny` rule. A whitelist denies by the absence of an allow rule, so there is no rule to report, and K8s Sentinel lists the policies that govern the pod by inference.
 :::
 
-**Recommended addition:**
+:::note[Components that are not needed]
+K8s Sentinel is the UI, so Hubble UI is not needed. Neither is `hubble.metrics` beyond the correlation flag: K8s Sentinel does not scrape Hubble metrics.
+:::
+
+### A Cluster That Already Has Cilium
+
+When Cilium is installed but lacks these settings, add them with `cilium upgrade` and wait for the Cilium pods to roll out. `<version>` must be the Cilium version the cluster runs now (`cilium version` shows it): without it, `cilium upgrade` moves Cilium to the CLI's built-in default version. Every other value already set is kept.
 
 ```bash
+cilium upgrade --version <version> \
+  --set hubble.enabled=true \
+  --set hubble.relay.enabled=true \
   --set hubble.metrics.enableNetworkPolicyCorrelation=true
+cilium status --wait
 ```
-
-With this enabled, Hubble reports *which* policy denied a flow (`egress_denied_by` / `ingress_denied_by`). It is not required - without it K8s Sentinel infers the policy from which of yours govern that pod in that direction - but correlation is authoritative where the fallback is an inference. Note the limit: correlation only names a policy for an **explicit** `ingressDeny` / `egressDeny` rule; a whitelist denies by the *absence* of an allow rule, so the fallback is used either way. If your policies are mostly whitelists, this flag changes little.
-
-:::note
-If Cilium is already installed but missing these settings (most commonly Hubble Relay), add them with `cilium upgrade --set <flag>` or Helm:
-
-```bash
-helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
-  --set hubble.relay.enabled=true
-```
-
-Then wait for the Cilium Pods to roll.
-:::
 
 ---
 
@@ -91,7 +92,7 @@ Wait for all components to become ready:
 cilium status --wait
 ```
 
-`Cilium`, `Operator`, and `Hubble Relay` should all report `OK`. Then confirm:
+`Cilium`, `Operator`, and `Hubble Relay` all report `OK`. Then confirm:
 
 ```bash
 # Cilium DaemonSet running on every node
@@ -103,12 +104,16 @@ kubectl get pods -n kube-system -l k8s-app=hubble-relay
 # kube-proxy replacement is active
 kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep KubeProxyReplacement
 
+# Policy correlation is on; the expected output is "true"
+kubectl -n kube-system get cm cilium-config \
+  -o jsonpath='{.data.hubble-network-policy-correlation-enabled}'
+
 # CRDs needed by the Network Policy feature are registered
 kubectl get crd | grep cilium.io
 ```
 
-The `kubectl get crd` output should include `ciliumnetworkpolicies.cilium.io` and `ciliumclusterwidenetworkpolicies.cilium.io` - a prerequisite for K8s Sentinel's Network Policy feature.
+The `kubectl get crd` output must include `ciliumnetworkpolicies.cilium.io` and `ciliumclusterwidenetworkpolicies.cilium.io`, which K8s Sentinel's Network Policy feature depends on.
 
-:::tip
-K8s Sentinel assumes Cilium is installed in the `kube-system` namespace by default. If you installed it elsewhere, set the `CILIUM_NAMESPACE` environment variable accordingly when deploying K8s Sentinel.
+:::note[When Cilium is not in kube-system]
+K8s Sentinel looks for Cilium in the `kube-system` namespace. When Cilium is installed elsewhere, the `CILIUM_NAMESPACE` environment variable on the K8s Sentinel Deployment must name that namespace.
 :::

@@ -125,15 +125,6 @@ kubectl get crd | grep tetragon
 - `tracingpolicies.cilium.io`
 - `tracingpoliciesnamespaced.cilium.io`
 
-（選用）以 `tetra` CLI 直接觀察事件流，確認 eBPF 感測器運作正常：
-
-```bash
-kubectl exec -it -n sentinel-system ds/tetragon -c tetragon -- \
-  tetra getevents -o compact
-```
-
-看到叢集內的 process 事件持續輸出即代表 Tetragon 已正常捕捉事件。
-
 ---
 
 ## 安裝後與 K8s Sentinel 的整合

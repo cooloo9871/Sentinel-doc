@@ -8,7 +8,7 @@ sidebar_position: 1
 
 ## About This Page
 
-The Dashboard is the home page after logging in to K8s Sentinel. It provides a real-time overview of cluster security monitoring status, including Tetragon Agent health, security event counts, and how many policies are in Protect - letting you assess the security posture of your entire cluster at a glance. It also previews the latest Tracing Policies, Admission Policies, Network Policies, the current Quarantine state, and a vulnerability scan summary.
+The Dashboard is the home page after logging in to K8s Sentinel. It provides a real-time overview of cluster security monitoring status, including whether the event sources are delivering, security event counts, and how many policies are in Protect - letting you assess the security posture of your entire cluster at a glance. It also previews the latest Tracing Policies, Admission Policies, Network Policies, the current Quarantine state, and a vulnerability scan summary.
 
 ---
 
@@ -20,10 +20,18 @@ After logging in, the top of the Dashboard displays four statistics cards provid
 
 | Card | Description |
 |---|---|
-| **Tetragon Agents** | Health ratio of Tetragon Agents in the cluster (e.g. `2 / 2`); this reflects **event stream state** rather than plain Pod readiness - a red banner appears the moment any stream fails |
+| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents) and Trivy Operator. A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed. Clicking the card opens the "Cluster → Event Sources" page |
 | **Security Events** | Total number of security events (kprobe violations) recorded so far; includes both Warning and Critical events |
 | **Admission Events** | Total number of Kubernetes admission control violations recorded by ValidatingAdmissionPolicy (VAP) |
 | **Policies in Protect** | How many Tracing Policies are in Protect, out of how many (for example `2 / 4`); shown in red while any policy is in Protect |
+
+How the Event Sources card decides that a source is delivering:
+
+| Source | Counted as delivering when |
+|---|---|
+| **Tetragon** | Every node's agent is ready and its event stream is connected. Otherwise the card names the nodes where it is not |
+| **Flow stream** | The stream from Hubble Relay or the flow agents is connected |
+| **Trivy Operator** | Its reports can be read and a new one has been written within the last 7 days |
 
 The Dashboard shows only the cards and lists the account's [role](./roles.md) can view.
 

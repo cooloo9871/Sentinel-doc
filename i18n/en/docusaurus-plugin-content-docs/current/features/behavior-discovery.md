@@ -80,12 +80,12 @@ After confirming that the workload behavior summary matches expectations, you ca
 1. Find the target workload card in the grid
 2. Click the **"Create Policy"** button on the card
 3. K8s Sentinel generates a TracingPolicy draft and opens it in the form editor: the Policy Name and Namespace are pre-filled, the Pod Selector carries the workload's labels, and the Process Rules list every observed executable path in **Whitelist** mode
-4. Review and adjust the rules as needed, then click **"Apply"**
+4. Review the rules, then click **"Apply"**
 
 **How it works:** Based on all unique process execution paths recorded during the observation period, K8s Sentinel automatically generates **Whitelist**-mode Process Rules, allowing only those paths that were observed and deemed normal. Any program that did not appear during the observation period will be blocked once the Policy switches to Protect mode.
 
 ---
 
 :::tip
-Let your workload run through a complete normal business cycle for **24 to 48 hours** before creating Policies from Behavior Discovery results. A shorter observation period may miss some legitimate but infrequent programs (such as scheduled tasks or backup scripts), resulting in an incomplete Whitelist that blocks normal services when switching to Protect mode.
+Before creating Policies from Behavior Discovery results, the workload must have run through a complete normal business cycle for **24 to 48 hours**. A shorter observation period misses some legitimate but infrequent programs (such as scheduled tasks or backup scripts), resulting in an incomplete Whitelist that blocks normal services when switching to Protect mode.
 :::

@@ -55,5 +55,5 @@ selector 沒有任何條件的 Policy（例如「Monitor All Process Executions�
 :::
 
 :::warning
-把 Policy 切換為 Protect 之前，請確認它的規則已充分驗證。若規則設定有誤（例如 Whitelist 遺漏了必要的執行檔路徑），切換後可能導致正常的服務被阻擋。建議先以 Monitoring 觀察一段時間，確認沒有誤判後再切換。
+把 Policy 切換為 Protect 之前，必須先以 Monitoring 模式執行，並確認 Security Events 中沒有誤判。規則設定有誤時（例如 Whitelist 遺漏了必要的執行檔路徑），切換後正常的服務會被阻擋。
 :::

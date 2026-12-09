@@ -49,7 +49,7 @@ DevSecOps engineers and Platform teams manage the full lifecycle of security pol
 
 ## Reading Guide
 
-We recommend reading this documentation in the following order for the fastest path to deploying and using K8s Sentinel:
+Read this documentation in the following order to deploy K8s Sentinel:
 
 ```mermaid
 flowchart LR

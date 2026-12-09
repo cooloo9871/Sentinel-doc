@@ -90,7 +90,7 @@ kubectl logs -n sentinel-system deployment/sentinel -f
 日誌中可查看 API 請求記錄、JWT 驗證錯誤、TracingPolicy 操作結果等資訊，有助於快速定位問題根源。
 
 :::tip
-排查問題時，建議先執行以下指令確認 `sentinel-system` namespace 中所有資源的整體狀態：
+排查問題時，先執行以下指令確認 `sentinel-system` namespace 中所有資源的整體狀態：
 
 ```bash
 kubectl get all -n sentinel-system

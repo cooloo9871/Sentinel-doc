@@ -128,7 +128,7 @@ Automatic quarantine on a policy violation is **deliberately not provided**: the
 ---
 
 :::warning
-Quarantine interrupts everything the Pod serves. If the Pod belongs to a multi-replica workload such as a Deployment, the remaining replicas keep serving - isolating a single replica usually does not cause a full outage - but confirm the blast radius before you proceed.
+Quarantine interrupts everything the Pod serves. If the Pod belongs to a multi-replica workload such as a Deployment, the remaining replicas keep serving. Confirm the blast radius before you proceed.
 :::
 
 :::tip

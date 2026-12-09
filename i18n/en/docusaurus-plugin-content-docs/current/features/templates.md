@@ -106,7 +106,7 @@ the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPoli
 ```
 
 :::tip
-Before saving a custom template, design and test the policy on its own page first, so the template holds YAML that is known to work.
+Create and test the policy on its own page first, and save it as a template once it is known to work.
 :::
 
 ---

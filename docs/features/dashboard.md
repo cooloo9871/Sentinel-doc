@@ -8,7 +8,7 @@ sidebar_position: 1
 
 ## 功能說明
 
-Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈現叢集安全狀態的即時快照。您可以快速掌握 Tetragon Agent 健康狀況、安全事件數量與 Admission 違規情況，以及處於 Protect 模式的 Policy 數量，並預覽最新的 Tracing Policy、Admission Policy、Network Policy、Quarantine 隔離狀態與弱點掃描摘要。
+Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈現叢集安全狀態的即時快照。您可以快速掌握事件來源是否正常送出資料、安全事件數量與 Admission 違規情況，以及處於 Protect 模式的 Policy 數量，並預覽最新的 Tracing Policy、Admission Policy、Network Policy、Quarantine 隔離狀態與弱點掃描摘要。
 
 ---
 
@@ -20,10 +20,18 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 | 卡片名稱 | 說明 |
 |---|---|
-| **Tetragon Agents** | 顯示叢集中 Tetragon Agent 的健康比例（例如 `2 / 2`）與整體狀態；反映的是**事件串流狀態**而非單純的 Pod readiness，任一串流中斷時 Dashboard 會出現紅色警示 banner |
+| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）與 Trivy Operator。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。點擊卡片會開啟「Cluster → Event Sources」頁面 |
 | **Security Events** | Tetragon 偵測到的 kprobe 安全事件總數，細分 `Critical: N / Warning: N` |
 | **Admission Events** | ValidatingAdmissionPolicy 違規事件總數，細分 `Critical: N / Warning: N` |
 | **Policies in Protect** | 處於 Protect 模式的 Tracing Policy 數量與總數（例如 `2 / 4`）；有任何 Policy 處於 Protect 時以紅色顯示 |
+
+Event Sources 卡片判斷各來源是否正在送出資料的方式：
+
+| 來源 | 視為正在送出資料的條件 |
+|---|---|
+| **Tetragon** | 每一個節點的 agent 都已就緒，且事件串流已連線。不符合時，卡片會列出有問題的節點 |
+| **流量串流** | Hubble Relay 或 flow agent 的串流已連線 |
+| **Trivy Operator** | 報告可以讀取，且最近 7 天內有寫出新的報告 |
 
 Dashboard 只會顯示帳號的 [角色](./roles.md) 可以查看的卡片與清單。
 

@@ -60,7 +60,7 @@ sidebar_position: 13
 | 欄位 | 必填 | 說明 |
 |---|---|---|
 | **Username** | ✅ | 登入帳號名稱，建立後不可修改 |
-| **Password** | ✅ | 初始密碼，建議建立後由使用者自行變更 |
+| **Password** | ✅ | 初始密碼 |
 | **Role** | ✅ | 從下拉選單選擇角色：`Admin`、`Viewer`，或在 Settings → Roles 建立的自訂角色。預設為 `Viewer` |
 | **Access** | - | `Whole cluster`（預設）或 `Selected namespaces`。選擇後者時勾選該帳號可存取的 Namespace，見 [依 Namespace 限制帳號存取](./namespace-access.md) |
 

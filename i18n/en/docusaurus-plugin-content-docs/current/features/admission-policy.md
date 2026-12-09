@@ -80,7 +80,7 @@ The **Generated YAML** panel on the right shows the complete `ValidatingAdmissio
 
 ## Creating a Policy via YAML
 
-For finer-grained control, click **"+ New YAML"** to paste a complete `ValidatingAdmissionPolicy` YAML definition directly.
+For a rule the form cannot express, click **"+ New YAML"** to paste a complete `ValidatingAdmissionPolicy` YAML definition directly.
 
 :::note[How Edit opens]
 A policy built with the form reopens in the **form** (defaults the kube-apiserver adds on persist, such as `matchPolicy: Equivalent`, don't affect this); a policy applied with `kubectl` or carrying explicit non-default settings the form cannot represent opens in the **YAML editor**, so a form save cannot erase them. Bindings behave the same way.
@@ -105,7 +105,7 @@ The **namespace scope** offers three modes, all multi-selectable:
 | **All except these namespaces** | Applies everywhere but the selected ones (`NotIn`), e.g. the classic cluster-wide guardrail excluding `kube-system` / `kube-public` / `kube-node-lease` |
 
 :::tip
-Pair the ConfigMap / Secret Size rules with an "All except" binding that excludes `kube-system` and friends, so kubelet and controller writes are never blocked.
+The ConfigMap / Secret Size rules must be bound with "All except", excluding `kube-system` and the other system namespaces. Otherwise kubelet and controller writes over the limit are refused as well.
 :::
 
 **How it works:** K8s Sentinel creates `ValidatingAdmissionPolicy` and `ValidatingAdmissionPolicyBinding` resources via the Kubernetes API Server. For each resource request matching `matchConstraints`, the API Server evaluates the CEL expression and, based on `failurePolicy`, either rejects or warns.

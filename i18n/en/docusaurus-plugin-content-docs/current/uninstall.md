@@ -8,7 +8,7 @@ sidebar_position: 17
 Uninstalling deletes everything in the `sentinel-system` namespace, including settings, user accounts and stored events. Make sure to back up any necessary data before proceeding.
 :::
 
-## Using uninstall.sh (recommended)
+## Running uninstall.sh
 
 `deploy/uninstall.sh` removes everything that `deploy/install.sh` and `deploy/install-job.yaml` installed. Run it from the K8s Sentinel source directory (after an [offline installation](./installation/offline-install.md), use the `uninstall.sh` in the bundle):
 
@@ -51,7 +51,7 @@ Without `--purge`, the policies made in K8s Sentinel stay and **go on being enfo
 Admission policies made with the **Vulnerability Limit** and **Blocked CVEs** rules are the exception: the scan results they go by are removed, so they **admit everything** from the uninstall on. See [Refusing Vulnerable Images](./features/vulnerability-admission.md).
 :::
 
-To clean them up manually later, list and delete them:
+To remove the Tracing Policies that were kept, list and delete them:
 
 ```bash
 kubectl get tracingpolicy,tracingpolicynamespaced --all-namespaces

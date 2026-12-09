@@ -55,5 +55,5 @@ A policy whose selector has no conditions (the shape of the "Monitor All Process
 :::
 
 :::warning
-Before switching a policy to Protect, make sure its rules have been validated. If a rule is wrong (a Whitelist missing a required executable path, for example), switching may block legitimate services. Watch it in Monitoring for a while first and switch once nothing is flagged by mistake.
+Before switching a policy to Protect, run it in Monitoring and confirm that Security Events shows nothing flagged by mistake. When a rule is wrong (a Whitelist missing a required executable path, for example), switching blocks legitimate services.
 :::

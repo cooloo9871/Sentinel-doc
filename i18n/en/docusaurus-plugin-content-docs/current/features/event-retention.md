@@ -64,5 +64,5 @@ The K8s Sentinel backend triggers automatic cleanup on two independent condition
 Both conditions operate independently - an event is removed if either applies.
 
 :::warning
-Reducing the maximum event count or shortening the TTL does not immediately delete existing events that exceed the new limits. Cleanup happens on the next scheduled background sweep. For long-term retention, use the **Syslog** feature to forward events to an external logging system before they expire.
+Reducing the maximum event count or shortening the TTL does not immediately delete existing events that exceed the new limits. Cleanup happens on the next scheduled background sweep. Events past the retention limits are deleted; events that must be kept longer have to be forwarded to an external logging system with [Syslog](./syslog.md).
 :::

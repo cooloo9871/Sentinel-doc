@@ -6,44 +6,34 @@ sidebar_position: 1
 
 # Installation Overview
 
-K8s Sentinel offers three installation methods. Choose the one that best fits your use case.
+K8s Sentinel has three installation methods. They install the same things: K8s Sentinel, Tetragon and Trivy Operator, plus the flow agents on a cluster without Cilium. Which one applies depends on the cluster and the machine you install from:
 
-## Comparison
+| Method | When it applies | Requirements |
+|---|---|---|
+| [Kubernetes Job Installation](./job-install.md) | The cluster has internet access; installs what is on the `main` branch (image tag `latest`) | `kubectl` |
+| [Local Script Installation](./script-install.md) | The cluster has internet access; installs a pinned version or a modified manifest | `bash`, `git`, `kubectl` |
+| [Offline Installation](./offline-install.md) | The cluster has no internet access | A private registry, `kubectl` |
 
-| Method | Use Case | Requirements | Advantages |
-|---|---|---|---|
-| **Kubernetes Job** | Production / CI pipelines | kubectl access | Automated, no manual steps |
-| **Local Script (install.sh)** | Quick evaluation / development | bash + kubectl | Visible steps, easy to observe |
-| **Offline Installation** | The cluster has no internet access | A private registry + kubectl | No Helm and no outbound access needed on the cluster side |
-
-## Common Prerequisites
-
-Regardless of installation method, confirm the following before starting:
+## Before You Install
 
 - Kubernetes cluster is running (version 1.32+)
 - `kubectl` is installed and configured with cluster-admin permissions
-- Cilium is deployed with kube-proxy replacement and Hubble enabled (see [Installing and Configuring Cilium](./cilium-install.md))
-- Tetragon is installed (see [Installing Tetragon](./tetragon-install.md))
+- A cluster that uses Cilium is set up as [Installing and Configuring Cilium](./cilium-install.md) describes
 
-Complete all checks in the [Prerequisites](../prerequisites.md) page before proceeding.
+The full list is on the [Prerequisites](../prerequisites.md) page.
 
-After installation:
+## After You Install
 
-- **For production, set up [Persistent Storage (PV / PVC)](./persistent-storage.md) first** - the default `emptyDir` wipes all accounts, rules and event data whenever the Pod restarts
-- All three installation methods also install Trivy Operator; if you only apply `deploy/sentinel.yaml`, see [Installing Trivy Operator](./trivy-operator.md)
-- If you plan to use the Admission Events feature, also complete [Wiring Up the API Server Audit Log](./audit-webhook.md)
+Complete the following in order:
 
-## Recommendation
-
-:::tip[Which method should I use?]
-- **Production environments**: Use [Kubernetes Job Installation](./job-install.md). The Job runs inside the cluster, ensuring network consistency and making it easy to audit and integrate with automation.
-- **Quick evaluation or development**: Use [Local Script Installation](./script-install.md). The script prints installation progress step by step, making it easy to observe and debug.
-- **A cluster with no internet access**: Use [Offline Installation](./offline-install.md). Carry the images to a private registry first, then install from the offline bundle.
-:::
+1. [Persistent Storage (PV / PVC)](./persistent-storage.md): the default `emptyDir` wipes all accounts, rules and event data whenever the Pod restarts
+2. [Wiring Up the API Server Audit Log](./audit-webhook.md): Admission Events needs the API server's audit log to record requests rejected straight from `kubectl apply`. On OpenShift the installers take care of it
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or v0.94.3 to v0.94.4 needs only the new image.
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.7 needs only the new image.
+
+A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelation` enabled for the Network Topology to name the policy that denied a connection. Where it is not enabled yet, add it as described in [A Cluster That Already Has Cilium](./cilium-install.md#a-cluster-that-already-has-cilium).
 
 - **The Network Topology can show the past**, see [Network Topology](../features/network-topology.md#looking-at-the-past). The history starts with the upgrade and is kept in `topology-history/` in the data directory: with the default `emptyDir` it is lost when the pod is replaced, every later upgrade included, so keeping days of it needs a [PersistentVolume](./persistent-storage.md)
 - **Templates come in three kinds** (Tracing Policy, Admission Policy, Network Policy). The page is named Templates instead of Policy Templates and sits above Quarantine in the sidebar. Existing custom templates are filed by the `kind` of their YAML and need no change
@@ -52,6 +42,7 @@ Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be
 - **The Network Topology filters by direction and tells internal networks apart**: there is a new **Traffic** menu and a new **Settings → Internal Networks** page, see [Internal Networks](../features/internal-networks.md). The list is empty by default
 - **The built-in DNS Visibility template** makes the Network Topology of a Cilium cluster show the names DNS lookups asked for, see [What a DNS Lookup Shows](../features/network-topology.md#what-a-dns-lookup-shows)
 - **The past no longer draws every deleted pod by default**, only those a connection was refused to or from. `Show deleted pods` in the View menu draws the rest
+- **The first card on the Overview is Event Sources instead of Tetragon Agents**, counting every source that is delivering, see [Dashboard](../features/dashboard.md#statistics-cards)
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
 After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.
@@ -61,8 +52,15 @@ kubectl apply -f deploy/sentinel.yaml
 kubectl -n sentinel-system rollout restart deployment/sentinel
 ```
 
-:::caution[Re-applying deploy/sentinel.yaml puts back what the file says]
-If you changed the Deployment or the Service **by editing that file** (a PVC in place of the `emptyDir`, `AUDIT_WEBHOOK_TOKEN`, a pinned image tag, a `NodePort`), carry those edits into the new file first, or apply your own copy.
+:::caution[Re-applying deploy/sentinel.yaml puts the data volume back]
+Applied unmodified, `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`, which is an empty K8s Sentinel with only the `admin` / `admin` account. That holds even when the PVC was mounted with `kubectl patch`. Before applying, change `emptyDir: {}` of the `data` volume in the file to your PVC:
 
-Applied as it comes, the data volume goes back to `emptyDir`, which is an empty K8s Sentinel with only the `admin` / `admin` account, and an audit webhook token set in the file is dropped. Changes made with `kubectl set env` or `kubectl patch`, and a `clusterIP` you chose, are kept.
+```yaml
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: sentinel-data
+```
+
+Other settings you added **by editing that file** (a pinned image tag, a `NodePort`) have to be carried into the new file as well. Environment variables added with `kubectl patch` (`AUDIT_WEBHOOK_TOKEN`, for example) and a `clusterIP` you chose are kept.
 :::

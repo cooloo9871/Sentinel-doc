@@ -21,7 +21,7 @@ K8s Sentinel reads the list of executables from a running container on the node,
 
 1. Open the **Tracing Policy** page and click **+ Image Lockdown** at the top right
 2. In the dialog, choose the **Namespace** and the **Workload** (the select lists that namespace's Deployments, StatefulSets and DaemonSets)
-3. Choose the **Mode**: it starts at `Monitoring`, and watching for a while before switching to `Protect` is recommended
+3. Choose the **Mode**: it starts at `Monitoring`. Switch to `Protect` once Security Events shows nothing flagged by mistake
 ![Image Lockdown dialog](/img/features/image-lockdown/dialog.png)
 
 4. Click **Lock**. The button reads `Reading the image...` while K8s Sentinel reads the container's executables on the node

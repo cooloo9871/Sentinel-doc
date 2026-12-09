@@ -32,15 +32,54 @@ rules:
 
 This policy records only the metadata of mutating requests (no full request/response bodies) and skips the `RequestReceived` stage, keeping the audit volume minimal.
 
-## Step 2: Create the Audit Webhook config file
+## Step 2: Create the webhook token
 
-First look up the K8s Sentinel Service ClusterIP:
+The caller of the webhook endpoint is the kube-apiserver, which has no login session, so the endpoint authenticates with a shared token. Without a token the endpoint is an open write path: anything in the cluster can forge admission events, and since retention evicts the oldest first, flooding fakes pushes the real ones out.
+
+1. Create the token Secret:
+
+   ```bash
+   kubectl -n sentinel-system create secret generic sentinel-audit-webhook \
+     --from-literal=token="$(openssl rand -hex 24)"
+   ```
+
+2. Give K8s Sentinel the token as the `AUDIT_WEBHOOK_TOKEN` environment variable:
+
+   ```bash
+   kubectl -n sentinel-system patch deployment sentinel --patch '
+   spec:
+     template:
+       spec:
+         containers:
+           - name: sentinel
+             env:
+               - name: AUDIT_WEBHOOK_TOKEN
+                 valueFrom:
+                   secretKeyRef:
+                     name: sentinel-audit-webhook
+                     key: token
+   '
+   kubectl -n sentinel-system rollout status deployment/sentinel
+   ```
+
+   Once the Pod has restarted, the endpoint requires the token on every request (compared in constant time).
+
+3. Read the token's value for the next step:
+
+   ```bash
+   kubectl -n sentinel-system get secret sentinel-audit-webhook \
+     -o jsonpath='{.data.token}' | base64 -d
+   ```
+
+## Step 3: Create the Audit Webhook config file
+
+Look up the K8s Sentinel Service ClusterIP:
 
 ```bash
 kubectl get svc -n sentinel-system sentinel
 ```
 
-Create the webhook config, filling `server` with the ClusterIP from above:
+Create the webhook config. `<sentinel-clusterip>` is the ClusterIP you looked up, and `<token>` is the value from Step 2, at the **end of the `server` URL**:
 
 ```bash
 sudo nano /etc/kubernetes/audit-webhook.yaml
@@ -52,8 +91,7 @@ kind: Config
 clusters:
   - name: sentinel
     cluster:
-      # Replace with your K8s Sentinel service ClusterIP
-      server: http://<sentinel-clusterip>/api/admission-events/webhook
+      server: http://<sentinel-clusterip>/api/admission-events/webhook/<token>
 users:
   - name: sentinel
 contexts:
@@ -64,15 +102,15 @@ contexts:
 current-context: default
 ```
 
-:::caution
-The `/api/admission-events/webhook` endpoint is **open when no token is configured** (its caller is the kube-apiserver, which has no login session). If the cluster runs workloads you do not fully trust, protect it with a token as described in "[Protecting the Endpoint](#protecting-the-endpoint-recommended)" below, so forged events cannot be injected.
+:::caution[The token goes in the URL, not in a kubeconfig `user.token`]
+client-go **silently refuses to send bearer tokens to a plain-HTTP server**. No error is raised anywhere: the apiserver just posts without the token and every delivery is rejected with 401. The URL is sent as-is, so the token always arrives; K8s Sentinel strips it **before** access logging, so it never appears in its own logs.
 :::
 
-### Keeping the Address Fixed
+### Fixing the ClusterIP of the Service
 
 The kube-apiserver runs on the host network and resolves names with the node's DNS, not the cluster's, so `sentinel.sentinel-system.svc` does not work in this file: it has to be an IP.
 
-A Service keeps its ClusterIP for as long as it exists: restarting or upgrading K8s Sentinel does not change it. **Deleting the Service does**, which is what an uninstall and reinstall amounts to. To get the same address back every time, choose it yourself: pick a free address in the cluster's Service range and set it on the Service:
+A Service keeps its ClusterIP for as long as it exists: restarting or upgrading K8s Sentinel does not change it. **Deleting the Service does**, which is what an uninstall and reinstall amounts to, and the config file on every control plane node then has to change with it. To keep the address across a reinstall, pick a free address in the cluster's Service range and set it on the Service:
 
 ```yaml title="sentinel-service.yaml"
 apiVersion: v1
@@ -103,7 +141,7 @@ Keep this Service in a file of your own, applied after `deploy/sentinel.yaml`. W
 kubectl cluster-info dump | grep -m1 service-cluster-ip-range
 ```
 
-## Step 3: Update the kube-apiserver configuration
+## Step 4: Update the kube-apiserver configuration
 
 Edit the kubeadm configmap to add the audit extraArgs and extraVolumes:
 
@@ -120,38 +158,25 @@ data:
       extraArgs:
       - name: audit-policy-file
         value: "/etc/kubernetes/audit-policy.yaml"
-      - name: audit-log-path
-        value: "/var/log/kubernetes/audit-logs.txt"
-      - name: audit-log-maxage
-        value: "10"
-      - name: audit-log-maxbackup
-        value: "2"
-      - name: audit-log-maxsize
-        value: "100"
       - name: audit-webhook-config-file
         value: "/etc/kubernetes/audit-webhook.yaml"
       - name: audit-webhook-batch-max-wait
         value: "5s"
       extraVolumes:
-      - name: audit-policy
+      - name: audit-config
         hostPath: /etc/kubernetes/
         mountPath: /etc/kubernetes/
         readOnly: true
-      - name: audit-log
-        hostPath: /var/log/kubernetes/
-        mountPath: /var/log/kubernetes/
 ```
-
-**Key flags:**
 
 | Flag | Description |
 |---|---|
-| `audit-policy-file` | The Audit Policy from Step 1 - decides which requests get recorded |
-| `audit-webhook-config-file` | The webhook config from Step 2 - points at K8s Sentinel's receiving endpoint |
+| `audit-policy-file` | The Audit Policy from Step 1, which decides which requests get recorded |
+| `audit-webhook-config-file` | The webhook config from Step 3, which points at K8s Sentinel's receiving endpoint |
 | `audit-webhook-batch-max-wait` | Maximum wait before an event batch is sent; `5s` gets events into K8s Sentinel within seconds |
-| `audit-log-path` etc. | Also keeps a local audit log file (optional - useful for debugging and compliance) |
+| `extraVolumes` | Mounts the two config files on the node into the kube-apiserver static pod |
 
-## Step 4: Apply the configuration to the kube-apiserver static pod
+## Step 5: Apply the configuration to the kube-apiserver static pod
 
 Export the configmap to a file:
 
@@ -166,7 +191,7 @@ Copy `config.yaml` to each control plane node, then apply:
 sudo kubeadm init phase control-plane apiserver --config ./config.yaml
 ```
 
-## Step 5: Restart kubelet and verify the kube-apiserver is updated
+## Step 6: Restart kubelet and verify the kube-apiserver is updated
 
 ```bash
 sudo systemctl daemon-reload
@@ -190,65 +215,35 @@ A `CREATED` time of a few seconds ago confirms the restart was successful.
 
 ---
 
-## Step 6: Verify the integration
+## Step 7: Verify the integration
 
-Trigger an Admission Policy violation (e.g. create a resource that violates a bound policy). Within seconds the event should appear on K8s Sentinel's "**Notifications → Admission Events**" page. Use the **Source** filter on that page to confirm events are arriving from the Audit Log - proof the webhook pipeline is active.
+Trigger an Admission Policy violation (for example, create a resource that violates a bound policy). Within seconds the event appears on K8s Sentinel's "**Notifications → Admission Events**" page. Use the **Source** filter on that page to confirm events are arriving from the Audit Log, which shows the webhook pipeline is active.
 
 :::info
-If no events show up, check in order: (1) the ClusterIP in `audit-webhook.yaml` is correct; (2) the control plane nodes can reach that ClusterIP (`curl -s -o /dev/null -w "%{http_code}" http://<clusterip>/api/admission-events/webhook` should not be a connection error); (3) the kube-apiserver log for audit-webhook errors; (4) if a token is configured, see "[When the Tokens Do Not Match](#when-the-tokens-do-not-match)" below.
+If no events show up, check in order: (1) the ClusterIP in `audit-webhook.yaml` is correct; (2) the control plane nodes can reach that ClusterIP (`curl -s -o /dev/null -w "%{http_code}" http://<clusterip>/api/admission-events/webhook` returns an HTTP status code, not a connection error); (3) the kube-apiserver log for audit-webhook errors; (4) the tokens match, see "[When the Tokens Do Not Match](#when-the-tokens-do-not-match)".
 :::
 
 ---
 
-## Protecting the Endpoint (Recommended)
+## Changing the Token
 
-Without a token the webhook endpoint is an open write path - anything in the cluster could forge admission events, and since retention evicts the oldest first, flooding fakes pushes the real ones out. Protect it with a shared token.
+1. Create the Secret `sentinel-audit-webhook` again with a new value, and restart K8s Sentinel:
 
-### 1. Create the token Secret
+   ```bash
+   kubectl -n sentinel-system create secret generic sentinel-audit-webhook \
+     --from-literal=token="$(openssl rand -hex 24)" \
+     --dry-run=client -o yaml | kubectl apply -f -
+   kubectl -n sentinel-system rollout restart deployment/sentinel
+   ```
 
-```bash
-kubectl -n sentinel-system create secret generic sentinel-audit-webhook \
-  --from-literal=token="$(openssl rand -hex 24)"
-```
+2. On every control plane node, change the token at the end of the URL in `/etc/kubernetes/audit-webhook.yaml` to the new value.
 
-### 2. Give K8s Sentinel the token
+3. Restart the kube-apiserver. It reads this file only at startup, and editing the file alone does **not** restart the static pod:
 
-Add the environment variable to the container spec in `deploy/sentinel.yaml`:
-
-```yaml
-        env:
-        - name: AUDIT_WEBHOOK_TOKEN
-          valueFrom:
-            secretKeyRef:
-              name: sentinel-audit-webhook
-              key: token
-```
-
-After re-applying, K8s Sentinel's webhook endpoint requires the token on every request (compared in constant time). **With `AUDIT_WEBHOOK_TOKEN` unset the endpoint stays open**, so existing setups keep working.
-
-### 3. Append the same token to the webhook URL
-
-Edit `/etc/kubernetes/audit-webhook.yaml` and put the token at the **end of the `server` URL**:
-
-```yaml
-clusters:
-  - name: sentinel
-    cluster:
-      server: http://<sentinel-clusterip>/api/admission-events/webhook/<token>
-```
-
-:::caution[In the URL - not as a kubeconfig `user.token`]
-client-go **silently refuses to send bearer tokens to a plain-HTTP server** - no error is raised anywhere; the apiserver just posts without the token and every delivery is rejected with 401. The URL is sent as-is, so the token always arrives; K8s Sentinel strips it **before** access logging, so it never appears in its own logs. (A `user.token` does work if K8s Sentinel is served over TLS - the endpoint accepts it as a bearer token too.)
-:::
-
-### 4. Restart the kube-apiserver
-
-The apiserver reads the audit-webhook kubeconfig only at startup - editing that file alone does **not** restart the static pod. Restart it manually:
-
-```bash
-sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /tmp/ && sleep 5 && \
-  sudo mv /tmp/kube-apiserver.yaml /etc/kubernetes/manifests/
-```
+   ```bash
+   sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /tmp/ && sleep 5 && \
+     sudo mv /tmp/kube-apiserver.yaml /etc/kubernetes/manifests/
+   ```
 
 ---
 
@@ -272,7 +267,7 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep -i audit
 # provide credentials
 ```
 
-After fixing the token in `/etc/kubernetes/audit-webhook.yaml`, restart the kube-apiserver as above. The most common cause of a mismatch is carrying the token as a kubeconfig `user.token` instead of in the server URL - over plain HTTP, client-go silently drops bearer tokens, so the apiserver posts with no token at all and no error anywhere says why.
+After fixing the token in `/etc/kubernetes/audit-webhook.yaml`, restart the kube-apiserver as described in "[Changing the Token](#changing-the-token)". The most common cause of a mismatch is carrying the token as a kubeconfig `user.token` instead of in the server URL - over plain HTTP, client-go silently drops bearer tokens, so the apiserver posts with no token at all and no error anywhere says why.
 
 ---
 

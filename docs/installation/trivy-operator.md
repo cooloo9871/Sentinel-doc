@@ -10,19 +10,13 @@ sidebar_position: 5
 
 [Vulnerabilities](../features/vulnerabilities.md) 頁面顯示的是 [Trivy Operator](https://github.com/aquasecurity/trivy-operator) 的掃描結果。**K8s Sentinel 本身不掃描執行中工作負載的 Image**：Trivy Operator 負責掃描並寫出 `VulnerabilityReport` 資源，K8s Sentinel 只負責讀取與呈現。
 
-Trivy Operator 是**選用元件**。沒有安裝時，Vulnerabilities 頁面會顯示掃描尚未啟用，其餘功能完全不受影響。
+三種安裝方式都會把 Trivy Operator 裝進 **`sentinel-system`**（與 K8s Sentinel 同一個 Namespace）；叢集任一 Namespace 已存在 Trivy Operator 的 Deployment 時跳過。Job 與腳本安裝以 Helm 安裝，release 名稱為 `trivy-operator`。
 
-| 安裝方式 | 是否自動安裝 Trivy Operator |
-|---|---|
-| [Kubernetes Job 安裝](./job-install.md) | 是，已存在時跳過 |
-| [本機腳本安裝](./script-install.md) | 是，已存在時跳過 |
-| 只套用 `deploy/sentinel.yaml` | 否，需依本頁手動安裝 |
-
-兩種安裝程式都把 Trivy Operator 裝進 **`sentinel-system`**（與 K8s Sentinel 同一個 Namespace），Helm release 名稱為 `trivy-operator`；只要叢集任一 Namespace 已存在 Trivy Operator 的 Deployment 就會跳過。
+只套用 `deploy/sentinel.yaml` 的叢集沒有 Trivy Operator，Vulnerabilities 頁面會顯示掃描尚未啟用，必須依本頁安裝。
 
 ---
 
-## 手動安裝
+## 安裝
 
 先確認 `deploy/sentinel.yaml` 已套用（Namespace `sentinel-system` 由它建立），再於 K8s Sentinel 原始碼目錄下執行：
 
@@ -161,45 +155,6 @@ kubectl delete clustersbomreports,clusterconfigauditreports,clusterrbacassessmen
 
 ## 離線（Air-gapped）叢集
 
-:::tip
-每個 release 都附帶離線套件，會一併處理 Image 搬運、manifest 改寫與下列環境變數，見 [離線安裝](./offline-install.md)。本節說明的是不使用離線套件時的手動設定。
-:::
+無法連外的叢集以 [離線安裝](./offline-install.md) 部署。離線套件會把 Trivy 的 Image 與弱點資料庫搬到私有 Registry，並讓 Trivy Operator 與 K8s Sentinel 的 Registry 掃描（環境變數 `TRIVY_IMAGE`、`TRIVY_DB_REPOSITORY`、`TRIVY_JAVA_DB_REPOSITORY`）都指向它。
 
-Trivy 以 OCI artifact 的形式下載弱點資料庫，預設從 `mirror.gcr.io` 拉取資料庫與自身的 Image。無法連外的叢集，請把下列內容複製到叢集可存取的 Registry：
-
-| 項目 | 預設位置 |
-|---|---|
-| Trivy Image | `mirror.gcr.io/aquasec/trivy` |
-| 弱點資料庫 | `mirror.gcr.io/aquasec/trivy-db` |
-| Java 索引資料庫 | `mirror.gcr.io/aquasec/trivy-java-db` |
-
-再以額外的 values 檔（例如 `trivy-values.yaml`）把 chart 指向該 Registry：
-
-```yaml
-trivy:
-  image:
-    registry: registry.internal.example
-  dbRegistry: registry.internal.example
-  dbRepository: aquasec/trivy-db
-  javaDbRegistry: registry.internal.example
-  javaDbRepository: aquasec/trivy-java-db
-```
-
-```bash
-helm install trivy-operator aqua/trivy-operator \
-  --namespace sentinel-system \
-  --values deploy/trivy-operator-values.yaml \
-  --values trivy-values.yaml
-```
-
-**Registry 掃描是由 K8s Sentinel 啟動，不是 Operator**，因此同樣的位置要另外設定在 K8s Sentinel Deployment 的環境變數：
-
-| 環境變數 | 預設值 | 說明 |
-|---|---|---|
-| `TRIVY_IMAGE` | `mirror.gcr.io/aquasec/trivy:0.76.1` | Registry 掃描所執行的 Trivy Image |
-| `TRIVY_DB_REPOSITORY` / `TRIVY_JAVA_DB_REPOSITORY` | Trivy 的預設值 | Registry 掃描下載弱點資料庫的位置；離線叢集請兩者都指向內部 mirror |
-| `TRIVY_INSECURE` | 未設定 | 設為 `true` 時，Registry 掃描不驗證任何憑證，包含資料庫 mirror 與被掃描的 Registry。用於 mirror 的憑證無法讓 Trivy 信任的情況 |
-
-:::note
-資料庫的新舊取決於內部 Registry 中的副本，請排程定期更新 mirror。Operator 自身的 Image 與工作負載所使用的 Registry 也需要同樣處理，私有 Registry 與認證的設定請參考 [Trivy Operator 官方文件](https://aquasecurity.github.io/trivy-operator/)。
-:::
+資料庫的新舊取決於私有 Registry 中的副本，必須排程定期更新。

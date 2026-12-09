@@ -114,5 +114,5 @@ Clicking into a single registry shows each image's `Critical` / `High` / `Medium
 ## Prerequisites
 
 - The Role `sentinel-registry-scan` in `deploy/sentinel.yaml` lets K8s Sentinel create scan Jobs in `sentinel-system`; without it scans fail with a permission error
-- If Trivy Operator is installed, it has to be upgraded with the current `deploy/trivy-operator-values.yaml` so that the operator does not in turn scan these scan Jobs, see [Installing Trivy Operator](../installation/trivy-operator.md)
-- Air-gapped clusters need the `TRIVY_IMAGE`, `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` environment variables set, also covered on the page above; an [offline installation](../installation/offline-install.md) sets them for you
+- Trivy Operator has to be upgraded with the current `deploy/trivy-operator-values.yaml` so that the operator does not in turn scan these scan Jobs, see [Installing Trivy Operator](../installation/trivy-operator.md)
+- Air-gapped clusters are deployed with the [offline installation](../installation/offline-install.md), which sets the `TRIVY_IMAGE`, `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` environment variables

@@ -63,7 +63,7 @@ Common settings:
 
 - **Policy Name** (required): Resource name of the TracingPolicy; must follow Kubernetes naming conventions (lowercase letters, numbers, and hyphens)
 - **Namespace**: Select the target Namespace to create a `TracingPolicyNamespaced`, or choose **cluster-wide** to create a cluster-scoped `TracingPolicy`
-- **Mode** (top-right dropdown): Select the initial execution mode; `Monitoring` mode is recommended for initial deployment so you can observe behavior before switching to `Protect`
+- **Mode** (top-right dropdown): Select the initial execution mode. Create a new policy in `Monitoring`, and switch to `Protect` once nothing is flagged by mistake
 
 Click **"Apply"** when done.
 

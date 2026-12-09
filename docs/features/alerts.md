@@ -74,7 +74,3 @@ K8s Sentinel 送出的告警 Payload 為 **Slack 格式**，各平台的支援�
 | **Slack** | ✅ | 使用 Slack Incoming Webhook URL 即可接收告警訊息 |
 | **Discord** | ✅ | 在 Discord Webhook URL 結尾加上 `/slack`，Discord 即會接受 Slack 格式的 Payload |
 | **Microsoft Teams** | ❌ | 不支援：Teams 需要自己的卡片格式，無法解讀 Slack 格式的 Payload |
-
-:::tip
-建議為不同嚴重性設定不同的告警規則，例如將 `critical` 等級事件推送至高優先級頻道，`warning` 等級推送至一般監控頻道，以區分處理優先順序。
-:::

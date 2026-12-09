@@ -114,5 +114,5 @@ Registries 列表欄位為 `Registry`、`Filters`、`Schedule`、`Last scan`、`
 ## 前置需求
 
 - `deploy/sentinel.yaml` 中的 Role `sentinel-registry-scan` 讓 K8s Sentinel 能在 `sentinel-system` 內建立掃描 Job；缺少時掃描會以權限錯誤失敗
-- 若有安裝 Trivy Operator，需以目前的 `deploy/trivy-operator-values.yaml` 升級，Operator 才不會反過來掃描這些掃描 Job，見 [安裝 Trivy Operator](../installation/trivy-operator.md)
-- 離線叢集需設定 `TRIVY_IMAGE`、`TRIVY_DB_REPOSITORY`、`TRIVY_JAVA_DB_REPOSITORY` 環境變數，同樣見上述頁面；以 [離線安裝](../installation/offline-install.md) 部署時已自動設定
+- Trivy Operator 需以目前的 `deploy/trivy-operator-values.yaml` 升級，Operator 才不會反過來掃描這些掃描 Job，見 [安裝 Trivy Operator](../installation/trivy-operator.md)
+- 離線叢集以 [離線安裝](../installation/offline-install.md) 部署，`TRIVY_IMAGE`、`TRIVY_DB_REPOSITORY`、`TRIVY_JAVA_DB_REPOSITORY` 環境變數已由離線套件設定

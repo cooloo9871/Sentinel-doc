@@ -80,12 +80,12 @@ kubectl -n sentinel-system delete rolebinding,role sentinel-tetragon-exec
 1. 在卡片網格中找到目標工作負載卡片
 2. 點擊卡片右上角的「**Create Policy**」按鈕
 3. K8s Sentinel 自動產生一份 TracingPolicy 草稿並帶入表單編輯器：Policy Name 與 Namespace 已預先填妥，Pod Selector 自動帶入該工作負載的 Label，Process Rules 以 **Whitelist** 模式列出所有觀察到的執行檔路徑
-4. 審閱並視需要調整規則後，點擊「**Apply**」套用
+4. 審閱規則後，點擊「**Apply**」套用
 
 **執行原理：** K8s Sentinel 根據觀察期間記錄到的所有不重複 process 執行路徑，自動產生一條 **Whitelist（白名單）** 模式的 Process Rules，僅允許這些已被觀察且認定為正常的執行路徑。任何未曾出現的程式，在切換至 Protect 模式後都將被阻擋執行。
 
 ---
 
 :::tip
-建議讓工作負載在完整的正常業務流程下持續運行 **24 至 48 小時**後，再從 Behavior Discovery 的觀察結果建立 Policy。過短的觀察期可能遺漏部分合法但不常執行的程式（例如排程任務、備份腳本），導致 Whitelist 不完整，切換至 Protect 模式後誤擋正常服務。
+從 Behavior Discovery 的觀察結果建立 Policy 之前，工作負載必須已在完整的正常業務流程下持續運行 **24 至 48 小時**。過短的觀察期會遺漏部分合法但不常執行的程式（例如排程任務、備份腳本），導致 Whitelist 不完整，切換至 Protect 模式後誤擋正常服務。
 :::
