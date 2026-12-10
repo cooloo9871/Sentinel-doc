@@ -35,7 +35,7 @@ TracingPolicy 是 Cilium/Tetragon 定義的 Custom Resource Definition（CRD）�
 
 | 欄位 | 說明 |
 |---|---|
-| **Name** | TracingPolicy 的資源名稱。名稱過長時會截斷，滑鼠懸停可見完整名稱。Tetragon 沒有成功載入的 Policy 會在名稱旁標示 **Not active**，見下方 [Not active](#not-active)。Image Lockdown 的 Policy 可能標示 **New image blocked, set to Monitoring**，見 [新 Image 被擋下](./image-lockdown.md#新-image-被擋下) |
+| **Name** | TracingPolicy 的資源名稱。名稱過長時會截斷，滑鼠懸停可見完整名稱。Tetragon 沒有成功載入的 Policy 會在名稱旁標示 **Not active**，見下方 [Not active](#not-active)。Image Lockdown 的 Policy 可能標示 **New image blocked, set to Monitoring**，見 [新 Image 被擋下](./image-lockdown.md#新-image-被擋下)。記錄到 Tetragon 自身 log 的 Policy 標示 **Records Tetragon's own log**，見 [Records Tetragon's own log](#records-tetragons-own-log) |
 | **Scope** | 作用範圍：`cluster`（叢集層級）或 `namespaced`（Namespace 層級） |
 | **Mode** | 執行模式下拉選單：可直接在列表中切換 `Monitoring` 或 `Protect`，無需進入編輯頁 |
 | **Namespace** | Namespace-scoped Policy 所屬的 Namespace；Cluster-scoped 顯示「-」 |
@@ -99,6 +99,26 @@ Tetragon 在每個節點上最多保存 128 個 Policy，其中一個由 Tetrago
 :::
 
 這個上限是 Tetragon 的固定值（[cilium/tetragon#4191](https://github.com/cilium/tetragon/issues/4191)），在 Tetragon 1.8.0 上量測。
+
+---
+
+## Records Tetragon's own log
+
+Tetragon 預設把每一筆事件寫入 `/var/log/tetragon/` 下的 log。監看 `/var/log` 寫入的 Policy 會把這個寫入動作記錄成新的事件，新的事件又被寫入 log，事件因此不會停止，真正的事件會被丟棄。列表會在偵測到這種情況的 Policy 名稱旁標示 **Records Tetragon's own log**。
+
+出現這個標示時，必須完成下列其中一項：
+
+- 關閉 Tetragon 的事件 log，見 [關閉既有 Tetragon 的事件 log](../installation/tetragon-install.md#關閉既有-tetragon-的事件-log)。v0.94.15 起安裝程式安裝的 Tetragon 已經關閉
+- 在 Policy 中排除 `/usr/bin/tetragon`：
+
+  ```yaml
+      matchBinaries:
+      - operator: "NotIn"
+        values:
+        - "/usr/bin/tetragon"
+  ```
+
+內建的 **Monitor All File Access** 範本自 v0.94.15 起已包含這個排除條件。以舊範本建立的 Policy 不會自動更新，必須加上排除條件，或以範本重新建立。
 
 ---
 

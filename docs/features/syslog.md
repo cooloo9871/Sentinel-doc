@@ -18,6 +18,10 @@ Syslog 頁面允許使用者設定將 Security Events 與 Admission Events 轉�
 
 ![Syslog 頁面](/img/features/syslog/overview.png)
 
+自 K8s Sentinel 啟動以來有訊息沒有送達的設定，會標示 **N not delivered**（N 為數量），滑鼠懸停可看到最後一次的錯誤與時間，例如 Syslog 伺服器拒絕連線。最近一次送出也失敗時為紅色，之後已有訊息成功送達時為琥珀色。
+
+使用 UDP 時，不存在的 Syslog 伺服器不會被察覺：UDP 不論成功或失敗都沒有回應。
+
 ---
 
 ## 建立新 Syslog 設定

@@ -31,7 +31,10 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 
 ## 升級到 v0.94
 
-從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.14 只需要更新 Image。
+從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.17 時更新 Image，並完成下列兩項：
+
+- **關閉 Tetragon 的事件 log**：v0.94.15 之前安裝的 Tetragon 必須依 [關閉既有 Tetragon 的事件 log](./tetragon-install.md#關閉既有-tetragon-的事件-log) 升級，否則監看 `/var/log` 的 Tracing Policy 會讓 Tetragon 丟棄真正的事件
+- **OpenShift 重新套用 `deploy/audit-forwarder.yaml`**：v0.94.16 起它會把節點名稱傳給每個 forwarder Pod。沒有重新套用時，Event Sources 會以 Pod 名稱顯示 forwarder
 
 使用 Cilium 的叢集必須啟用 `hubble.metrics.enableNetworkPolicyCorrelation`，Network Topology 才能顯示是哪一條 Policy 拒絕了連線。尚未啟用的叢集請依 [已安裝 Cilium 的叢集](./cilium-install.md#已安裝-cilium-的叢集) 補上。
 
@@ -47,6 +50,10 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 - **沒有人回應的連線在 Cilium 叢集上也不再畫出來**，見 [查看網路拓撲圖](../features/network-topology.md#查看網路拓撲圖)
 - **Vulnerabilities 會顯示 Image 掃描失敗的原因**。Trivy Operator 不在 `sentinel-system` 的叢集必須另外授權，見 [Trivy Operator 位於其他 Namespace](./trivy-operator.md#trivy-operator-位於其他-namespace)
 - **Registry 的類型會被檢查**：儲存或測試 Registry 時，類型與 Registry 實際的產品不符會被拒絕。既有的 Registry 若類型填錯，下次儲存時必須改為正確的類型，見 [Registry 掃描](../features/registry-scanning.md)
+- **Event Sources 顯示遺失的事件**：各來源遺失的數量與時間，以及 OpenShift 上各節點的 Audit log，見 [遺失的事件](../features/namespace-view.md#遺失的事件)
+- **Alerts 與 Syslog 顯示沒有送達的訊息數量**（**N not delivered**）
+- **Monitor All File Access 範本排除 Tetragon 自己的寫入**。以舊範本建立的 Policy 必須加上排除條件或重新建立，見 [Records Tetragon's own log](../features/tracing-policy.md#records-tetragons-own-log)
+- **K8s Sentinel 會讀取容器的記憶體上限**，並把 Go runtime 的記憶體上限設為它的九成。只有要覆蓋這個值時才設定環境變數 `GOMEMLIMIT`
 - 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
 
 重新套用 `deploy/sentinel.yaml` 後請重啟 K8s Sentinel。從 v0.93 以前的版本升級時，另外請確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。

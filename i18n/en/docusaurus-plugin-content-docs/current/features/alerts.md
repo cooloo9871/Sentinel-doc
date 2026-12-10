@@ -18,6 +18,13 @@ Navigate to **"Settings → Alerts"** to see all configured alert rules.
 
 ![Alerts page](/img/features/alerts/overview.png)
 
+A rule whose messages did not reach their destination since K8s Sentinel started is marked **N not delivered** (N is the count), with the last error and its time on hover. The causes are a webhook that answered an error, a webhook that could not be reached, or more alerts than could be sent. The webhook URL is never part of the error shown.
+
+| Color | Meaning |
+|---|---|
+| Red | The last message sent failed too |
+| Amber | A message has got through since the failure |
+
 Alerts and Syslog need the Notifications permission, which the built-in Viewer does not have, see [Roles and Permissions](./roles.md). An account with View only, and the log, see only the **host** of a webhook URL; the full URL (including any token in it) is shown to accounts with Manage.
 
 ---

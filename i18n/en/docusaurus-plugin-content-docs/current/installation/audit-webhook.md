@@ -287,7 +287,9 @@ kubectl apply -f deploy/audit-forwarder.yaml
 | **What leaves the node** | Only the requests an admission policy refused or warned about. The rest of the log, which is nearly all of it, is read and dropped where it is |
 | **How it reaches K8s Sentinel** | Over the port the flow agents use (9443), which takes a caller only with the certificate K8s Sentinel issues, see [Clusters Without Cilium](./without-cilium.md). `AUDIT_WEBHOOK_TOKEN` plays no part |
 | **What it needs** | Root, to read a file only root may read, the unconfined type on a node with SELinux, and the `privileged` security context constraint, granted to its ServiceAccount alone by a RoleBinding in `deploy/audit-forwarder.yaml`. It is not a privileged container: no capabilities, no privilege escalation, a read-only root filesystem, and the two log directories mounted read only |
-| **What it does not catch** | Requests made while a forwarder was not running: each starts at the end of the log. A forwarder that cannot reach K8s Sentinel keeps the newest 5000 events and sends them when it can |
+| **When K8s Sentinel cannot be reached** | A forwarder keeps the newest 5000 events and sends them when it can. What it gave up beyond that is counted and shown on that node's Audit log card on the [Event Sources](../features/namespace-view.md#audit-log-section) page |
+| **When a forwarder starts again** | It goes on from where it had read to. K8s Sentinel keeps that position for each node, so requests refused while the forwarder was not running are still in the log and are passed on |
+| **What it does not catch** | When the log was rotated while a forwarder was not running, what is in the rotated file is not read. When K8s Sentinel has no record of the node (a first install, or K8s Sentinel's data was lost), the forwarder starts at the end of the log |
 
 The audit profile is left as the cluster has it: `Default` records what is needed.
 

@@ -31,7 +31,10 @@ Complete the following in order:
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.14 needs only the new image.
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.17 needs the new image and the following two steps:
+
+- **Switch off Tetragon's event log**: a Tetragon installed before v0.94.15 has to be upgraded as described in [Switching off the event log of an existing Tetragon](./tetragon-install.md#switching-off-the-event-log-of-an-existing-tetragon). Otherwise a tracing policy that watches `/var/log` makes Tetragon drop real events
+- **On OpenShift, re-apply `deploy/audit-forwarder.yaml`**: since v0.94.16 it passes each forwarder pod its node's name. Without it, Event Sources shows a forwarder under its pod name
 
 A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelation` enabled for the Network Topology to name the policy that denied a connection. Where it is not enabled yet, add it as described in [A Cluster That Already Has Cilium](./cilium-install.md#a-cluster-that-already-has-cilium).
 
@@ -47,6 +50,10 @@ A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelat
 - **A connection nobody answered is no longer drawn on a Cilium cluster either**, see [Viewing the Topology Graph](../features/network-topology.md#viewing-the-topology-graph)
 - **Vulnerabilities shows why an image scan failed.** A cluster whose Trivy Operator is not in `sentinel-system` needs an additional grant, see [Trivy Operator in Another Namespace](./trivy-operator.md#trivy-operator-in-another-namespace)
 - **The registry type is checked**: when a registry is saved or tested, a type that does not match what the registry is gets refused. An existing registry with the wrong type has to be changed to the right one the next time it is saved, see [Registry Scanning](../features/registry-scanning.md)
+- **Event Sources shows lost events**: how many each source lost and when, and the audit log of each node on OpenShift, see [Lost Events](../features/namespace-view.md#lost-events)
+- **Alerts and Syslog show how many messages were not delivered** (**N not delivered**)
+- **The Monitor All File Access template leaves out Tetragon's own writes.** A policy made from the old template needs the exclusion added or has to be made again, see [Records Tetragon's own log](../features/tracing-policy.md#records-tetragons-own-log)
+- **K8s Sentinel reads its container's memory limit** and sets the Go runtime's memory limit to nine tenths of it. Set the environment variable `GOMEMLIMIT` only to override that
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
 After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.

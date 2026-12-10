@@ -29,12 +29,15 @@ helm repo add cilium https://helm.cilium.io/
 helm repo update
 helm install tetragon cilium/tetragon -n sentinel-system \
   --set hostNetwork=false \
-  --set tetragon.grpc.address=0.0.0.0:54321
+  --set tetragon.grpc.address=0.0.0.0:54321 \
+  --set tetragon.exportFilename= \
+  --set export.mode=
 kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 
 - **`deploy/tetragon-grpc-policy.yaml` 沒有指定 Namespace**，請套用到 Tetragon 所在的 Namespace。它包含限制 gRPC 埠的 NetworkPolicy，以及讓 K8s Sentinel 在 Tetragon Pod 中執行指令的 Role 與 RoleBinding `sentinel-tetragon-exec`
 - **`tetragon.grpc.address=0.0.0.0:54321`** 為必要設定：K8s Sentinel 透過 Tetragon 的 gRPC API 收集執行期事件，而 agent 預設綁定 `localhost:54321`，只有 Pod 內部連得到
+- **`tetragon.exportFilename=` 與 `export.mode=`**（兩者都設為空值）關閉 agent 自己的事件 log `/var/log/tetragon/tetragon.log`，以及印出這個檔案的 sidecar。K8s Sentinel 透過 gRPC 讀取事件，不使用這個檔案。沒有關閉時，監看 `/var/log` 寫入的 Tracing Policy 會把 agent 寫入每一筆事件的動作再記錄成一筆事件，這筆事件又被寫入檔案：agent 每秒憑空產生數萬筆事件，來不及送出，真正的事件（包含被 Policy 終止的行程）也跟著被丟棄
 - **`hostNetwork=false` 與 NetworkPolicy** 用來把這個 API 限制為只有 K8s Sentinel 能連。Tetragon 的 gRPC server **沒有認證也沒有 TLS**：連得上的人就能讀到節點上每一個啟動的行程（含命令列），並能列出、停用或刪除 Tracing Policy。使用 chart 預設的 host network 時，這個埠會開在每個節點的位址上、叢集內任何 Pod 都連得到，而且 NetworkPolicy 對 hostNetwork Pod 不生效；離開 host network 後它只是一般的 Pod 埠，`deploy/tetragon-grpc-policy.yaml`（NetworkPolicy `tetragon-grpc`）只放行 K8s Sentinel 的 Pod。NetworkPolicy 管的是 Pod 之間的流量：節點本身的行程，或該節點上使用 host network 的 Pod，仍然連得到這個埠。若 Tetragon 或 K8s Sentinel 安裝在其他 Namespace，請修改該檔案中的 Namespace
 
 其餘用預設值即可，K8s Sentinel 需要的 Kubernetes metadata enrichment（將事件關聯到 Pod / Namespace / Container，`tetragon.enableK8sAPIAccess`）預設已啟用。`deploy/install-job.yaml` 與 `deploy/install.sh` 會自動完成以上全部設定。
@@ -72,6 +75,25 @@ kubectl -n sentinel-system rollout restart deployment/sentinel
 ```
 :::
 
+### 關閉既有 Tetragon 的事件 log
+
+v0.94.15 之前由安裝程式安裝的 Tetragon，以及自行安裝時沒有設定上述兩個參數的 Tetragon，仍然會寫入 `/var/log/tetragon/tetragon.log`。必須升級 release 把它關閉：
+
+```bash
+helm upgrade tetragon cilium/tetragon -n sentinel-system --reset-then-reuse-values \
+  --set tetragon.exportFilename= \
+  --set export.mode=
+kubectl -n sentinel-system rollout status daemonset/tetragon
+```
+
+完成後，每個 Tetragon Pod 只剩一個容器（`READY` 欄為 `1/1`）：
+
+```bash
+kubectl get pods -n sentinel-system -l app.kubernetes.io/name=tetragon
+```
+
+Tracing Policy 列表會在記錄到 Tetragon 自身 log 的 Policy 上標示 **Records Tetragon's own log**，見 [Tracing Policy](../features/tracing-policy.md#records-tetragons-own-log)。
+
 ### 把既有的 Tetragon 移出 host network
 
 安裝程式偵測到 Tetragon DaemonSet 已存在時會跳過安裝（會在所有 Namespace 中尋找），因此較早安裝的 Tetragon 仍在 host network 上，gRPC 埠對整個叢集開放。
@@ -81,7 +103,9 @@ kubectl -n sentinel-system rollout restart deployment/sentinel
 ```bash
 helm upgrade tetragon cilium/tetragon -n sentinel-system --reset-then-reuse-values \
   --set hostNetwork=false \
-  --set tetragon.grpc.address=0.0.0.0:54321
+  --set tetragon.grpc.address=0.0.0.0:54321 \
+  --set tetragon.exportFilename= \
+  --set export.mode=
 kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 
@@ -90,7 +114,9 @@ kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```bash
 helm template tetragon cilium/tetragon -n sentinel-system \
   --set hostNetwork=false \
-  --set tetragon.grpc.address=0.0.0.0:54321 | kubectl apply -f -
+  --set tetragon.grpc.address=0.0.0.0:54321 \
+  --set tetragon.exportFilename= \
+  --set export.mode= | kubectl apply -f -
 kubectl apply -n sentinel-system -f deploy/tetragon-grpc-policy.yaml
 ```
 

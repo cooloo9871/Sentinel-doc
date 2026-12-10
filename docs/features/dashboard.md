@@ -20,7 +20,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 | 卡片名稱 | 說明 |
 |---|---|
-| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）與 Trivy Operator。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。點擊卡片會開啟「Cluster → Event Sources」頁面 |
+| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。點擊卡片會開啟「Cluster → Event Sources」頁面 |
 | **Security Events** | Tetragon 偵測到的 kprobe 安全事件總數，細分 `Critical: N / Warning: N` |
 | **Admission Events** | ValidatingAdmissionPolicy 違規事件總數，細分 `Critical: N / Warning: N` |
 | **Policies in Protect** | 處於 Protect 模式的 Tracing Policy 數量與總數（例如 `2 / 4`）；有任何 Policy 處於 Protect 時以紅色顯示 |
@@ -29,9 +29,12 @@ Event Sources 卡片判斷各來源是否正在送出資料的方式：
 
 | 來源 | 視為正在送出資料的條件 |
 |---|---|
-| **Tetragon** | 每一個節點的 agent 都已就緒，且事件串流已連線。不符合時，卡片會列出有問題的節點 |
-| **流量串流** | Hubble Relay 或 flow agent 的串流已連線 |
+| **Tetragon** | 每一個節點的 agent 都已就緒、事件串流已連線，而且最近五分鐘內沒有遺失事件。不符合時，卡片會列出有問題的節點 |
+| **流量串流** | Hubble Relay 或 flow agent 的串流已連線，而且最近五分鐘內沒有遺失 flow |
+| **Audit log** | 每一個節點的 audit forwarder 都在回報，而且最近五分鐘內沒有放棄事件 |
 | **Trivy Operator** | 報告可以讀取，且最近 7 天內有寫出新的報告 |
+
+各來源遺失的數量與時間顯示在 Event Sources 頁面，見 [遺失的事件](./namespace-view.md#遺失的事件)。
 
 Dashboard 只會顯示帳號的 [角色](./roles.md) 可以查看的卡片與清單。
 

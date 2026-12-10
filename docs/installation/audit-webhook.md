@@ -287,7 +287,9 @@ kubectl apply -f deploy/audit-forwarder.yaml
 | **離開節點的資料** | 只有被 Admission Policy 拒絕或警告的請求。audit log 其餘的內容（幾乎是全部）在節點上讀取後就丟棄 |
 | **如何送到 K8s Sentinel** | 使用 flow agent 的同一個 Port（9443），它只接受持有 K8s Sentinel 簽發憑證的呼叫者，見 [沒有 Cilium 的叢集](./without-cilium.md)。不使用 `AUDIT_WEBHOOK_TOKEN` |
 | **需要的權限** | 以 root 執行（audit log 只有 root 能讀），在啟用 SELinux 的節點上使用 unconfined type，並在 `privileged` security context constraint 下執行，由 `deploy/audit-forwarder.yaml` 中的 RoleBinding 只授予它的 ServiceAccount。它不是 privileged 容器：沒有任何 capability、不能提升權限、根檔案系統唯讀，兩個 log 目錄以唯讀掛載 |
-| **不會涵蓋的部分** | forwarder 沒有在執行時發生的請求：每個 forwarder 都從 log 的結尾開始讀。連不上 K8s Sentinel 的 forwarder 會保留最新的 5000 筆事件，待連線恢復後送出 |
+| **連不上 K8s Sentinel 時** | forwarder 保留最新的 5000 筆事件，待連線恢復後送出。超過而放棄的事件會被計數，顯示在 [Event Sources](../features/namespace-view.md#audit-log-區塊) 頁面該節點的 Audit log 卡片 |
+| **forwarder 重新啟動時** | 從上次讀到的位置繼續。K8s Sentinel 為每個節點保存這個位置，forwarder 沒有執行時被拒絕的請求仍在 log 中，會補送 |
+| **不會涵蓋的部分** | forwarder 沒有執行的期間 log 被 rotate 時，rotate 出去的檔案不會被讀取。K8s Sentinel 沒有該節點的紀錄時（第一次安裝，或 K8s Sentinel 的資料遺失），forwarder 從 log 的結尾開始讀 |
 
 叢集的 audit profile 不需要更動，`Default` 就會記錄所需的內容。
 

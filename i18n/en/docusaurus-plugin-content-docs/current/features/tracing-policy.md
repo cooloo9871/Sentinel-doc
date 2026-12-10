@@ -35,7 +35,7 @@ Navigate to the **"TracingPolicy"** page to see all created Policies listed in a
 
 | Column | Description |
 |---|---|
-| **Name** | The resource name of the TracingPolicy. A long name is cut short, with the full name on hover. A policy Tetragon did not load is marked **Not active** beside its name, see [Not active](#not-active) below. An Image Lockdown policy may be marked **New image blocked, set to Monitoring**, see [New Image Blocked](./image-lockdown.md#new-image-blocked) |
+| **Name** | The resource name of the TracingPolicy. A long name is cut short, with the full name on hover. A policy Tetragon did not load is marked **Not active** beside its name, see [Not active](#not-active) below. An Image Lockdown policy may be marked **New image blocked, set to Monitoring**, see [New Image Blocked](./image-lockdown.md#new-image-blocked). A policy that records Tetragon's own log is marked **Records Tetragon's own log**, see [Records Tetragon's own log](#records-tetragons-own-log) |
 | **Scope** | Scope: `cluster` (cluster-level) or `namespaced` (Namespace-level) |
 | **Mode** | Execution mode dropdown - click to switch between `Monitoring` and `Protect` directly in the list |
 | **Namespace** | The Namespace a Namespace-scoped Policy belongs to; blank for Cluster-scoped |
@@ -95,6 +95,26 @@ A policy that failed to load for want of room is not loaded again when room is m
 :::
 
 The limit is fixed in Tetragon ([cilium/tetragon#4191](https://github.com/cilium/tetragon/issues/4191)) and was measured on Tetragon 1.8.0.
+
+---
+
+## Records Tetragon's own log
+
+By default Tetragon writes every event to a log under `/var/log/tetragon/`. A policy that watches writes under `/var/log` records that write as a new event, which is written to the log in turn, so events never stop and real ones are dropped. The list marks a policy caught at it **Records Tetragon's own log** beside its name.
+
+When the mark appears, do one of the following:
+
+- Switch off Tetragon's event log, see [Switching off the event log of an existing Tetragon](../installation/tetragon-install.md#switching-off-the-event-log-of-an-existing-tetragon). A Tetragon the installers install since v0.94.15 has it off
+- Exclude `/usr/bin/tetragon` in the policy:
+
+  ```yaml
+      matchBinaries:
+      - operator: "NotIn"
+        values:
+        - "/usr/bin/tetragon"
+  ```
+
+The built-in **Monitor All File Access** template has this exclusion since v0.94.15. A policy made from the old template is not updated: add the exclusion, or make the policy again from the template.
 
 ---
 

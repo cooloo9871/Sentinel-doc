@@ -18,6 +18,13 @@ Alerts 頁面允許使用者設定 **Webhook 告警規則**，當 Security Event
 
 ![Alerts 頁面](/img/features/alerts/overview.png)
 
+自 K8s Sentinel 啟動以來有訊息沒有送達的規則，會標示 **N not delivered**（N 為數量），滑鼠懸停可看到最後一次的錯誤與時間。原因包含 Webhook 回應錯誤、Webhook 無法連線，或告警數量超過能送出的上限。顯示的錯誤不包含 Webhook URL。
+
+| 顏色 | 意義 |
+|---|---|
+| 紅色 | 最近一次送出也失敗 |
+| 琥珀色 | 失敗之後已經有訊息成功送達 |
+
 Alerts 與 Syslog 需要 Notifications 權限，內建的 Viewer 無法讀取，見 [角色與權限](./roles.md)。只有 View 權限的帳號與系統 log 只會看到 Webhook URL 的**主機名稱**，完整 URL（含其中的 token）需要 Manage 權限才看得到。
 
 ---

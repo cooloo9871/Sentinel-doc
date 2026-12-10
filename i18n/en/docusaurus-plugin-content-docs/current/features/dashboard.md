@@ -20,7 +20,7 @@ After logging in, the top of the Dashboard displays four statistics cards provid
 
 | Card | Description |
 |---|---|
-| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents) and Trivy Operator. A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed. Clicking the card opens the "Cluster → Event Sources" page |
+| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), Trivy Operator, and the audit log on a cluster with audit forwarders (OpenShift). A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed. Clicking the card opens the "Cluster → Event Sources" page |
 | **Security Events** | Total number of security events (kprobe violations) recorded so far; includes both Warning and Critical events |
 | **Admission Events** | Total number of Kubernetes admission control violations recorded by ValidatingAdmissionPolicy (VAP) |
 | **Policies in Protect** | How many Tracing Policies are in Protect, out of how many (for example `2 / 4`); shown in red while any policy is in Protect |
@@ -29,9 +29,12 @@ How the Event Sources card decides that a source is delivering:
 
 | Source | Counted as delivering when |
 |---|---|
-| **Tetragon** | Every node's agent is ready and its event stream is connected. Otherwise the card names the nodes where it is not |
-| **Flow stream** | The stream from Hubble Relay or the flow agents is connected |
+| **Tetragon** | Every node's agent is ready, its event stream is connected, and it lost no events within the last five minutes. Otherwise the card names the nodes where it is not |
+| **Flow stream** | The stream from Hubble Relay or the flow agents is connected and lost no flows within the last five minutes |
+| **Audit log** | Every node's audit forwarder is reporting and gave up no events within the last five minutes |
 | **Trivy Operator** | Its reports can be read and a new one has been written within the last 7 days |
+
+How many events each source lost, and when, is on the Event Sources page, see [Lost Events](./namespace-view.md#lost-events).
 
 The Dashboard shows only the cards and lists the account's [role](./roles.md) can view.
 
