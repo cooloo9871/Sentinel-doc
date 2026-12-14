@@ -31,7 +31,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 
 ## 升級到 v0.94
 
-從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.17 時更新 Image，並完成下列兩項：
+從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.19 時更新 Image，並完成下列兩項：
 
 - **關閉 Tetragon 的事件 log**：v0.94.15 之前安裝的 Tetragon 必須依 [關閉既有 Tetragon 的事件 log](./tetragon-install.md#關閉既有-tetragon-的事件-log) 升級，否則監看 `/var/log` 的 Tracing Policy 會讓 Tetragon 丟棄真正的事件
 - **OpenShift 重新套用 `deploy/audit-forwarder.yaml`**：v0.94.16 起它會把節點名稱傳給每個 forwarder Pod。沒有重新套用時，Event Sources 會以 Pod 名稱顯示 forwarder
@@ -54,6 +54,8 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 - **Alerts 與 Syslog 顯示沒有送達的訊息數量**（**N not delivered**）
 - **Monitor All File Access 範本排除 Tetragon 自己的寫入**。以舊範本建立的 Policy 必須加上排除條件或重新建立，見 [Records Tetragon's own log](../features/tracing-policy.md#records-tetragons-own-log)
 - **K8s Sentinel 會讀取容器的記憶體上限**，並把 Go runtime 的記憶體上限設為它的九成。只有要覆蓋這個值時才設定環境變數 `GOMEMLIMIT`
+- **Admission Policy 新增五種規則類型**（Capabilities、Read-only Filesystem and Seccomp、Host Ports、Service Account、Service Exposure），見 [Admission Policy](../features/admission-policy.md#支援的規則類型)。既有的 Policy 不受影響
+- **Admission Policy 的表單不再接受填寫不完整或彼此矛盾的規則**，Binding 的 **Deny** 與 **Warn** 不能同時選取。先前以 Resource Limits 只要求 CPU 卻帶有 Memory 上限（或相反）建立的 Policy 繼續生效，點擊 `Edit` 時以 YAML 編輯器開啟
 - 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
 
 重新套用 `deploy/sentinel.yaml` 後請重啟 K8s Sentinel。從 v0.93 以前的版本升級時，另外請確認 Tetragon、Cilium（Hubble Relay）與 Trivy Operator 都已依本章各頁面的方式設定。其他版本的升級說明，請以頁面上方的版本選單切換到該版本的文件。

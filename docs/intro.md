@@ -25,7 +25,7 @@ DevSecOps 工程師與 Platform 團隊不需手寫 YAML 或逐一 kubectl 操作
 | 功能模組 | 說明 |
 |---|---|
 | TracingPolicy 管理 | 以視覺化方式建立、編輯、啟用、停用及刪除 TracingPolicy，無需手動撰寫 YAML |
-| Admission Policy | 圖形化建立 Kubernetes ValidatingAdmissionPolicy，支援 Label、Image、資源限制、hostPath、環境變數、ConfigMap / Secret 大小、弱點上限等十四種規則類型 |
+| Admission Policy | 圖形化建立 Kubernetes ValidatingAdmissionPolicy，支援 Label、Image、資源限制、hostPath、環境變數、ConfigMap / Secret 大小、capability、hostPort、Service 對外方式、弱點上限等十九種規則類型 |
 | Network Policy | 圖形化建立 Cilium Network Policy，管理 Pod 的 Ingress / Egress 網路存取規則（含 L7 HTTP 規則） |
 | Quarantine | 事件應變時一鍵隔離可疑 Pod 的網路連線，保留行程與記憶體狀態供鑑識調查 |
 | Network Topology | 以互動式圖形呈現 Cilium 觀測到的 Pod 連線關係（含 L7），快速識別異常網路流量；具 Critical 弱點的 Pod 會被標示 |

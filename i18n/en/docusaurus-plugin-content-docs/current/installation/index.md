@@ -31,7 +31,7 @@ Complete the following in order:
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.17 needs the new image and the following two steps:
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.19 needs the new image and the following two steps:
 
 - **Switch off Tetragon's event log**: a Tetragon installed before v0.94.15 has to be upgraded as described in [Switching off the event log of an existing Tetragon](./tetragon-install.md#switching-off-the-event-log-of-an-existing-tetragon). Otherwise a tracing policy that watches `/var/log` makes Tetragon drop real events
 - **On OpenShift, re-apply `deploy/audit-forwarder.yaml`**: since v0.94.16 it passes each forwarder pod its node's name. Without it, Event Sources shows a forwarder under its pod name
@@ -54,6 +54,8 @@ A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelat
 - **Alerts and Syslog show how many messages were not delivered** (**N not delivered**)
 - **The Monitor All File Access template leaves out Tetragon's own writes.** A policy made from the old template needs the exclusion added or has to be made again, see [Records Tetragon's own log](../features/tracing-policy.md#records-tetragons-own-log)
 - **K8s Sentinel reads its container's memory limit** and sets the Go runtime's memory limit to nine tenths of it. Set the environment variable `GOMEMLIMIT` only to override that
+- **Admission Policy has five more rule types** (Capabilities, Read-only Filesystem and Seccomp, Host Ports, Service Account, Service Exposure), see [Admission Policy](../features/admission-policy.md#supported-rule-types). Existing policies are not touched
+- **The Admission Policy form no longer takes a rule left half filled or rules that contradict each other**, and a binding cannot have both **Deny** and **Warn**. A Resource Limits policy made before with CPU only required and a memory maximum (or the other way round) keeps working and opens in the YAML editor on `Edit`
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
 After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.

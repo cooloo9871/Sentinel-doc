@@ -25,7 +25,7 @@ DevSecOps engineers and Platform teams manage the full lifecycle of security pol
 | Module | Description |
 |---|---|
 | TracingPolicy Management | Visually create, edit, enable, disable, and delete TracingPolicies - no manual YAML required |
-| Admission Policy | Graphically build Kubernetes ValidatingAdmissionPolicies with fourteen rule types: Label, Image, resource limits, hostPath, environment variables, ConfigMap / Secret size, vulnerability limits, and more |
+| Admission Policy | Graphically build Kubernetes ValidatingAdmissionPolicies with nineteen rule types: Label, Image, resource limits, hostPath, environment variables, capabilities, host ports, Service exposure, ConfigMap / Secret size, vulnerability limits, and more |
 | Network Policy | Graphically build Cilium Network Policies to manage Pod Ingress / Egress access rules, including L7 HTTP rules |
 | Quarantine | One-click network isolation of a suspicious Pod for incident response - the process and memory stay intact for forensics |
 | Network Topology | Interactive graph of Pod connections observed by Cilium (including L7) - quickly identify anomalous network traffic; Pods with Critical vulnerabilities are marked |
