@@ -51,7 +51,9 @@ Protect 只能逐一為每個 Policy 開啟（方法一或方法二），沒有�
 - Dashboard 的 **Policies in Protect** 卡片會顯示有幾個 Policy 處於 Protect，例如 `2 / 4`
 
 :::note[沒有條件的 Policy 不會進入 Protect]
-selector 沒有任何條件的 Policy（例如「Monitor All Process Executions」範本，回報每一次呼叫）即使設為 Protect 也會維持 Monitoring，因為對每一次呼叫都執行終止，會停止所選 Pod 中的所有行程。
+selector 沒有任何條件的 Policy（例如「Monitor All Process Executions」範本，回報每一次呼叫）不能切換為 Protect，因為對每一次呼叫都執行終止，會停止所選 Pod 中的所有行程。列表的 **Mode** 選單中，該選項顯示為 **Protect (no conditions)** 且無法選取。
+
+![沒有條件的 Policy 無法選取 Protect](/img/features/mode/protect-no-conditions.png)
 :::
 
 :::warning

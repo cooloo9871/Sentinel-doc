@@ -109,6 +109,8 @@ K8s Sentinel 提供十九種內建規則類型，從「**Rule Type**」下拉選
 
 Binding 用於將已建立的 ValidatingAdmissionPolicy 綁定至指定範圍，並設定違規時的行為（Deny / Audit / Warn）。**Deny** 與 **Warn** 不能同時選取（API Server 不接受這種組合），選取其中一個會取消另一個；**Audit** 可以與任一個搭配。
 
+仍被 Binding 使用的 Policy 不能刪除，頁面會顯示 `admission policy "..." is used by binding "..."; delete the binding first`。必須先刪除 Binding，再刪除 Policy。
+
 **Namespace 範圍**支援三種模式，皆可**多選**：
 
 | 模式 | 說明 |

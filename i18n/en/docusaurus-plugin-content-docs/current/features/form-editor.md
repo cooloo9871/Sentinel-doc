@@ -154,4 +154,4 @@ YAML using shapes the form cannot express (mixed `Prefix` / `NotPrefix`, the `Ma
 
 The **Generated YAML** panel on the right shows the TracingPolicy YAML produced from the form in real time, with the resource kind (`TracingPolicy` or `TracingPolicyNamespaced`) badged in the corner. Every form change updates the preview instantly, so you can confirm the final manifest before applying.
 
-When everything looks right, click "**Apply**" in the top-right corner to create (or update) the policy. The Tetragon Agent loads the new rules within seconds.
+When everything looks right, click "**Apply**" in the top-right corner to create (or update) the policy. The Tetragon Agent loads the new rules within seconds. **Apply** stays disabled while the name is empty or the form cannot produce a valid policy.

@@ -51,7 +51,9 @@ Once confirmed, every TracingPolicy and TracingPolicyNamespaced in the cluster i
 - The **Policies in Protect** card on the Dashboard shows how many policies are in Protect, for example `2 / 4`
 
 :::note[A policy with no conditions does not go into Protect]
-A policy whose selector has no conditions (the shape of the "Monitor All Process Executions" template, which reports every call) stays in Monitoring when set to Protect, because killing on every call would stop every process in the pods it selects.
+A policy whose selector has no conditions (the shape of the "Monitor All Process Executions" template, which reports every call) cannot be switched to Protect, because killing on every call would stop every process in the pods it selects. The **Mode** menu in the list shows the option as **Protect (no conditions)** and it cannot be chosen.
+
+![Protect cannot be chosen for a policy with no conditions](/img/features/mode/protect-no-conditions.png)
 :::
 
 :::warning

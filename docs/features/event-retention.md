@@ -50,7 +50,7 @@ Event Retention 頁面提供 Security Events 與 Admission Events 的資料保�
 |---|---|---|---|
 | **TTL (days)** | 連線歷史的保留天數，超過的每小時檔案會被刪除 | 7 | 1 – 7 天 |
 
-設定完成後點擊「**Save**」儲存。歷史存放在資料目錄的 `topology-history/`，需要 [持久化儲存](../installation/persistent-storage.md) 才能在 Pod 重啟後保留。
+設定完成後點擊「**Save**」儲存，超過 7 天的設定會被拒絕。Network Topology 的時間範圍選單只列出保留天數涵蓋的選項。歷史存放在資料目錄的 `topology-history/`，需要 [持久化儲存](../installation/persistent-storage.md) 才能在 Pod 重啟後保留。
 
 ---
 

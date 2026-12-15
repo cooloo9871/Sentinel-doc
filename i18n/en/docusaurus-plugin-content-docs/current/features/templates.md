@@ -35,9 +35,9 @@ The page shows the templates of the current tab as cards. The built-in templates
 | **YAML preview** | The first lines of the template's YAML |
 | **Use Template** | Creates a policy from the template, see below |
 | **View YAML** | Built-in templates: shows the whole YAML |
-| **Open in Editor** / **Delete** | Custom templates: edit the YAML, or delete the template |
+| **Open in Editor** / **Delete** | Custom templates: edit the template, see [Editing a Custom Template](#editing-a-custom-template), or delete it. Without Manage on that kind of policy, only **View YAML** is offered |
 | **Search by name...** | Searches by name |
-| **All scopes** | Filters by scope (cluster-wide or namespaced). An admission policy is always the cluster's, so that tab has no such filter |
+| **All scopes** | Filters by scope (cluster-wide or namespaced). The `kind` in the YAML decides it: `TracingPolicy` and `CiliumClusterwideNetworkPolicy` are cluster-wide, the others namespaced. An admission policy is always the cluster's, so that tab has no such filter |
 
 ![The Network Policy tab with the built-in DNS Visibility template](/img/features/templates/network.png)
 
@@ -108,6 +108,16 @@ the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPoli
 :::tip
 Create and test the policy on its own page first, and save it as a template once it is known to work.
 :::
+
+---
+
+## Editing a Custom Template
+
+Click **Open in Editor** on a custom template's card. It opens in the form it was made in, where **Name**, **Tags**, **Description** and the YAML can all be changed. Click **Apply** to save, or **Cancel** to discard the changes.
+
+![Editing a custom template](/img/features/templates/edit-form.png)
+
+Policies already made from the template are not affected.
 
 ---
 

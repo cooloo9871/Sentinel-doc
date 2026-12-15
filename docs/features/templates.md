@@ -35,9 +35,9 @@ sidebar_position: 7
 | **YAML 預覽** | 範本 YAML 的前幾行 |
 | **Use Template** | 以此範本建立 Policy，見下方說明 |
 | **View YAML** | 內建範本：查看完整的 YAML |
-| **Open in Editor** / **Delete** | 自訂範本：在編輯器中修改 YAML，或刪除範本 |
+| **Open in Editor** / **Delete** | 自訂範本：修改範本，見 [修改自訂範本](#修改自訂範本)，或刪除範本。沒有該種 Policy 的 Manage 權限時，只有 **View YAML** |
 | **Search by name...** | 以名稱搜尋 |
-| **All scopes** | 依範圍篩選（叢集層級或 Namespace 層級）。Admission Policy 一律屬於整個叢集，該分頁沒有這個篩選器 |
+| **All scopes** | 依範圍篩選（叢集層級或 Namespace 層級），範圍由 YAML 的 `kind` 決定：`TracingPolicy` 與 `CiliumClusterwideNetworkPolicy` 為叢集層級，其餘為 Namespace 層級。Admission Policy 一律屬於整個叢集，該分頁沒有這個篩選器 |
 
 ![Network Policy 分頁與內建的 DNS Visibility 範本](/img/features/templates/network.png)
 
@@ -108,6 +108,16 @@ the YAML must be a TracingPolicy, a network policy, or a ValidatingAdmissionPoli
 :::tip
 請先在對應的 Policy 頁面建立並測試內容，確認正確後再存成範本。
 :::
+
+---
+
+## 修改自訂範本
+
+點擊自訂範本卡片上的「**Open in Editor**」，會以建立時的同一個表單開啟，可以修改 **Name**、**Tags**、**Description** 與 YAML。點擊「**Apply**」儲存，或點擊「**Cancel**」放棄修改。
+
+![修改自訂範本](/img/features/templates/edit-form.png)
+
+修改範本不會影響先前以它建立的 Policy。
 
 ---
 

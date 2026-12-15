@@ -50,7 +50,7 @@ The **Network Topology** tab sets how many days of [Network Topology history](./
 |---|---|---|---|
 | **TTL (days)** | How many days of connection history are kept; hourly files past it are removed | 7 | 1 – 7 days |
 
-Click **Save** to store it. The history is in `topology-history/` in the data directory and needs [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.
+Click **Save** to store it; a value above 7 days is refused. The time range menu of Network Topology offers only the stretches this covers. The history is in `topology-history/` in the data directory and needs [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.
 
 ---
 

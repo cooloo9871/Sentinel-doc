@@ -154,4 +154,4 @@ container runtime 進入容器時會讀取 `/etc/passwd` 與 `/etc/group`（用�
 
 表單右側的 **Generated YAML** 面板會即時顯示依表單內容產生的 TracingPolicy YAML，面板右上角同時標示資源類型（`TracingPolicy` 或 `TracingPolicyNamespaced`）。每當表單有任何變更，預覽立即同步更新，方便在套用前確認最終內容。
 
-確認無誤後，點擊頁面右上角的「**Apply**」即建立（或更新）Policy 並套用至叢集，Tetragon Agent 會在數秒內載入新規則。
+確認無誤後，點擊頁面右上角的「**Apply**」即建立（或更新）Policy 並套用至叢集，Tetragon Agent 會在數秒內載入新規則。沒有填寫名稱，或表單內容無法產生有效的 Policy 時，**Apply** 無法點擊。

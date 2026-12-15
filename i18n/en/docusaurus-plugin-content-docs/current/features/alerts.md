@@ -41,13 +41,15 @@ Click **"+ New Rule"** in the top-right corner to open the rule creation page.
 |---|---|---|
 | **Name** | ✅ | Display name for this alert rule |
 | **Cooldown (minutes)** | ✅ | Minimum interval between triggers for this rule - prevents alert storms; default is 5 minutes |
-| **Webhook URL** | ✅ | The webhook endpoint to POST to (e.g., a Slack Incoming Webhook URL) |
-| **Event Type** | - | Check which event sources to monitor: `Security Events`, `Admission Events`, or both |
-| **Severity** | - | Check which severity levels to trigger on: `warning`, `critical`, or both |
+| **Webhook URL** | ✅ | The webhook endpoint to POST to (e.g., a Slack Incoming Webhook URL). It must start with `http://` or `https://` and name a host |
+| **Event Type** | ✅ | Check at least one event source to monitor: `Security Events`, `Admission Events`, or both |
+| **Severity** | ✅ | Check at least one severity level to trigger on: `warning`, `critical`, or both |
 | **Namespaces** | - | Comma-separated Namespace names to watch; leave empty to watch all Namespaces |
 | **Policies** | - | Comma-separated Policy names to watch; leave empty to watch all Policies |
 
-Click **"Save"** to activate the rule.
+Click **"Save"** to activate the rule. It stays disabled while a required field is empty. The server checks the rule as well, and the page shows the reason when it is refused, for example `webhook URL must start with http:// or https:// and name a host`.
+
+A rule saved earlier that does not meet these conditions has to be edited before it can be switched on or off.
 
 ---
 

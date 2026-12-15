@@ -34,11 +34,21 @@ Navigate to **"Settings → Users"** to see all current user accounts.
 
 ## Changing a Password
 
-Click "**Change Password**" on an account row to open the dialog:
+### Changing Your Own Password
+
+Every account can change its own password, whatever its role. Click **Change password** at the top right of any page, enter **Current Password** and **New Password**, and click **Update**.
+
+![Change Password dialog opened from the header](/img/features/users/header-change-password.png)
+
+The browser you are using stays signed in, and every other session of the account ends at once. When the change is refused, the dialog stays open and the reason is shown.
+
+### Changing a Password from the User List
+
+Click "**Change Password**" on an account row to open the dialog. This needs Manage on System:
 
 ![Change Password dialog](/img/features/users/change-password.png)
 
-Password security rules:
+### Password Rules
 
 - **New passwords must be at least 8 characters** (enforced server-side)
 - **Changing your own password requires the current password**, so a hijacked session cannot silently lock the owner out (one exception: the forced first-login change screen skips it)

@@ -43,9 +43,9 @@ Open "**Policies → Network Policy**" to see all existing Network Policies in a
 | **Default Deny** | The direction(s) where this policy causes a default deny (`Ingress` / `Egress`); in Whitelist mode, traffic not listed in any rule is rejected |
 | **Created By** | The user account that created this policy |
 | **Created Time** | Full creation timestamp |
-| **Actions** | `Edit` (open the edit page) and `Delete` (with a confirmation dialog) |
+| **Actions** | `Edit` (open the edit page) and `Delete` (with a confirmation dialog). An account without Manage on Network Policy gets `View` instead, which opens the YAML read-only |
 
-The toolbar at the top provides a "**Search by name...**" box, an "**All namespaces**" filter and, to its right, a kind filter (**All kinds**, **Cilium**, **Native**). Kubernetes NetworkPolicies already in the cluster are listed too.
+The toolbar at the top provides a "**Search by name...**" box, an "**All namespaces**" filter and, to its right, a kind filter (**All kinds**, **Cilium**, **Native**). The kind filter appears only when both kinds are available on the cluster. Kubernetes NetworkPolicies already in the cluster are listed too.
 
 The `cluster` scope and the Default Deny directions are gray badges: they describe how a policy is set, not something that happened. Red is left for what was actually blocked or has failed.
 

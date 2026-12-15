@@ -110,7 +110,7 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 
 ## 查看過去的連線
 
-即時的拓撲圖只保留最近 15 分鐘，沒有人注意到的拒絕連線會隨之消失。K8s Sentinel 另外以小時為單位保存每一條連線（允許與被拒絕的都保存），工具列的第一個選單可以在 **Live** 與過去的一段時間之間切換：`Last hour`、`Last 6 hours`、`Last 24 hours`、`Last 3 days`、`Last 7 days`。
+即時的拓撲圖只保留最近 15 分鐘，沒有人注意到的拒絕連線會隨之消失。K8s Sentinel 另外以小時為單位保存每一條連線（允許與被拒絕的都保存），工具列的第一個選單可以在 **Live** 與過去的一段時間之間切換：`Last hour`、`Last 6 hours`、`Last 24 hours`、`Last 3 days`、`Last 7 days`。選單只列出保留天數涵蓋的時間範圍，例如保留 2 天時沒有 `Last 3 days` 與 `Last 7 days`。
 
 ![時間範圍選單](/img/features/network-topology/range.png)
 

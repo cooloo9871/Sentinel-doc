@@ -20,7 +20,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 | 卡片名稱 | 說明 |
 |---|---|
-| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。點擊卡片會開啟「Cluster → Event Sources」頁面 |
+| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。各來源的詳細狀態在「Cluster → Event Sources」頁面 |
 | **Security Events** | Tetragon 偵測到的 kprobe 安全事件總數，細分 `Critical: N / Warning: N` |
 | **Admission Events** | ValidatingAdmissionPolicy 違規事件總數，細分 `Critical: N / Warning: N` |
 | **Policies in Protect** | 處於 Protect 模式的 Tracing Policy 數量與總數（例如 `2 / 4`）；有任何 Policy 處於 Protect 時以紅色顯示 |

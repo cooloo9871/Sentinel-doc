@@ -109,6 +109,8 @@ Switch to the **"Bindings"** tab to manage `ValidatingAdmissionPolicyBinding` re
 
 A Binding associates an existing ValidatingAdmissionPolicy with a scope and configures the action on violation (Deny / Audit / Warn). **Deny** and **Warn** cannot be chosen together (the API server refuses that pair): choosing one takes the other off. **Audit** goes with either.
 
+A policy that a binding still uses cannot be deleted; the page shows `admission policy "..." is used by binding "..."; delete the binding first`. Delete the binding, then the policy.
+
 The **namespace scope** offers three modes, all multi-selectable:
 
 | Mode | Description |

@@ -110,7 +110,7 @@ K8s Sentinel knows the address a connection had when it reached the cluster, whi
 
 ## Looking at the Past
 
-The live graph keeps the last 15 minutes, and a denial nobody was watching for is gone with it. K8s Sentinel also keeps every connection by the hour, allowed and denied alike, and the first control in the toolbar chooses between **Live** and a stretch of the past: `Last hour`, `Last 6 hours`, `Last 24 hours`, `Last 3 days`, `Last 7 days`.
+The live graph keeps the last 15 minutes, and a denial nobody was watching for is gone with it. K8s Sentinel also keeps every connection by the hour, allowed and denied alike, and the first control in the toolbar chooses between **Live** and a stretch of the past: `Last hour`, `Last 6 hours`, `Last 24 hours`, `Last 3 days`, `Last 7 days`. Only the stretches the retention covers are offered: with 2 days kept, `Last 3 days` and `Last 7 days` are not in the list.
 
 ![The time range menu](/img/features/network-topology/range.png)
 

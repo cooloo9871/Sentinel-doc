@@ -20,7 +20,7 @@ After logging in, the top of the Dashboard displays four statistics cards provid
 
 | Card | Description |
 |---|---|
-| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), Trivy Operator, and the audit log on a cluster with audit forwarders (OpenShift). A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed. Clicking the card opens the "Cluster → Event Sources" page |
+| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), Trivy Operator, and the audit log on a cluster with audit forwarders (OpenShift). A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed. The state of each source is on the "Cluster → Event Sources" page |
 | **Security Events** | Total number of security events (kprobe violations) recorded so far; includes both Warning and Critical events |
 | **Admission Events** | Total number of Kubernetes admission control violations recorded by ValidatingAdmissionPolicy (VAP) |
 | **Policies in Protect** | How many Tracing Policies are in Protect, out of how many (for example `2 / 4`); shown in red while any policy is in Protect |

@@ -34,11 +34,21 @@ sidebar_position: 13
 
 ## 變更密碼
 
-點擊帳號列的「**Change Password**」開啟變更密碼對話框：
+### 變更自己的密碼
+
+每一個帳號都可以變更自己的密碼，不需要任何角色權限。點擊頁面右上角的「**Change password**」，輸入 **Current Password** 與 **New Password** 後按「**Update**」。
+
+![從頁首開啟的 Change Password 對話框](/img/features/users/header-change-password.png)
+
+變更後，目前的瀏覽器維持登入，該帳號的其他 Session 立即失效。密碼被拒絕時對話框不會關閉，並顯示原因。
+
+### 在使用者列表變更密碼
+
+點擊帳號列的「**Change Password**」開啟變更密碼對話框，需要 System 的 Manage 權限：
 
 ![Change Password 對話框](/img/features/users/change-password.png)
 
-密碼安全規則：
+### 密碼安全規則
 
 - **新密碼至少 8 個字元**（伺服器端強制）
 - **變更自己的密碼需輸入目前密碼（Current Password）**，被劫持的 Session 無法無聲地把帳號主人鎖在門外（唯一例外：首次登入的強制變更畫面不需目前密碼）

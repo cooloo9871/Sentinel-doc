@@ -43,9 +43,9 @@ Pod 的網路存取控制由 Network Policy 負責，TracingPolicy 表單沒有�
 | **Default Deny** | 顯示此 Policy 造成預設封鎖的方向（`Ingress` / `Egress`）；Whitelist 模式下未列入規則的流量一律被拒絕 |
 | **Created By** | 建立此 Policy 的使用者帳號 |
 | **Created Time** | Policy 建立的完整時間戳記 |
-| **Actions** | `Edit`（進入編輯頁面）與 `Delete`（刪除，附確認對話框）按鈕 |
+| **Actions** | `Edit`（進入編輯頁面）與 `Delete`（刪除，附確認對話框）按鈕。沒有 Network Policy 的 Manage 權限時顯示 `View`，以唯讀的 YAML 開啟 |
 
-頁面頂部提供「**Search by name...**」搜尋框、「**All namespaces**」Namespace 篩選器，以及其右側的 Kind 篩選器（**All kinds**、**Cilium**、**Native**）。叢集中既有的 Kubernetes NetworkPolicy 也會列出。
+頁面頂部提供「**Search by name...**」搜尋框、「**All namespaces**」Namespace 篩選器，以及其右側的 Kind 篩選器（**All kinds**、**Cilium**、**Native**）。Kind 篩選器只在叢集同時可以使用這兩種 Policy 時出現。叢集中既有的 Kubernetes NetworkPolicy 也會列出。
 
 Scope 的 `cluster`、Default Deny 的方向以灰色標籤顯示，因為它們描述的是 Policy 的設定，不是發生的事件；紅色只用於實際被阻擋或失敗的項目。
 
