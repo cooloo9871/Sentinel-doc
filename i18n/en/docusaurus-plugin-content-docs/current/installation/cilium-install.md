@@ -70,6 +70,29 @@ Hubble names a policy only for an **explicit** `ingressDeny` / `egressDeny` rule
 K8s Sentinel is the UI, so Hubble UI is not needed. Neither is `hubble.metrics` beyond the correlation flag: K8s Sentinel does not scrape Hubble metrics.
 :::
 
+### Open the Ports Between the Nodes
+
+Hubble Relay reads every node's flows over **TCP 4244**. When the nodes have a firewall, every node must open these ports to the other nodes of the cluster:
+
+| Port | For |
+|---|---|
+| **4244/tcp** | Hubble: Relay reads each node's flows |
+| 4240/tcp | Cilium health checks between nodes |
+| 8472/udp | VXLAN (Cilium's default tunnel) |
+
+On nodes that use firewalld, open 4244 by running this on every node:
+
+```bash
+sudo firewall-cmd --permanent --add-port=4244/tcp
+sudo firewall-cmd --reload
+```
+
+The commands act on the default zone; when the node's network interface is in another zone, `--zone=<zone>` must be added. Port 4244 is for the cluster's nodes only and must not be open to other networks.
+
+:::warning[A closed 4244 shows no obvious error]
+The Cilium and Hubble Relay pods all look healthy, but Relay cannot read that node's flows: connections only that node sees are missing from Network Topology, and so are the policy denials it reports. Confirm with `hubble status` in [Step 3](#step-3-verify).
+:::
+
 ### A Cluster That Already Has Cilium
 
 When Cilium is installed but lacks these settings, add them with `cilium upgrade` and wait for the Cilium pods to roll out. `<version>` must be the Cilium version the cluster runs now (`cilium version` shows it): without it, `cilium upgrade` moves Cilium to the CLI's built-in default version. Every other value already set is kept.
@@ -100,6 +123,10 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 # Hubble Relay running (the flow source K8s Sentinel reads)
 kubectl get pods -n kube-system -l k8s-app=hubble-relay
+
+# Hubble Relay reaches every node; Connected Nodes must equal the number of nodes (for example 2/2)
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- hubble status \
+  --server "$(kubectl -n kube-system get svc hubble-relay -o jsonpath='{.spec.clusterIP}'):80"
 
 # kube-proxy replacement is active
 kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep KubeProxyReplacement
