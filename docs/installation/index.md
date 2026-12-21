@@ -31,7 +31,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 
 ## 升級到 v0.94
 
-從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.22 時更新 Image，並完成下列三項：
+從 v0.93 升級沒有資料移轉，但需要重新套用 `deploy/sentinel.yaml`：v0.94.2 起 ClusterRole 多了兩條唯讀規則（`config.openshift.io` 的 `networks`、`networking.k8s.io` 的 `servicecidrs`），用來在 OpenShift 以及提供 `ServiceCIDR` 物件的叢集上取得 Pod 與 Service 的位址範圍，讓 Network Policy 的 `${PODCIDR}` 與 `${SVCCIDR}` 可以填入。沒有這些 API 的叢集不受影響。從 v0.94.2 以後的版本升級到 v0.94.23 時更新 Image，並完成下列三項：
 
 - **重新套用 `deploy/sentinel.yaml` 的 ClusterRole**：v0.94.22 起它授予 `cilium.io` 的 `ciliumendpoints`（`get`），用來顯示隔離是否已經生效。沒有重新套用時隔離照常運作，但 Quarantine 不顯示 Status，見 [隔離狀態](../features/quarantine.md#隔離狀態)
 - **關閉 Tetragon 的事件 log**：v0.94.15 之前安裝的 Tetragon 必須依 [關閉既有 Tetragon 的事件 log](./tetragon-install.md#關閉既有-tetragon-的事件-log) 升級，否則監看 `/var/log` 的 Tracing Policy 會讓 Tetragon 丟棄真正的事件

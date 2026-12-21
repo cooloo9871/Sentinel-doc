@@ -56,10 +56,13 @@ cilium install --version <version> \
 |---|---|
 | `hubble.enabled=true` | 開啟 Hubble 流量觀測，是 Network Topology 與 Cilium Policy 拒絕事件唯一的資料來源 |
 | `hubble.relay.enabled=true` | 部署 **Hubble Relay**，將所有節點的 flow 彙整在單一 gRPC 端點後面。K8s Sentinel 連線 `hubble-relay` 讀取，不逐一連各節點的 agent；沒有 Relay 就沒有可讀的流量來源 |
-| `hubble.networkPolicyCorrelation.enabled` | **不需要設定**，Cilium 1.18 起預設為 `true`。Hubble 回報被拒絕的流量時，標明是**哪一條** Policy 擋下的（`egress_denied_by` / `ingress_denied_by`），K8s Sentinel 直接顯示該名稱。Cilium 1.17 以前沒有這項功能，被關閉時也一樣，K8s Sentinel 只能以「哪些 Policy 管轄該 Pod 該方向」推論，會列出多個候選 |
 | `kubeProxyReplacement=true` | Cilium 的 socket 層負載平衡會在流量被觀測**之前**將 Service 位址改寫為實際的 backend Pod，拓撲看到的才是真正的 Endpoint。交給 kube-proxy 時，flow 會帶著 ClusterIP，K8s Sentinel 會捨棄該連線（VIP 不是 Endpoint） |
 | `k8sServiceHost` / `k8sServicePort` | kube-proxy 移除後，Cilium agent 無法再透過 Service VIP 連 kube-apiserver，必須直連（kubeadm 預設 `6443`） |
 | `rollOutCiliumPods=true` / `operator.rollOutPods=true` | 設定變更時自動滾動重啟 agent 與 operator，`cilium upgrade` 的變更才會直接生效 |
+
+:::note[Policy correlation 不需要設定]
+Hubble 回報被拒絕的流量時，會標明是**哪一條** Policy 擋下的（`egress_denied_by` / `ingress_denied_by`），K8s Sentinel 直接顯示該名稱。這項功能是 `hubble.networkPolicyCorrelation.enabled`，Cilium 1.18 起預設為 `true`，安裝指令不需要帶這個參數。Cilium 1.17 以前沒有這項功能，被關閉時也一樣，K8s Sentinel 只能以「哪些 Policy 管轄該 Pod 該方向」推論，會列出多個候選。
+:::
 
 :::note[Policy 名稱的適用範圍]
 Hubble 只對**明確的** `ingressDeny` / `egressDeny` 規則回報 Policy 名稱。Whitelist 是以「缺少 allow 規則」達成拒絕，沒有規則可回報，K8s Sentinel 會以推論列出管轄該 Pod 的 Policy。

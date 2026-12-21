@@ -56,10 +56,13 @@ Every flag is required:
 |---|---|
 | `hubble.enabled=true` | Turns on Hubble flow observation, the only source for Network Topology and Cilium policy denials |
 | `hubble.relay.enabled=true` | Deploys **Hubble Relay**, which aggregates every node's flows behind one gRPC endpoint. K8s Sentinel connects to `hubble-relay` and does not reach into each node's agent; without Relay there is no flow source to read |
-| `hubble.networkPolicyCorrelation.enabled` | **Nothing to set**: it is `true` by default since Cilium 1.18. Makes Hubble report **which** policy denied a flow (`egress_denied_by` / `ingress_denied_by`), and K8s Sentinel shows that name. Cilium 1.17 and earlier do not have it; there, or where it is switched off, K8s Sentinel can only infer the policy by asking which ones govern that pod in that direction, and lists several candidates |
 | `kubeProxyReplacement=true` | Cilium's socket-level load balancer rewrites a Service address to the backend pod **before** the flow is observed, so the topology sees the real endpoint. Left to kube-proxy, the flow carries the ClusterIP and K8s Sentinel drops that connection (a VIP is not an endpoint) |
 | `k8sServiceHost` / `k8sServicePort` | Once kube-proxy is gone, the Cilium agents can no longer reach the kube-apiserver through a Service VIP and must connect to it directly (`6443` by default on kubeadm) |
 | `rollOutCiliumPods=true` / `operator.rollOutPods=true` | Restart the agent and the operator on a configuration change, so a change made with `cilium upgrade` takes effect at once |
+
+:::note[Policy correlation needs no setting]
+When Hubble reports a denied flow it names **which** policy denied it (`egress_denied_by` / `ingress_denied_by`), and K8s Sentinel shows that name. The feature is `hubble.networkPolicyCorrelation.enabled`, which is `true` by default since Cilium 1.18, so the install command does not carry it. Cilium 1.17 and earlier do not have it; there, or where it is switched off, K8s Sentinel can only infer the policy by asking which ones govern that pod in that direction, and lists several candidates.
+:::
 
 :::note[Where the policy name applies]
 Hubble names a policy only for an **explicit** `ingressDeny` / `egressDeny` rule. A whitelist denies by the absence of an allow rule, so there is no rule to report, and K8s Sentinel lists the policies that govern the pod by inference.
