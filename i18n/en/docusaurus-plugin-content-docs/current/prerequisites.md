@@ -13,7 +13,7 @@ Before deploying K8s Sentinel, confirm your environment meets all of the followi
 | Component | Minimum Version | Notes |
 |---|---|---|
 | Kubernetes | 1.32+ | Cluster must be running and accessible via kubeconfig. OpenShift needs 4.19 or later, see [Installing on OpenShift](./installation/openshift.md) |
-| Cilium | 1.14+ | Applies only to a cluster with Cilium as its CNI: **kube-proxy replacement**, **Hubble**, **Hubble Relay** and **policy correlation** must be enabled, see [Installing and Configuring Cilium](./installation/cilium-install.md). A cluster without Cilium gets its flows from K8s Sentinel's own flow agents, see [Clusters Without Cilium](./installation/without-cilium.md) |
+| Cilium | 1.14+ | Applies only to a cluster with Cilium as its CNI: **kube-proxy replacement**, **Hubble** and **Hubble Relay** must be enabled; **policy correlation** is on by default since Cilium 1.18, see [Installing and Configuring Cilium](./installation/cilium-install.md). A cluster without Cilium gets its flows from K8s Sentinel's own flow agents, see [Clusters Without Cilium](./installation/without-cilium.md) |
 | Tetragon | 1.0+ | Installed into `sentinel-system` by the installers. A Tetragon already in the cluster is used as it is; its gRPC must be bound to the pod network (`0.0.0.0:54321`), see [Installing Tetragon](./installation/tetragon-install.md) |
 | Trivy Operator | - | Installed into `sentinel-system` by the installers. Provides the workload vulnerability scan results, see [Installing Trivy Operator](./installation/trivy-operator.md) |
 | kubectl | 1.32+ | For local cluster operations; a valid kubeconfig must be configured |

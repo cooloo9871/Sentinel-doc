@@ -13,7 +13,7 @@ sidebar_position: 3
 | 元件 | 最低版本 | 說明 |
 |---|---|---|
 | Kubernetes | 1.32+ | 叢集需正常運作，且能透過 kubeconfig 存取。OpenShift 需 4.19 以上，見 [在 OpenShift 上安裝](./installation/openshift.md) |
-| Cilium | 1.14+ | 僅適用於以 Cilium 作為 CNI 的叢集，必須啟用 **kube-proxy replacement**、**Hubble**、**Hubble Relay** 與 **Policy correlation**，見 [安裝與設定 Cilium](./installation/cilium-install.md)。沒有 Cilium 的叢集由 K8s Sentinel 自己的 flow agent 提供流量，見 [沒有 Cilium 的叢集](./installation/without-cilium.md) |
+| Cilium | 1.14+ | 僅適用於以 Cilium 作為 CNI 的叢集，必須啟用 **kube-proxy replacement**、**Hubble** 與 **Hubble Relay**；**Policy correlation** 在 Cilium 1.18 起預設開啟，見 [安裝與設定 Cilium](./installation/cilium-install.md)。沒有 Cilium 的叢集由 K8s Sentinel 自己的 flow agent 提供流量，見 [沒有 Cilium 的叢集](./installation/without-cilium.md) |
 | Tetragon | 1.0+ | 由安裝程式安裝至 `sentinel-system`。叢集已有 Tetragon 時會沿用，其 gRPC 必須綁定至 Pod 網路（`0.0.0.0:54321`），見 [安裝 Tetragon](./installation/tetragon-install.md) |
 | Trivy Operator | - | 由安裝程式安裝至 `sentinel-system`，提供工作負載弱點掃描結果，見 [安裝 Trivy Operator](./installation/trivy-operator.md) |
 | kubectl | 1.32+ | 用於本機操作叢集，需已設定有效的 kubeconfig |

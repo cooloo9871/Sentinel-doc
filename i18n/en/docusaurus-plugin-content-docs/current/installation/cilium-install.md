@@ -43,7 +43,6 @@ cilium install --version <version> \
   --set k8sServicePort=6443 \
   --set hubble.enabled=true \
   --set hubble.relay.enabled=true \
-  --set hubble.metrics.enableNetworkPolicyCorrelation=true \
   --set rollOutCiliumPods=true \
   --set operator.rollOutPods=true
 ```
@@ -57,7 +56,7 @@ Every flag is required:
 |---|---|
 | `hubble.enabled=true` | Turns on Hubble flow observation, the only source for Network Topology and Cilium policy denials |
 | `hubble.relay.enabled=true` | Deploys **Hubble Relay**, which aggregates every node's flows behind one gRPC endpoint. K8s Sentinel connects to `hubble-relay` and does not reach into each node's agent; without Relay there is no flow source to read |
-| `hubble.metrics.enableNetworkPolicyCorrelation=true` | Makes Hubble report **which** policy denied a flow (`egress_denied_by` / `ingress_denied_by`), and K8s Sentinel shows that name. Without it K8s Sentinel can only infer the policy by asking which ones govern that pod in that direction, and lists several candidates |
+| `hubble.networkPolicyCorrelation.enabled` | **Nothing to set**: it is `true` by default since Cilium 1.18. Makes Hubble report **which** policy denied a flow (`egress_denied_by` / `ingress_denied_by`), and K8s Sentinel shows that name. Cilium 1.17 and earlier do not have it; there, or where it is switched off, K8s Sentinel can only infer the policy by asking which ones govern that pod in that direction, and lists several candidates |
 | `kubeProxyReplacement=true` | Cilium's socket-level load balancer rewrites a Service address to the backend pod **before** the flow is observed, so the topology sees the real endpoint. Left to kube-proxy, the flow carries the ClusterIP and K8s Sentinel drops that connection (a VIP is not an endpoint) |
 | `k8sServiceHost` / `k8sServicePort` | Once kube-proxy is gone, the Cilium agents can no longer reach the kube-apiserver through a Service VIP and must connect to it directly (`6443` by default on kubeadm) |
 | `rollOutCiliumPods=true` / `operator.rollOutPods=true` | Restart the agent and the operator on a configuration change, so a change made with `cilium upgrade` takes effect at once |
@@ -67,7 +66,7 @@ Hubble names a policy only for an **explicit** `ingressDeny` / `egressDeny` rule
 :::
 
 :::note[Components that are not needed]
-K8s Sentinel is the UI, so Hubble UI is not needed. Neither is `hubble.metrics` beyond the correlation flag: K8s Sentinel does not scrape Hubble metrics.
+K8s Sentinel is the UI, so Hubble UI is not needed. Neither is `hubble.metrics`: K8s Sentinel does not scrape Hubble metrics.
 :::
 
 ### Open the Ports Between the Nodes
@@ -100,8 +99,7 @@ When Cilium is installed but lacks these settings, add them with `cilium upgrade
 ```bash
 cilium upgrade --version <version> \
   --set hubble.enabled=true \
-  --set hubble.relay.enabled=true \
-  --set hubble.metrics.enableNetworkPolicyCorrelation=true
+  --set hubble.relay.enabled=true
 cilium status --wait
 ```
 
@@ -131,7 +129,7 @@ kubectl -n kube-system exec ds/cilium -c cilium-agent -- hubble status \
 # kube-proxy replacement is active
 kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep KubeProxyReplacement
 
-# Policy correlation is on; the expected output is "true"
+# Policy correlation is on; the expected output is "true" (the default since Cilium 1.18)
 kubectl -n kube-system get cm cilium-config \
   -o jsonpath='{.data.hubble-network-policy-correlation-enabled}'
 

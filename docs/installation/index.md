@@ -37,7 +37,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 - **關閉 Tetragon 的事件 log**：v0.94.15 之前安裝的 Tetragon 必須依 [關閉既有 Tetragon 的事件 log](./tetragon-install.md#關閉既有-tetragon-的事件-log) 升級，否則監看 `/var/log` 的 Tracing Policy 會讓 Tetragon 丟棄真正的事件
 - **OpenShift 重新套用 `deploy/audit-forwarder.yaml`**：v0.94.16 起它會把節點名稱傳給每個 forwarder Pod。沒有重新套用時，Event Sources 會以 Pod 名稱顯示 forwarder
 
-使用 Cilium 的叢集必須啟用 `hubble.metrics.enableNetworkPolicyCorrelation`，Network Topology 才能顯示是哪一條 Policy 拒絕了連線。尚未啟用的叢集請依 [已安裝 Cilium 的叢集](./cilium-install.md#已安裝-cilium-的叢集) 補上。
+Network Topology 要顯示是哪一條 Policy 拒絕了連線，需要 Hubble 的 Policy correlation（`hubble.networkPolicyCorrelation.enabled`）。Cilium 1.18 起預設開啟，不需要另外設定，確認方式見 [安裝與設定 Cilium](./cilium-install.md)。
 
 - **Network Topology 可以查看過去的連線**，見 [Network Topology](../features/network-topology.md#查看過去的連線)。歷史從升級後開始累積，存放在資料目錄的 `topology-history/`：使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](./persistent-storage.md)
 - **Templates 分為三種**（Tracing Policy、Admission Policy、Network Policy），頁面名稱由 Policy Templates 改為 Templates，在側邊欄中位於 Quarantine 上方。既有的自訂範本會依 YAML 的 `kind` 自動歸類，不需要調整

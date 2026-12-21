@@ -43,7 +43,6 @@ cilium install --version <version> \
   --set k8sServicePort=6443 \
   --set hubble.enabled=true \
   --set hubble.relay.enabled=true \
-  --set hubble.metrics.enableNetworkPolicyCorrelation=true \
   --set rollOutCiliumPods=true \
   --set operator.rollOutPods=true
 ```
@@ -57,7 +56,7 @@ cilium install --version <version> \
 |---|---|
 | `hubble.enabled=true` | 開啟 Hubble 流量觀測，是 Network Topology 與 Cilium Policy 拒絕事件唯一的資料來源 |
 | `hubble.relay.enabled=true` | 部署 **Hubble Relay**，將所有節點的 flow 彙整在單一 gRPC 端點後面。K8s Sentinel 連線 `hubble-relay` 讀取，不逐一連各節點的 agent；沒有 Relay 就沒有可讀的流量來源 |
-| `hubble.metrics.enableNetworkPolicyCorrelation=true` | Hubble 回報被拒絕的流量時，標明是**哪一條** Policy 擋下的（`egress_denied_by` / `ingress_denied_by`），K8s Sentinel 直接顯示該名稱。未設定時 K8s Sentinel 只能以「哪些 Policy 管轄該 Pod 該方向」推論，會列出多個候選 |
+| `hubble.networkPolicyCorrelation.enabled` | **不需要設定**，Cilium 1.18 起預設為 `true`。Hubble 回報被拒絕的流量時，標明是**哪一條** Policy 擋下的（`egress_denied_by` / `ingress_denied_by`），K8s Sentinel 直接顯示該名稱。Cilium 1.17 以前沒有這項功能，被關閉時也一樣，K8s Sentinel 只能以「哪些 Policy 管轄該 Pod 該方向」推論，會列出多個候選 |
 | `kubeProxyReplacement=true` | Cilium 的 socket 層負載平衡會在流量被觀測**之前**將 Service 位址改寫為實際的 backend Pod，拓撲看到的才是真正的 Endpoint。交給 kube-proxy 時，flow 會帶著 ClusterIP，K8s Sentinel 會捨棄該連線（VIP 不是 Endpoint） |
 | `k8sServiceHost` / `k8sServicePort` | kube-proxy 移除後，Cilium agent 無法再透過 Service VIP 連 kube-apiserver，必須直連（kubeadm 預設 `6443`） |
 | `rollOutCiliumPods=true` / `operator.rollOutPods=true` | 設定變更時自動滾動重啟 agent 與 operator，`cilium upgrade` 的變更才會直接生效 |
@@ -67,7 +66,7 @@ Hubble 只對**明確的** `ingressDeny` / `egressDeny` 規則回報 Policy 名�
 :::
 
 :::note[不需要安裝的元件]
-K8s Sentinel 本身就是 UI，不需要 Hubble UI。除上述 correlation 參數外的 `hubble.metrics` 也不需要，K8s Sentinel 不抓取 Hubble metrics。
+K8s Sentinel 本身就是 UI，不需要 Hubble UI。`hubble.metrics` 也不需要，K8s Sentinel 不抓取 Hubble metrics。
 :::
 
 ### 開放節點之間的 Port
@@ -100,8 +99,7 @@ Cilium 與 Hubble Relay 的 Pod 都會顯示正常，但 Relay 讀不到該節�
 ```bash
 cilium upgrade --version <version> \
   --set hubble.enabled=true \
-  --set hubble.relay.enabled=true \
-  --set hubble.metrics.enableNetworkPolicyCorrelation=true
+  --set hubble.relay.enabled=true
 cilium status --wait
 ```
 
@@ -131,7 +129,7 @@ kubectl -n kube-system exec ds/cilium -c cilium-agent -- hubble status \
 # kube-proxy replacement 已啟用
 kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep KubeProxyReplacement
 
-# Policy correlation 已啟用，預期輸出 "true"
+# Policy correlation 已啟用，預期輸出 "true"（Cilium 1.18 起預設開啟）
 kubectl -n kube-system get cm cilium-config \
   -o jsonpath='{.data.hubble-network-policy-correlation-enabled}'
 
