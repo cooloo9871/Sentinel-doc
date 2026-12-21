@@ -6,6 +6,13 @@
       "skillPath": "skills/technical-documentation/SKILL.md",
       "source": "dsebastien/technical-documentation-skill",
       "sourceType": "github"
+    },
+    "writing-documentation": {
+      "commit": "889671c291e627b62abadb16f585675386dcefd0",
+      "computedHash": "bdc54d75e1f31c345f2984e2d6db7b47f5c91081e51172388fed7ec69e258fda",
+      "skillPath": "writing-documentation/SKILL.md",
+      "source": "joshuadavidthomas/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
