@@ -42,6 +42,8 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 
 顯示 **Hubble Relay** 的連線狀態卡片：連線狀態、最後一筆 flow 的時間、連續失敗次數與最後錯誤。這是 Network Topology 的資料來源。Hubble 送出遺失事件的通知時，卡片顯示 **Flows lost** 與 **Last loss**，最近五分鐘內有遺失時徽章為 `Losing Flows`。
 
+**Nodes** 顯示 Hubble Relay 連得到的節點數與節點總數（例如 `2 of 2`），每 30 秒向 Relay 查詢一次。Relay 連不到某個節點時，它的串流仍然維持連線，只是少了該節點的 flow。此時徽章為 `Nodes Missing`，卡片列出連不到的節點，Dashboard 與 Network Topology 也會顯示同一段訊息。必須確認該節點的 Cilium agent 正在執行，而且節點之間的 TCP 4244 已開放，見 [開放節點之間的 Port](../installation/cilium-install.md#開放節點之間的-port)。
+
 叢集未安裝 Cilium 時，此區塊顯示中性的「Not detected」，那是組態事實，不是故障，不會以紅色警示呈現。
 
 ### Audit log 區塊

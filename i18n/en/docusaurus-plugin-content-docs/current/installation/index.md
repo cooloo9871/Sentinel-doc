@@ -31,8 +31,9 @@ Complete the following in order:
 
 ## Upgrading to v0.94
 
-Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.20 needs the new image and the following two steps:
+Upgrading from v0.93 has no data migration, but `deploy/sentinel.yaml` has to be re-applied: since v0.94.2 the ClusterRole has two more read-only rules (`networks` of `config.openshift.io` and `servicecidrs` of `networking.k8s.io`). They let K8s Sentinel find the pod and Service address ranges on OpenShift and on a cluster that serves `ServiceCIDR` objects, so that `${PODCIDR}` and `${SVCCIDR}` fill in for a network policy. A cluster without those APIs is not affected. Upgrading from v0.94.2 or later to v0.94.22 needs the new image and the following three steps:
 
+- **Re-apply the ClusterRole in `deploy/sentinel.yaml`**: since v0.94.22 it grants `get` on `ciliumendpoints` in `cilium.io`, which is how K8s Sentinel says whether a quarantine is in force. Without it quarantine works as before, but Quarantine shows no Status, see [Quarantine Status](../features/quarantine.md#quarantine-status)
 - **Switch off Tetragon's event log**: a Tetragon installed before v0.94.15 has to be upgraded as described in [Switching off the event log of an existing Tetragon](./tetragon-install.md#switching-off-the-event-log-of-an-existing-tetragon). Otherwise a tracing policy that watches `/var/log` makes Tetragon drop real events
 - **On OpenShift, re-apply `deploy/audit-forwarder.yaml`**: since v0.94.16 it passes each forwarder pod its node's name. Without it, Event Sources shows a forwarder under its pod name
 
@@ -61,6 +62,10 @@ A cluster that uses Cilium must have `hubble.metrics.enableNetworkPolicyCorrelat
 - **A tracing policy with no conditions cannot be switched to Protect**, see [Execution Mode](../features/execution-mode.md)
 - **Every account can change its own password** at the top right of the page, see [User Management](../features/users.md#changing-your-own-password)
 - **A custom template's name, tags and description can be edited**, see [Editing a Custom Template](../features/templates.md#editing-a-custom-template)
+- **A node Hubble Relay cannot reach is named** on the Dashboard, Event Sources and Network Topology. Nodes with a firewall must open TCP 4244, see [Open the Ports Between the Nodes](./cilium-install.md#open-the-ports-between-the-nodes)
+- **Quarantine says whether it is in force yet** (Isolating, Isolated, Not isolated)
+- **K8s Sentinel can be opened through Rancher or the Kubernetes API server's service proxy**, and a failed sign-in says what happened, see [Sign In to K8s Sentinel](../login.md)
+- **A pod's connection to outside the cluster is drawn once on Network Topology**, no longer a second time from its node
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 
 After re-applying `deploy/sentinel.yaml`, restart K8s Sentinel. When upgrading from a release before v0.93, also make sure Tetragon, Cilium (Hubble Relay) and Trivy Operator are set up as the pages of this chapter describe. For the upgrade notes of another release, switch to that version's docs with the version menu at the top of the page.

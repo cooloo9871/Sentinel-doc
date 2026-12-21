@@ -24,7 +24,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 | 圖示 | 說明 |
 |---|---|
-| **Pod 節點** | 叢集內的 Pod，顯示 Namespace 與 Pod 名稱；**被隔離（Quarantine）的 Pod 帶紅框與鎖頭圖示**；**自身 Image 有 Critical 弱點的 Pod，左上角帶紅色 bug 圖示** |
+| **Pod 節點** | 叢集內的 Pod，顯示 Namespace 與 Pod 名稱；**被隔離（Quarantine）的 Pod 帶紅框與鎖頭圖示**，隔離尚未生效時鎖頭為琥珀色，見 [隔離狀態](./quarantine.md#隔離狀態)；**自身 Image 有 Critical 弱點的 Pod，左上角帶紅色 bug 圖示** |
 | **Node 節點** | Kubernetes Node（藍色），顯示節點名稱與 IP 位址 |
 | **Link-local 節點** | `169.254.0.0/16` 等本地鏈路位址（灰色），例如 Sidecar 對 cloud metadata（`169.254.169.254`）的探測，與外部流量區分開 |
 | **External 節點** | 叢集外部的連線來源或目標（琥珀色）；經節點 SNAT 進入的外部流量標為「world via 節點名」 |
@@ -40,6 +40,9 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 | **網路本身的雜訊** | 來源或目的是未指定位址、multicast、broadcast 或 IPv6 link-local 位址的流量，例如 neighbour discovery、router advertisement |
 | **沒有人回應的連線** | 連到關閉的 Port、不存在的主機或任何沒有回應的目的時，圖上不會有邊，連線詳情也不會列出該 Port。沒有任何 Policy 拒絕它，畫出來會被誤讀成可以連通的連線。在 Cilium 叢集上，Hubble 把這種請求回報為已轉送，K8s Sentinel 會保留最多 15 秒，看到回應後才畫出來 |
 | **兩端都在叢集外部的流量** | 只發生在使用 flow agent 的叢集：agent 觀察節點的網路介面，同一個網段上其他主機之間的流量與廣播也會經過。兩端都不是 Pod 或節點的流量不屬於叢集 |
+| **Pod 對外連線在節點上的第二次回報** | Pod 連往叢集外部時，節點會把來源位址換成自己的位址，Hubble 會以節點的位址再回報一次。這條連線只從 Pod 畫出一次；節點自己發起的連線仍然從節點畫出 |
+
+Hubble Relay 連不到某個節點時，拓撲圖上方會顯示黃色訊息並列出節點名稱：只有該節點看得到的連線不在圖上。處理方式見 [開放節點之間的 Port](../installation/cilium-install.md#開放節點之間的-port)。
 
 ### OpenShift Route
 

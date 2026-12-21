@@ -23,6 +23,15 @@ Use the default account for the first login:
 
 Enter them and click **Sign in**.
 
+When sign-in fails, the message says why:
+
+| Message | Cause |
+|---|---|
+| `Invalid username or password` | The username or the password is wrong |
+| `Too many attempts. Try again in a minute.` | The rate limit on failed sign-ins was reached |
+| `Could not reach K8s Sentinel. Check the connection and try again.` | The browser cannot reach K8s Sentinel |
+| `Sign-in failed: the server answered HTTP <status>. The username and password were not checked.` | The request failed before reaching K8s Sentinel or while it was handled; the username and password were not checked |
+
 ## First Login Requires a New Password
 
 On the first sign-in with the default `admin` / `admin`, the console **forces you to set a new password** before it opens:
@@ -51,6 +60,14 @@ Without [Persistent Storage (PV / PVC)](./installation/persistent-storage.md) co
 | **Login rate limit** | Failed logins are throttled per source IP (5 per minute, then a brief block). Keyed on the source rather than the username, so an attacker cannot lock a real user out by deliberately failing their login |
 | **Login auditing** | Every sign-in attempt (success, wrong credentials, rate-limited) is recorded in the [Audit Log](./features/audit-log.md) with the targeted account and the source IP; the password is never recorded |
 | **JWT authentication** | On success a token is stored in an `HttpOnly` cookie, which code in the page cannot read, and the browser sends it with every API request. When it expires (Session Timeout defaults to 3600 seconds) you are logged out automatically. The [`JWT_SECRET` environment variable](./installation/persistent-storage.md#the-jwt_secret-environment-variable) can pin the signing key so a Pod restart does not log everyone out |
+
+:::note[Opened through Rancher or the Kubernetes API server]
+K8s Sentinel can be opened from Rancher (**Service Discovery > Services**, the port's link) or through the Kubernetes API server's service proxy, with the Service left a ClusterIP. No setting is needed. Opened this way, you sign in to Rancher first and to K8s Sentinel second.
+
+Two K8s Sentinels opened through the same Rancher address share one sign-in cookie: signing in to one signs you out of the other.
+
+Any other reverse proxy has to serve K8s Sentinel at the root of a host name of its own.
+:::
 
 :::note[Behind a proxy or Ingress?]
 The source IP for rate limiting and audit records is taken from the connection itself (`RemoteAddr`) by default. If K8s Sentinel runs behind a proxy or Ingress that sets `X-Forwarded-For`, set the environment variable **`TRUST_PROXY_HEADERS=true`** on the Sentinel container so the real client IP is used.

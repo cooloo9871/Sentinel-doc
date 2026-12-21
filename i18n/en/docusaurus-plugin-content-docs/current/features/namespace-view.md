@@ -42,6 +42,8 @@ Open "**Cluster → Event Sources**":
 
 A standing **Hubble Relay** status card: connection state, last flow time, consecutive failures, and last error. This is the data source for Network Topology. When Hubble sends a lost-events notice, the card shows **Flows lost** and **Last loss**, and the badge is `Losing Flows` while the last loss is within five minutes.
 
+**Nodes** is how many of the nodes Hubble Relay reaches, out of how many (for example `2 of 2`); Relay is asked every 30 seconds. When Relay cannot reach a node its stream stays connected, only without that node's flows. The badge is then `Nodes Missing` and the card names the nodes, and the Dashboard and Network Topology show the same message. Check that the Cilium agent is running on that node and that TCP 4244 is open between the nodes, see [Open the Ports Between the Nodes](../installation/cilium-install.md#open-the-ports-between-the-nodes).
+
 On a cluster without Cilium, this section reads as a muted "Not detected": that is a configuration fact, not a broken stream, so it is not shown as a red alarm.
 
 ### Audit log section

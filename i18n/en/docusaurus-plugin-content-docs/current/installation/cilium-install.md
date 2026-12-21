@@ -90,7 +90,7 @@ sudo firewall-cmd --reload
 The commands act on the default zone; when the node's network interface is in another zone, `--zone=<zone>` must be added. Port 4244 is for the cluster's nodes only and must not be open to other networks.
 
 :::warning[A closed 4244 shows no obvious error]
-The Cilium and Hubble Relay pods all look healthy, but Relay cannot read that node's flows: connections only that node sees are missing from Network Topology, and so are the policy denials it reports. Confirm with `hubble status` in [Step 3](#step-3-verify).
+The Cilium and Hubble Relay pods all look healthy, but Relay cannot read that node's flows: connections only that node sees are missing from Network Topology, and so are the policy denials it reports. K8s Sentinel names the nodes Relay cannot reach on the Dashboard, Event Sources and Network Topology. Relay itself can be asked with `hubble status` in [Step 3](#step-3-verify).
 :::
 
 ### A Cluster That Already Has Cilium

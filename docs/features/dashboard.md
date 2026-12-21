@@ -20,7 +20,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 | 卡片名稱 | 說明 |
 |---|---|
-| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷時，Dashboard 另外會出現紅色警示 banner。各來源的詳細狀態在「Cluster → Event Sources」頁面 |
+| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷，或 Hubble Relay 連不到某個節點時，Dashboard 另外會出現紅色警示 banner。各來源的詳細狀態在「Cluster → Event Sources」頁面 |
 | **Security Events** | Tetragon 偵測到的 kprobe 安全事件總數，細分 `Critical: N / Warning: N` |
 | **Admission Events** | ValidatingAdmissionPolicy 違規事件總數，細分 `Critical: N / Warning: N` |
 | **Policies in Protect** | 處於 Protect 模式的 Tracing Policy 數量與總數（例如 `2 / 4`）；有任何 Policy 處於 Protect 時以紅色顯示 |
@@ -30,7 +30,7 @@ Event Sources 卡片判斷各來源是否正在送出資料的方式：
 | 來源 | 視為正在送出資料的條件 |
 |---|---|
 | **Tetragon** | 每一個節點的 agent 都已就緒、事件串流已連線，而且最近五分鐘內沒有遺失事件。不符合時，卡片會列出有問題的節點 |
-| **流量串流** | Hubble Relay 或 flow agent 的串流已連線，而且最近五分鐘內沒有遺失 flow |
+| **流量串流** | Hubble Relay 或 flow agent 的串流已連線，最近五分鐘內沒有遺失 flow，而且 Hubble Relay 連得到每一個節點。連不到時，卡片會列出節點名稱 |
 | **Audit log** | 每一個節點的 audit forwarder 都在回報，而且最近五分鐘內沒有放棄事件 |
 | **Trivy Operator** | 報告可以讀取，且最近 7 天內有寫出新的報告 |
 
@@ -79,7 +79,7 @@ Dashboard 下段會顯示 Admission Policy 的摘要（Policy 數與 Binding 數
 
 ## Quarantine 隔離狀態
 
-顯示目前被隔離的 Pod 概況。若沒有任何 Pod 被隔離，會顯示「Nothing is quarantined」。點擊「**View all →**」可跳轉至 [Quarantine](./quarantine.md) 頁面。
+顯示目前被隔離的 Pod 概況。有 Pod 的隔離尚未生效時，卡片顯示 `N pods quarantined, M still on the network`，見 [隔離狀態](./quarantine.md#隔離狀態)。若沒有任何 Pod 被隔離，會顯示「Nothing is quarantined」。點擊「**View all →**」可跳轉至 [Quarantine](./quarantine.md) 頁面。
 
 ---
 

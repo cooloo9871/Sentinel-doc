@@ -90,7 +90,7 @@ sudo firewall-cmd --reload
 上述指令作用於預設的 zone；節點網路介面屬於其他 zone 時，必須加上 `--zone=<zone>`。4244 只供叢集節點之間使用，不可對其他網路開放。
 
 :::warning[4244 未開放時不會有明顯的錯誤]
-Cilium 與 Hubble Relay 的 Pod 都會顯示正常，但 Relay 讀不到該節點的 flow：只有該節點看得到的連線不會出現在 Network Topology，該節點回報的 Policy 拒絕事件也會缺少。以 [步驟三](#步驟三驗證安裝) 的 `hubble status` 確認。
+Cilium 與 Hubble Relay 的 Pod 都會顯示正常，但 Relay 讀不到該節點的 flow：只有該節點看得到的連線不會出現在 Network Topology，該節點回報的 Policy 拒絕事件也會缺少。K8s Sentinel 會在 Dashboard、Event Sources 與 Network Topology 列出 Relay 連不到的節點。也可以用 [步驟三](#步驟三驗證安裝) 的 `hubble status` 確認。
 :::
 
 ### 已安裝 Cilium 的叢集

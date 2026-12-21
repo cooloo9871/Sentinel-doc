@@ -24,7 +24,7 @@ Open the "**Network Topology**" page and the observed connections render automat
 
 | Item | Description |
 |---|---|
-| **Pod node** | A Pod in the cluster, showing its namespace and Pod name; **a quarantined Pod carries a red border and a lock icon**; **a Pod whose own images have Critical vulnerabilities carries a red bug icon in its top-left corner** |
+| **Pod node** | A Pod in the cluster, showing its namespace and Pod name; **a quarantined Pod carries a red border and a lock icon**, the lock amber until the quarantine is in force, see [Quarantine Status](./quarantine.md#quarantine-status); **a Pod whose own images have Critical vulnerabilities carries a red bug icon in its top-left corner** |
 | **Node node** | A Kubernetes node (blue), showing its name and IP address |
 | **Link-local node** | Link-local addresses such as `169.254.0.0/16` (slate), e.g. a sidecar probing cloud metadata (`169.254.169.254`), kept distinct from external traffic |
 | **External node** | A connection source or destination outside the cluster (amber); external traffic SNATed through a node is labelled "world via node" |
@@ -40,6 +40,9 @@ The following traffic is not drawn:
 | **The network's own chatter** | Flows to or from an unspecified, multicast, broadcast or IPv6 link-local address, such as neighbour discovery and router advertisements |
 | **A connection nobody answered** | A request to a closed port, to a host that is not there, or to anything that does not reply leaves no edge and no port in a connection's detail. No policy refused it, and drawn it would read as a connection that works. On a Cilium cluster, Hubble reports such a request as forwarded; K8s Sentinel keeps it back for up to 15 seconds and draws it when the answer is seen |
 | **Traffic between two addresses outside the cluster** | Only on a cluster with the flow agents: an agent watches its node's interfaces, which also carry what other hosts on the same network segment say to each other and their broadcasts. Traffic with neither end a pod or a node is not the cluster's |
+| **The second report of a pod's connection out of the cluster** | On the way out the node puts its own address in place of the pod's, and Hubble reports the packet again with that address. The connection is drawn once, from the pod; a connection the node itself opens is still drawn from the node |
+
+When Hubble Relay cannot reach a node, a yellow message above the graph names it: connections only that node sees are not on the graph. See [Open the Ports Between the Nodes](../installation/cilium-install.md#open-the-ports-between-the-nodes).
 
 ### OpenShift Route
 

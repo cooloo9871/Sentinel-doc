@@ -19,10 +19,30 @@ Quarantine gives you one-click Pod network isolation for incident response. When
 Quarantine behaves as follows:
 
 - **All traffic in and out is blocked, except the kubelet's health probes.** Keeping the probes alive is deliberate - without them the Pod would be restarted and replaced by a fresh, uncontained one, destroying the evidence and giving the threat its network back.
+- **Only the one node the Pod runs on can still reach it; no other node can.** The probes come from the Pod's own node, and Cilium cannot tell the kubelet from any other process on that node, so what is let through is the whole node and not the probes alone. See [The Pod's Own Node Still Reaches It](#the-pods-own-node-still-reaches-it) below.
 - **The state is the Pod's `sentinel.io/quarantine=true` label**, so it survives a K8s Sentinel restart.
 - Isolation is enforced by one cluster-wide Cilium policy, **`sentinel-quarantine`**, which selects that label. It is created the first time it is needed. It is read-only in the Network Policy list and cannot be edited from there.
 - **On a cluster without Cilium** the policy is an `AdminNetworkPolicy` of the same name, where the cluster serves that API (OVN-Kubernetes on OpenShift does), see [Quarantine Without Cilium](#quarantine-without-cilium) below. With neither, Quarantine is refused and says why.
 - **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine. If the threat may return with the recreated workload, combine quarantine with other policies.
+
+### The Pod's Own Node Still Reaches It
+
+The interface says `Only the kubelet's probes still reach it` of a quarantined pod. What is actually let through is **the node the pod runs on**:
+
+| Source | Reaches the quarantined pod |
+|---|---|
+| The node the pod runs on (including pods on the host network of that node) | Yes |
+| Every other node of the cluster | No |
+| Other pods, on any node | No |
+| Outside the cluster | No |
+
+:::caution[A test from the pod's own node connects, and that does not mean the quarantine failed]
+`curl` to the pod IP from the node the pod runs on succeeds. That is expected. To check a quarantine, test from another node, from another pod or from outside the cluster. The pod's node is in the **Node** column of the Quarantine page.
+:::
+
+Every connection the quarantined pod opens itself is refused, including one to its own node.
+
+The table is for a cluster with Cilium. A cluster without it differs in one respect, see [Quarantine Without Cilium](#quarantine-without-cilium).
 
 ---
 
@@ -67,7 +87,10 @@ There is no need to wait for a Security Event to name a pod. Click a pod on the 
 ![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/features/quarantine/topology-quarantine.png)
 
 - It asks first, naming the namespace and pod
-- Once confirmed, the node turns red with a lock at once, and the panel says "This pod is quarantined. Release it from the Quarantine page."
+- Once confirmed, the node gets a lock at once and the panel shows where the quarantine stands, see [Quarantine Status](#quarantine-status). When it is in force the node is outlined in red and the panel says `Quarantined. Cut off from the network but still running, so the process and its memory are intact. Only the kubelet's probes still reach it. Release it from the Quarantine page.` What `Only the kubelet's probes still reach it` covers is in [The Pod's Own Node Still Reaches It](#the-pods-own-node-still-reaches-it)
+
+![Pod Detail of a quarantined pod on the Network Topology, with its node m1 still connecting to it](/img/features/quarantine/topology-quarantined.png)
+
 - It needs Manage on Quarantine (the built-in Admin, or a role of your own that has it, see [Roles and Permissions](./roles.md)); external addresses and nodes cannot be quarantined
 - An Admin limited to namespaces can quarantine only pods in its own namespaces (see [Limiting an Account to Namespaces](./namespace-access.md))
 - Releasing works as before, see the next section
@@ -85,7 +108,23 @@ On a cluster without Cilium that quarantines with an `AdminNetworkPolicy` (OVN-K
 | `identity-max-jitter` | `30s` | After a pod's labels change, a random time up to this before the new identity is worked out. It spreads the load when many pods change labels at once, a relabelled namespace for one |
 | `identity-change-grace-period` | `5s` | Before the new identity is used, so that every other node has learnt of it and does not drop the pod's traffic as unknown |
 
-Until both have passed, the pod is labelled and listed as quarantined while its connections still go through. In the Cilium agent's log the wait lies between `Resolving identity labels (non-blocking)` and `Identity of endpoint changed`, and `cilium-dbg endpoint list` shows the endpoint as `waiting-for-identity` for the length of it. Upstream measured 28 and 35 seconds on Cilium 1.19 with the defaults. Release is delayed the same way.
+Until both have passed, the pod is labelled while its connections still go through, open ones included. K8s Sentinel says whether the quarantine is in force yet, see [Quarantine Status](#quarantine-status). In the Cilium agent's log the wait lies between `Resolving identity labels (non-blocking)` and `Identity of endpoint changed`, and `cilium-dbg endpoint list` shows the endpoint as `waiting-for-identity` for the length of it. Upstream measured 28 and 35 seconds on Cilium 1.19 with the defaults. Release is delayed the same way.
+
+### Quarantine Status
+
+K8s Sentinel reads the pod's `CiliumEndpoint` and says whether the quarantine is in force, in the **Status** column of the Quarantine list, on the Dashboard and on the pod in the Network Topology:
+
+| Status | Meaning |
+|---|---|
+| **Isolating** | Labelled, and still on the network. The Quarantine page reads again every 3 seconds until this changes |
+| **Isolated** | The quarantine is in force. From that moment new connections are refused and open ones are cut |
+| **Not isolated** | Still not in force a minute after the label, and waiting will not do it. Check the Cilium agent on the pod's node. A pod on the host network cannot be quarantined and ends here |
+
+- For a pod that is **Not isolated**, a red message above the Quarantine list names the pod and its node
+- The Quarantine card on the Dashboard says `N pods quarantined, M still on the network` while any is not in force
+- On the Network Topology the lock on the pod is amber until the quarantine is in force, and red after
+- A cluster without Cilium shows no Status
+- The ClusterRole has to grant `get` on `ciliumendpoints` in `cilium.io`, which `deploy/sentinel.yaml` does. Without it quarantine works as before and no Status is shown
 
 ### Shortening the Wait
 
@@ -113,7 +152,7 @@ Quarantine should then take effect about 5 seconds after the label, the grace pe
 
 ## Viewing and Releasing
 
-Open "**Policies → Quarantine**" to see all currently quarantined Pods, including **who asked and when**. When nothing is quarantined, the page shows "Nothing is quarantined".
+Open "**Policies → Quarantine**" to see all currently quarantined Pods, including the node each is on, **who asked and when**, and whether the quarantine is in force yet (see [Quarantine Status](#quarantine-status)). When nothing is quarantined, the page shows "Nothing is quarantined".
 
 Once the investigation is complete, **Release** the Pod from this page (which removes the `sentinel.io/quarantine` label) and it regains normal network connectivity. Because the state lives on the Pod's label, a release also works without the UI:
 

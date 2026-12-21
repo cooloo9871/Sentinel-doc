@@ -40,7 +40,9 @@ flowchart TD
 | Policy 套用後無效 | 模式為 Monitoring（非 Protect） | 在 Tracing Policy 列表把該 Policy 的 Mode 切換為 Protect（Protect 只能逐一開啟，見 [執行模式切換](./features/execution-mode.md)） |
 | Tracing Policy 列表中的 Policy 標示 **Not active** | Tetragon 沒有成功載入該 Policy，最常見的原因是叢集已超過 127 個 Tracing Policy 的上限 | 滑鼠懸停在標示上查看原因。超過上限時，先刪除不需要的 Policy，再把該 Policy **刪除後重新建立**，見 [Not active](./features/tracing-policy.md#not-active) |
 | Behavior Discovery 無資料 | Tetragon Agent 未正常運作 | 確認 `tetragon` DaemonSet 狀態（見下方步驟） |
-| Network Topology 缺少部分節點上 Pod 的連線 | 節點防火牆未開放 TCP 4244，Hubble Relay 讀不到該節點的 flow | 在每個節點開放 4244，見 [開放節點之間的 Port](./installation/cilium-install.md#開放節點之間的-port) |
+| Network Topology 缺少部分節點上 Pod 的連線，Dashboard、Event Sources 或 Network Topology 顯示 `Hubble Relay cannot reach <節點>` | 該節點的 Cilium agent 沒有執行，或節點防火牆未開放 TCP 4244，Hubble Relay 讀不到該節點的 flow | 在每個節點開放 4244，見 [開放節點之間的 Port](./installation/cilium-install.md#開放節點之間的-port) |
+| 被隔離的 Pod 從它所在的節點仍然連得到 | 預期行為：隔離放行 Pod 所在的那一個節點，kubelet 的健康檢查才能到達 | 從其他節點、其他 Pod 或叢集外部驗證，見 [所在節點仍然連得到被隔離的 Pod](./features/quarantine.md#所在節點仍然連得到被隔離的-pod) |
+| Quarantine 的 Status 顯示 **Not isolated** | Cilium 在一分鐘內沒有套用隔離，或該 Pod 使用 host network | 檢查 Pod 所在節點上的 Cilium agent，見 [隔離狀態](./features/quarantine.md#隔離狀態) |
 | Security Events 頁面空白 | TracingPolicy 尚未建立，或 Tetragon 事件串流中斷 | 先到「Cluster → Event Sources」確認各節點 Ingestion 為 `Connected`（`Stream Down` 時檢查 Tetragon gRPC 綁定與網路），再確認已建立 TracingPolicy |
 | Vulnerabilities 頁面顯示 `Trivy Operator was not found in this cluster.` | 尚未安裝 Trivy Operator（只套用 `deploy/sentinel.yaml` 不會安裝） | 依 [安裝 Trivy Operator](./installation/trivy-operator.md) 安裝 |
 | Vulnerabilities 頁面顯示 `Sentinel is not permitted to read vulnerability reports.` | ClusterRole 缺少 `vulnerabilityreports` 讀取規則 | 重新套用 `deploy/sentinel.yaml` |
