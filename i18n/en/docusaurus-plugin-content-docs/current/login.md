@@ -6,69 +6,48 @@ sidebar_position: 5
 
 # Sign In to K8s Sentinel
 
-After installation, open the K8s Sentinel console in a browser using the access URL to reach the login screen.
+This page shows how to sign in to K8s Sentinel: the first sign-in with the default account after installing, and signing in afterwards with a local account or an Active Directory account.
 
-## Login Screen
+The sign-in failure messages, the sign-in security mechanisms and the address for opening through Rancher are in the [Sign-In Reference](./login-reference.md).
 
-![K8s Sentinel login screen](/img/access/login.png)
+## First Sign-In With the Default Account
 
-## Default Credentials
+1. Open the K8s Sentinel address in a browser to reach the sign-in form.
 
-Use the default account for the first login:
+   ![K8s Sentinel login screen](/img/access/login.png)
 
-| Field | Default |
-|------|--------|
-| **Username** | `admin` |
-| **Password** | `admin` |
+2. Enter `admin` in **Username** and `admin` in **Password**, and click "**Sign in**".
+3. A new password has to be set before the console opens. Enter the new password (at least 8 characters) in **New password** and again in **Confirm new password**.
 
-Enter them and click **Sign in**.
+   ![Forced password change on first login](/img/access/first-login.png)
 
-When sign-in fails, the message says why:
-
-| Message | Cause |
-|---|---|
-| `Invalid username or password` | The username or the password is wrong |
-| `Too many attempts. Try again in a minute.` | The rate limit on failed sign-ins was reached |
-| `Could not reach K8s Sentinel. Check the connection and try again.` | The browser cannot reach K8s Sentinel |
-| `Sign-in failed: the server answered HTTP <status>. The username and password were not checked.` | The request failed before reaching K8s Sentinel or while it was handled; the username and password were not checked |
-
-## First Login Requires a New Password
-
-On the first sign-in with the default `admin` / `admin`, the console **forces you to set a new password** before it opens:
-
-![Forced password change on first login](/img/access/first-login.png)
-
-| Field | Description |
-|---|---|
-| **New password** | The new password, **at least 8 characters** |
-| **Confirm new password** | Repeat the new password |
-
-Click "**Set password and continue**" to enter the console.
-
-This screen **does not ask for the current password**: it only appears seconds after signing in with the public bootstrap password, so asking again would prove nothing. The skip applies **only while the forced-change flag is set**; once it clears, changing your own password requires the current one (protecting against a hijacked session).
-
-This gate is **enforced server-side**: while the flag is set, the backend only allows reading your own account info and changing your own password; there is no way around it. The flag clears once the password changes.
+4. Click "**Set password and continue**" to enter the console.
 
 :::warning
 Without [Persistent Storage (PV / PVC)](./installation/persistent-storage.md) configured, account data lives in an `emptyDir` and **reverts to the default `admin` / `admin`** when the Pod restarts, so the first-login flow runs again.
 :::
 
-## Login Security
+## Signing In With a Local Account
 
-| Mechanism | Description |
-|---|---|
-| **Login rate limit** | Failed logins are throttled per source IP (5 per minute, then a brief block). Keyed on the source rather than the username, so an attacker cannot lock a real user out by deliberately failing their login |
-| **Login auditing** | Every sign-in attempt (success, wrong credentials, rate-limited) is recorded in the [Audit Log](./features/audit-log.md) with the targeted account and the source IP; the password is never recorded |
-| **JWT authentication** | On success a token is stored in an `HttpOnly` cookie, which code in the page cannot read, and the browser sends it with every API request. When it expires (Session Timeout defaults to 3600 seconds) you are logged out automatically. The [`JWT_SECRET` environment variable](./installation/persistent-storage.md#the-jwt_secret-environment-variable) can pin the signing key so a Pod restart does not log everyone out |
+Enter the account's **Username** and **Password** on the sign-in form and click "**Sign in**".
 
-:::note[Opened through Rancher or the Kubernetes API server]
-K8s Sentinel can be opened from Rancher (**Service Discovery > Services**, the port's link) or through the Kubernetes API server's service proxy, with the Service left a ClusterIP. No setting is needed. Opened this way, you sign in to Rancher first and to K8s Sentinel second.
+Local accounts are created under "Settings → Users", see [Managing User Accounts](./features/users.md).
 
-Two K8s Sentinels opened through the same Rancher address share one sign-in cookie: signing in to one signs you out of the other.
+## Signing In With an Active Directory Account
 
-Any other reverse proxy has to serve K8s Sentinel at the root of a host name of its own.
-:::
+Once an administrator has completed [Connecting to Active Directory](./features/active-directory.md) and [given access](./features/active-directory-access.md) to your account or a group you are in:
 
-:::note[Behind a proxy or Ingress?]
-The source IP for rate limiting and audit records is taken from the connection itself (`RemoteAddr`) by default. If K8s Sentinel runs behind a proxy or Ingress that sets `X-Forwarded-For`, set the environment variable **`TRUST_PROXY_HEADERS=true`** on the Sentinel container so the real client IP is used.
-:::
+1. On the same sign-in form, enter your Active Directory logon name in **Username**, for example `alice`.
+2. Enter your Active Directory password in **Password**.
+3. Click "**Sign in**".
+
+An Active Directory account's password is changed in Active Directory. Signed in with an Active Directory account, the top right of the page has no "**Change password**".
+
+The forms the name can be typed in are listed under [Sign-In Name Forms](./features/active-directory-reference.md#sign-in-name-forms).
+
+## When Sign-In Fails
+
+The sign-in form says why. What each message means is listed under [Sign-In Failure Messages](./login-reference.md#sign-in-failure-messages).
+
+- If the local administrator's password is forgotten, see [Reset Admin Password](./troubleshooting.md#reset-admin-password)
+- If an Active Directory account cannot sign in, see [Troubleshooting Active Directory Sign-In](./features/active-directory-troubleshooting.md)

@@ -31,7 +31,7 @@ A role gives each of these areas one level:
 | **Events** | Security Events, Admission Events, Event Sources |
 | **Vulnerabilities** | Workloads, Registries |
 | **Notifications** | Alerts, Syslog |
-| **System** | Users, Roles, Audit Log, Event Retention (the days of Network Topology history included), Internal Networks, Session Timeout |
+| **System** | Users, Roles, Active Directory, Audit Log, Event Retention (the days of Network Topology history included), Internal Networks, Session Timeout |
 
 | Level | Meaning |
 |---|---|
@@ -90,7 +90,7 @@ Managing System includes giving any account any role, the holders of this role i
 - **When creating the account**: choose it in the **Role** select of the New User form
 - **For an existing account**: click **Access** on the account's row, choose the role under **Role** and click **Save**. It takes effect at once
 
-See [User Management](./users.md).
+See [Managing User Accounts](./users.md).
 
 :::caution[One full Admin always remains]
 The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces.

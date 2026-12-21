@@ -1,117 +1,73 @@
 ---
 id: users
-title: User Management
+title: Managing User Accounts
 sidebar_position: 13
 ---
 
-# User Management
+# Managing User Accounts
 
-## About This Feature
+This page shows how to create a local account, change passwords, change an account's role and namespaces, delete an account and set the session timeout under "**Settings → Users**".
 
-The User Management page provides administration for K8s Sentinel dashboard local accounts, including creating users, changing passwords, and configuring session timeout. K8s Sentinel uses JWT (JSON Web Token) for authentication, and all account data is stored in the local database.
-
----
-
-## Viewing the User List
-
-Navigate to **"Settings → Users"** to see all current user accounts.
+Creating and deleting accounts, changing roles and resetting someone else's password take Manage on System. What the fields and badges on the page mean is in the [Users Page Reference](./users-reference.md).
 
 ![User list](/img/features/users/list.png)
 
-**Column descriptions:**
+## Creating a Local Account
 
-| Column | Description |
-|---|---|
-| **Username** | The login account name |
-| **Role** | The account's role: the built-in `Admin` or `Viewer`, or a role of your own, see [Roles and Permissions](./roles.md) |
-| **Namespace badges** | The namespaces an account is limited to, when it is |
-| **Created date** | When the account was created |
-| **Change Password** | Button to update the account's login password |
-| **Access** | Changes the account's role, and sets whether the account reaches the whole cluster or selected namespaces, see [Limiting an Account to Namespaces](./namespace-access.md) |
-| **Delete** | Deletes the account |
+1. Click "**+ New User**" at the top right of the page.
+2. Choose "**Local**" under **Account**.
+3. Fill in **Username** and **Password**. The password is at least 8 characters.
+4. Choose the role in **Role**.
+5. Under **Access**, choose `Whole cluster` or `Selected namespaces`. With the latter, tick the namespaces the account may reach, see [Limiting an Account to Namespaces](./namespace-access.md).
+6. Click "**Create**".
 
----
+![New user form](/img/features/users/new-user.png)
 
-## Changing a Password
+## Adding an Active Directory Account
 
-### Changing Your Own Password
+An Active Directory account is added by name, without a password. The steps are in [Giving One Account Access](./active-directory-access.md#giving-one-account-access).
 
-Every account can change its own password, whatever its role. Click **Change password** at the top right of any page, enter **Current Password** and **New Password**, and click **Update**.
+## Changing Your Own Password
+
+1. Click "**Change password**" at the top right of the page.
+2. Enter **Current Password** and **New Password**.
+3. Click "**Update**".
 
 ![Change Password dialog opened from the header](/img/features/users/header-change-password.png)
 
 The browser you are using stays signed in, and every other session of the account ends at once. When the change is refused, the dialog stays open and the reason is shown.
 
-### Changing a Password from the User List
+An Active Directory account's password is changed in Active Directory; the page does not have this button for it.
 
-Click "**Change Password**" on an account row to open the dialog. This needs Manage on System:
+## Resetting Another Account's Password
+
+1. Click "**Change Password**" on the account's row in the user list.
+2. Enter the new password and save.
 
 ![Change Password dialog](/img/features/users/change-password.png)
 
-### Password Rules
+This takes Manage on System, with an account that reaches the whole cluster. The sessions the account has open end at once.
 
-- **New passwords must be at least 8 characters** (enforced server-side)
-- **Changing your own password requires the current password**, so a hijacked session cannot silently lock the owner out (one exception: the forced first-login change screen skips it)
-- An admin **resetting another account's** password is a separate action that does not need the old one, but is audited all the same. It takes an **Admin of the whole cluster**; an Admin limited to namespaces cannot
-- Every password change, including an attempt rejected for a wrong current password, is recorded in the [Audit Log](./audit-log.md)
+## Changing an Account's Role and Namespaces
 
-Also note: the first sign-in with the default `admin` / `admin` **forces a password change** - see [Sign In to K8s Sentinel](../login.md).
-
----
-
-## Creating a New User
-
-Click **"+ New User"** in the top-right corner to open the new-user page (every editor has its own URL - bookmarkable, and F5 stays on the editor).
-
-![New user form](/img/features/users/new-user.png)
-
-**Form fields:**
-
-| Field | Required | Description |
-|---|---|---|
-| **Username** | ✅ | Login account name - cannot be changed after creation |
-| **Password** | ✅ | Initial password |
-| **Role** | ✅ | Choose the role from the select: `Admin`, `Viewer`, or a role made under Settings → Roles. The default is `Viewer` |
-| **Access** | - | `Whole cluster` (default) or `Selected namespaces`. With the latter, tick the namespaces the account may reach, see [Limiting an Account to Namespaces](./namespace-access.md) |
-
-Click **"Create"** to create the account.
-
----
-
-## Role Descriptions
-
-| Role | Description |
-|---|---|
-| **admin** | Full system access - can create, modify, and delete all policies, manage users, and change system settings |
-| **viewer** | Read-only access - can browse policies, events and vulnerabilities but cannot add, modify, or delete anything, and does not see Alerts, Syslog or Settings |
-
-You can also make roles of your own under **Settings → Roles**, granting each part of the product separately at None, View or Manage. See [Roles and Permissions](./roles.md).
-
-### Changing an Account's Role
-
-Click **Access** on the account's row, choose the new role in the **Role** select and click **Save**. It takes effect at once, in sessions the account already has open too.
+1. Click "**Access**" on the account's row in the user list.
+2. Choose the new role in **Role**, and `Whole cluster` or `Selected namespaces`.
+3. Click "**Save**".
 
 ![Access dialog](/img/features/users/access-dialog.png)
 
-- Managing accounts (creating, deleting, changing roles, resetting passwords) needs Manage on System
-- The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces
+The change takes effect at once, in sessions the account already has open too.
 
-Any role can further be limited to selected namespaces; the role still applies inside them. See [Limiting an Account to Namespaces](./namespace-access.md).
+## Deleting an Account
 
----
+1. Click "**Delete**" on the account's row in the user list.
+2. Click "**Delete**" in the confirmation dialog.
 
-## Session Timeout
+The sessions the account has open end at once and return to the sign-in page.
 
-The **Session Timeout** section at the bottom of the page lets you configure how long a JWT token remains valid (in seconds).
+## Setting the Session Timeout
 
-| Setting | Description |
-|---|---|
-| **Timeout (seconds)** | JWT token lifetime - default is `3600` (1 hour) |
+1. In the **Session Timeout** card at the bottom of the page, enter the number of seconds in **Timeout (seconds)**.
+2. Click "**Save**".
 
-Click **"Save"** to apply the new value.
-
-:::warning
-Session Timeout changes take effect on the **next login**. Active sessions are not affected - users must log out and back in for the new timeout to apply.
-
-When an account is **deleted** or its **password changes**, its existing sessions end immediately and return to the sign-in page; the role is also read from the account as it is now, not from the role recorded in the token.
-:::
+The new timeout applies from the next sign-in. Sessions that are already open are not affected.

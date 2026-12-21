@@ -37,6 +37,7 @@ flowchart TD
 |----------|----------|----------|
 | UI 無法開啟（connection refused） | `port-forward` 未執行或已中斷 | 重新執行 `kubectl port-forward -n sentinel-system svc/sentinel 8080:80` |
 | 登入失敗（帳號密碼錯誤） | 預設帳號已被修改或遺忘 | 重置 `users.json`（見下方步驟） |
+| Active Directory 帳號無法登入，或「Settings → Active Directory」的 Test 顯示錯誤 | 依訊息而定 | 見 [排除 Active Directory 登入問題](./features/active-directory-troubleshooting.md) |
 | Policy 套用後無效 | 模式為 Monitoring（非 Protect） | 在 Tracing Policy 列表把該 Policy 的 Mode 切換為 Protect（Protect 只能逐一開啟，見 [執行模式切換](./features/execution-mode.md)） |
 | Tracing Policy 列表中的 Policy 標示 **Not active** | Tetragon 沒有成功載入該 Policy，最常見的原因是叢集已超過 127 個 Tracing Policy 的上限 | 滑鼠懸停在標示上查看原因。超過上限時，先刪除不需要的 Policy，再把該 Policy **刪除後重新建立**，見 [Not active](./features/tracing-policy.md#not-active) |
 | Behavior Discovery 無資料 | Tetragon Agent 未正常運作 | 確認 `tetragon` DaemonSet 狀態（見下方步驟） |
@@ -68,6 +69,8 @@ kubectl -n sentinel-system run cleanup --rm -it --restart=Never --image=busybox 
 
 kubectl -n sentinel-system rollout restart deployment sentinel
 ```
+
+刪除 `users.json` 會移除所有帳號與 Session Timeout 設定，包含已授權的 Active Directory 帳號。`directory.json` 中的 Active Directory 連線設定與群組授權不受影響。
 
 重啟完成後以預設帳號 `admin` / `admin` 登入，系統會依首次登入流程**強制要求設定新密碼**（見[登入 K8s Sentinel](./login.md)）。
 
