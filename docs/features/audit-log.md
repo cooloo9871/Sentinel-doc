@@ -6,7 +6,7 @@ sidebar_position: 19
 
 # Audit Log 參考
 
-「**Events → Audit Log**」頁面列出透過 K8s Sentinel 執行的每一筆寫入操作：誰、在什麼時候、對什麼對象、做了什麼、結果如何。
+「**Settings → Audit Log**」頁面列出透過 K8s Sentinel 執行的每一筆寫入操作：誰、在什麼時候、對什麼對象、做了什麼、結果如何。
 
 查看這個頁面需要 System 的 View 權限，見 [角色與權限](./roles.md)。內建的 Viewer 與被限制在部分 Namespace 的帳號看不到這個選單項目。
 

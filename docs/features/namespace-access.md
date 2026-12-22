@@ -47,7 +47,7 @@ sidebar_position: 14
 | **Network Topology** | 完整顯示，因為一條連線有兩端，另一端通常不在自己的 Namespace。從拓撲圖執行隔離時，只能隔離自己 Namespace 中的 Pod |
 | **Templates** | 可以讀取，並用來建立 Policy。新增、編輯與刪除範本僅限整個叢集的 Admin，因為範本由所有人共用 |
 | **Admission Policy** | 受限的 Admin 可以為自己的 Namespace 建立 Policy 與 Binding，見下一節 |
-| **Registries**、**Event Sources**、**Audit Log**、所有 **Settings**、Tracing Policy 列表的「Set all to Monitoring」按鈕 | 隱藏，API 也會拒絕。Notifications（Alerts、Syslog）與 System 屬於整個叢集，受限帳號不論角色為何都無法存取 |
+| **Registries**、**Event Sources**、所有 **Settings**（包含 Audit Log）、Tracing Policy 列表的「Set all to Monitoring」按鈕 | 隱藏，API 也會拒絕。Notifications（Alerts、Syslog）與 System 屬於整個叢集，受限帳號不論角色為何都無法存取 |
 
 補充說明：
 

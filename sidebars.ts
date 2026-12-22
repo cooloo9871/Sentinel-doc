@@ -91,7 +91,6 @@ const sidebars: SidebarsConfig = {
           items: [
             'features/notifications',
             'features/admission-events',
-            'features/audit-log',
           ],
         },
         {
@@ -123,6 +122,7 @@ const sidebars: SidebarsConfig = {
                 'features/active-directory-concepts',
               ],
             },
+            'features/audit-log',
             'features/alerts',
             'features/syslog',
             'features/event-retention',
