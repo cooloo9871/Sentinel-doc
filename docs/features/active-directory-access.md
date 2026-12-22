@@ -16,7 +16,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 群組的成員（包含巢狀群組的成員）以這裡指定的角色與 Namespace 登入。
 
 1. 進入「**Settings → Active Directory**」，在 **Group access** 區塊按「**+ Add Group**」。
-2. 在 **AD group (name or DN)** 填入群組的名稱，例如 `Sentinel-Admins`。
+2. 在 **AD group (name or DN)** 填入群組的名稱，例如 `Platform-Admins`。
 3. 在 **Role** 選擇角色。預設為 `viewer`。
 4. 要把成員限制在部分 Namespace 時，在 **Namespaces (empty: whole cluster)** 填入 Namespace 名稱，以逗號分隔。留空表示整個叢集。
 5. 有多列群組時，以每一列右側的上、下箭頭調整順序。同時屬於多個群組的帳號，採用由上而下第一個符合的那一列。

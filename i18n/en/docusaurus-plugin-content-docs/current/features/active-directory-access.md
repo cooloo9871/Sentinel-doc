@@ -16,7 +16,7 @@ Which setting applies when an account has more than one is explained in [About A
 The members of the group, members of nested groups included, sign in with the role and namespaces given here.
 
 1. Open "**Settings → Active Directory**" and click "**+ Add Group**" in the **Group access** card.
-2. Enter the group's name in **AD group (name or DN)**, for example `Sentinel-Admins`.
+2. Enter the group's name in **AD group (name or DN)**, for example `Platform-Admins`.
 3. Choose the role in **Role**. The default is `viewer`.
 4. To limit the members to some namespaces, enter the namespace names in **Namespaces (empty: whole cluster)**, separated by commas. Empty means the whole cluster.
 5. With several rows, order them with the up and down arrows at the right of each row. For an account in several groups, the first matching row from the top applies.

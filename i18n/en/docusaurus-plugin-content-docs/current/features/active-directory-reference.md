@@ -51,9 +51,9 @@ The **AD group** field is compared with every group the account is in. It matche
 
 | Compared with | Example |
 |---|---|
-| The group's CN, the name Active Directory's own tools show | `Sentinel-Admins` |
-| The group's `sAMAccountName` | `Sentinel-Admins` |
-| The group's DN | `CN=Sentinel-Admins,OU=Groups,DC=example,DC=com` |
+| The group's CN, the name Active Directory's own tools show | `Platform-Admins` |
+| The group's `sAMAccountName` | `Platform-Admins` |
+| The group's DN | `CN=Platform-Admins,OU=Teams,DC=example,DC=com` |
 
 - The groups an account is in include nested ones: an account in group A, where group A is in group B, is a member of group B too
 - Only groups under the base DN are found

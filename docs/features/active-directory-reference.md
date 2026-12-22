@@ -51,9 +51,9 @@ title: Active Directory 設定參考
 
 | 比對的對象 | 範例 |
 |---|---|
-| 群組的 CN，也就是 Active Directory 管理工具顯示的名稱 | `Sentinel-Admins` |
-| 群組的 `sAMAccountName` | `Sentinel-Admins` |
-| 群組的 DN | `CN=Sentinel-Admins,OU=Groups,DC=example,DC=com` |
+| 群組的 CN，也就是 Active Directory 管理工具顯示的名稱 | `Platform-Admins` |
+| 群組的 `sAMAccountName` | `Platform-Admins` |
+| 群組的 DN | `CN=Platform-Admins,OU=Teams,DC=example,DC=com` |
 
 - 帳號所屬的群組包含巢狀群組：帳號屬於群組 A，群組 A 屬於群組 B，則帳號也算群組 B 的成員
 - 只會找到 Base DN 之下的群組
