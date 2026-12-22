@@ -47,7 +47,7 @@ In the user list, click **Access** on the account, choose **Whole cluster** or *
 | **Network Topology** | Whole, since a connection has two ends and the far one is seldom its own. Quarantine from the topology works on its own pods only |
 | **Templates** | Read, and used to make policies. Adding, editing and deleting templates is for an Admin of the whole cluster, since they are shared by everyone |
 | **Admission Policy** | A limited Admin makes policies and bindings for its own namespaces; see the next section |
-| **Registries**, **Event Sources**, **Audit Log**, all of **Settings**, the **Set all to Monitoring** button on the Tracing Policy list | Hidden, and refused by the API. Notifications (Alerts, Syslog) and System belong to the cluster and stay out of reach of a limited account whatever its role |
+| **Registries**, **Event Sources**, all of **Settings** (Audit Log included), the **Set all to Monitoring** button on the Tracing Policy list | Hidden, and refused by the API. Notifications (Alerts, Syslog) and System belong to the cluster and stay out of reach of a limited account whatever its role |
 
 Further notes:
 

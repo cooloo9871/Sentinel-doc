@@ -6,7 +6,7 @@ sidebar_position: 19
 
 # Audit Log Reference
 
-The "**Events → Audit Log**" page lists every write operation performed through K8s Sentinel: who did what, when, to which target, and with what result.
+The "**Settings → Audit Log**" page lists every write operation performed through K8s Sentinel: who did what, when, to which target, and with what result.
 
 Viewing the page takes View on System, see [Roles and Permissions](./roles.md). The built-in Viewer and accounts limited to namespaces do not see the menu item.
 
