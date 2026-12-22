@@ -8,7 +8,7 @@ sidebar_position: 5
 
 This page shows how to sign in to K8s Sentinel: the first sign-in with the default account after installing, and signing in afterwards with a local account or an Active Directory account.
 
-The sign-in failure messages, the sign-in security mechanisms and the address for opening through Rancher are in the [Sign-In Reference](./login-reference.md).
+The sign-in failure messages, the sign-in security mechanisms and the address used when opening through Rancher are in the [Sign-In Reference](./login-reference.md).
 
 ## First Sign-In With the Default Account
 
@@ -44,6 +44,19 @@ Once an administrator has completed [Connecting to Active Directory](./features/
 An Active Directory account's password is changed in Active Directory. Signed in with an Active Directory account, the top right of the page has no "**Change password**".
 
 The forms the name can be typed in are listed under [Sign-In Name Forms](./features/active-directory-reference.md#sign-in-name-forms).
+
+## Opening K8s Sentinel Through Rancher
+
+When the cluster K8s Sentinel runs in is managed by Rancher, K8s Sentinel can be opened from Rancher. The Service stays the ClusterIP it was installed as, and no setting is needed. These are the screens of Rancher 2.13.
+
+1. Sign in to Rancher and open the cluster K8s Sentinel runs in.
+2. In the namespace filter at the top of the page, choose `sentinel-system`.
+3. Open "**Service Discovery > Services**".
+4. In the `sentinel` row, click the link in the **Target** column, which shows the cluster IP and port (for example `10.43.0.15:80`).
+
+The K8s Sentinel sign-in form opens in a new tab, at an address below Rancher's own. Then sign in with a local account or an Active Directory account as described in the sections above.
+
+The form of the address and how K8s Sentinel behaves when opened this way are in [Opening Through Rancher](./login-reference.md#opening-through-rancher).
 
 ## When Sign-In Fails
 

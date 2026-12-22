@@ -10,7 +10,7 @@ This page shows how to create a local account, change passwords, change an accou
 
 Creating and deleting accounts, changing roles and resetting someone else's password take Manage on System. What the fields and badges on the page mean is in the [Users Page Reference](./users-reference.md).
 
-![User list](/img/features/users/list.png)
+![The Users list, with local accounts and Active Directory accounts carrying the AD and By group badges](/img/features/users/list.png)
 
 ## Creating a Local Account
 
@@ -21,7 +21,7 @@ Creating and deleting accounts, changing roles and resetting someone else's pass
 5. Under **Access**, choose `Whole cluster` or `Selected namespaces`. With the latter, tick the namespaces the account may reach, see [Limiting an Account to Namespaces](./namespace-access.md).
 6. Click "**Create**".
 
-![New user form](/img/features/users/new-user.png)
+![The New User form with Local chosen under Account and Selected namespaces under Access](/img/features/users/new-user.png)
 
 ## Adding an Active Directory Account
 

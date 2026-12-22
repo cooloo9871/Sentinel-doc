@@ -24,7 +24,7 @@ sidebar_position: 14
 
 在「**Settings → Users**」點擊「**+ New User**」，於 **Access** 選擇「**Selected namespaces**」並勾選 Namespace。選擇此項時至少要勾選一個 Namespace，否則無法建立。
 
-![新增使用者表單的 Access 設定](/img/features/users/new-user.png)
+![新增使用者表單的 Access 設定](/img/v0.94/features/users/new-user.png)
 
 ### 調整既有帳號
 

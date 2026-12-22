@@ -18,7 +18,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 1. 進入「**Settings → Active Directory**」，在 **Group access** 區塊按「**+ Add Group**」。
 2. 在 **AD group (name or DN)** 填入群組的名稱，例如 `Platform-Admins`。
 3. 在 **Role** 選擇角色。預設為 `viewer`。
-4. 要把成員限制在部分 Namespace 時，在 **Namespaces (empty: whole cluster)** 填入 Namespace 名稱，以逗號分隔。留空表示整個叢集。
+4. 要把成員限制在部分 Namespace 時，在 **Namespaces** 填入 Namespace 名稱，以逗號分隔。留空表示整個叢集，欄位顯示 `Whole cluster`。
 5. 有多列群組時，以每一列右側的上、下箭頭調整順序。同時屬於多個群組的帳號，採用由上而下第一個符合的那一列。
 6. 在 **Test** 區塊的 **Username (optional)** 填入該群組一位成員的名稱，按「**Test**」。結果的最後一行顯示該帳號會取得的角色與範圍，例如：
 
@@ -27,6 +27,12 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
    ```
 
 7. 按「**Save**」。
+
+![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有 Platform-Admins 與 Platform-Viewers 兩列](/img/features/active-directory/settings.png)
+
+步驟 6 的測試結果：
+
+![Test 區塊顯示帳號 bob 所屬的群組，以及由群組取得的 viewer 角色與兩個 Namespace](/img/features/active-directory/test.png)
 
 群組的成員在第一次登入之後才會出現在「**Settings → Users**」的列表中，並帶有 **AD** 與 **By group** 標記。
 
@@ -37,6 +43,8 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 3. 在 **Active Directory username** 填入該帳號的登入名稱，例如 `alice`。
 4. 在 **Role** 選擇角色，在 **Access** 選擇 `Whole cluster` 或 `Selected namespaces`。
 5. 按「**Add**」。
+
+![New User 表單，Account 選擇 Active Directory，Active Directory username 填入 carol](/img/features/users/new-user-ad.png)
 
 K8s Sentinel 會先在 Active Directory 中查詢這個名稱，找到後才加入。它不會在 Active Directory 中建立或修改任何東西，也不會儲存該帳號的密碼。加入成功時顯示 `Active Directory user "alice" added.`，帳號出現在列表中並帶有 **AD** 標記。
 

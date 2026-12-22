@@ -10,7 +10,7 @@ sidebar_position: 13
 
 建立、刪除帳號、變更角色與重設他人的密碼需要 System 的 Manage 權限。頁面上各欄位與標記的意義見 [Users 頁面參考](./users-reference.md)。
 
-![使用者列表](/img/features/users/list.png)
+![Users 列表，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/features/users/list.png)
 
 ## 建立本機帳號
 
@@ -21,7 +21,7 @@ sidebar_position: 13
 5. 在 **Access** 選擇 `Whole cluster` 或 `Selected namespaces`。選擇後者時勾選該帳號可存取的 Namespace，見 [依 Namespace 限制帳號存取](./namespace-access.md)。
 6. 按「**Create**」。
 
-![新增使用者表單](/img/features/users/new-user.png)
+![New User 表單，Account 選擇 Local，Access 選擇 Selected namespaces](/img/features/users/new-user.png)
 
 ## 加入 Active Directory 帳號
 

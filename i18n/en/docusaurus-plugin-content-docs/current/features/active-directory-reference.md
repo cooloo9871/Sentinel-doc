@@ -18,7 +18,7 @@ Viewing the page takes View on System; changing, testing and saving take Manage 
 | **Certificate name (optional)** | The name the server's certificate is checked against. Filled in when the host in the Server URL is an IP address or differs from the name on the certificate |
 | **CA certificate (PEM)** | The certificate of the CA that issued the domain controller's certificate, as PEM. The server's certificate is always checked; there is no option to switch the check off. Left empty, the check uses the system root certificates in the K8s Sentinel container |
 | **Bind account** | The account K8s Sentinel reads the directory with, for example `svc-sentinel@example.com`. An ordinary domain account with no special rights |
-| **Bind password** | The bind account's password. It is not shown again once saved; the field then shows the placeholder `Saved. Leave empty to keep it.`, and saving it empty keeps the saved password |
+| **Bind password** | The bind account's password. It is not shown again once saved; the field then shows the placeholder `Saved. Leave empty to keep it.`, and saving it empty keeps the saved password. The saved password cannot be emptied from the UI: an empty field keeps it, also after Active Directory sign-in is switched off and the other fields are cleared; typing another value replaces it |
 | **Base DN** | Where accounts and groups are searched for, for example `DC=example,DC=com`. The search covers the whole subtree below it |
 
 Connection behavior:
@@ -39,11 +39,11 @@ Each row gives an Active Directory group a role and a set of namespaces.
 |---|---|
 | **AD group (name or DN)** | The group's name or DN, required |
 | **Role** | The role its members get: `admin`, `viewer` or a custom role. A new row has `viewer` |
-| **Namespaces (empty: whole cluster)** | The namespaces its members reach, separated by commas. Empty means the whole cluster |
+| **Namespaces** | The namespaces its members reach, separated by commas. Empty means the whole cluster, and the field shows `Whole cluster` |
 | Up and down arrows | Move the row |
 | Trash icon | Removes the row |
 
-With no row, the page shows `No groups. Only accounts added on the Users page can sign in.`.
+With no row, the page shows `No groups.`, and only accounts added on the Users page can sign in.
 
 ### How a Group Name Is Matched
 

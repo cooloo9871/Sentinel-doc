@@ -16,7 +16,7 @@ The User Management page provides administration for K8s Sentinel dashboard loca
 
 Navigate to **"Settings → Users"** to see all current user accounts.
 
-![User list](/img/features/users/list.png)
+![User list](/img/v0.94/features/users/list.png)
 
 **Column descriptions:**
 
@@ -63,7 +63,7 @@ Also note: the first sign-in with the default `admin` / `admin` **forces a passw
 
 Click **"+ New User"** in the top-right corner to open the new-user page (every editor has its own URL - bookmarkable, and F5 stays on the editor).
 
-![New user form](/img/features/users/new-user.png)
+![New user form](/img/v0.94/features/users/new-user.png)
 
 **Form fields:**
 

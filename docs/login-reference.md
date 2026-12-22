@@ -63,15 +63,25 @@ title: 登入參考
 
 K8s Sentinel 部署在會設定 `X-Forwarded-For` 的 Proxy 或 Ingress 後方時，在 Sentinel 容器設定環境變數 `TRUST_PROXY_HEADERS=true`，來源 IP 才會是真實的用戶端。
 
-## 經由 Rancher 或 Kubernetes API Server 開啟
+## 經由 Rancher 開啟
 
-K8s Sentinel 可以經由 Rancher 或 Kubernetes API Server 的 service proxy 開啟。Service 維持 ClusterIP，不需要任何設定。
+K8s Sentinel 可以經由 Rancher 開啟，由 Rancher 透過 Kubernetes API Server 的 service proxy 轉送。Service 維持安裝時的 ClusterIP（Port 80），不需要任何設定。操作步驟見 [經由 Rancher 開啟 K8s Sentinel](./login.md#經由-rancher-開啟-k8s-sentinel)。
 
-經由 Rancher 開啟的網址：
+Rancher 的「**Service Discovery > Services**」中，`sentinel` 這一列 **Target** 欄的連結開啟的網址為：
 
 ```text
 https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/sentinel-system/services/http:sentinel:80/proxy/
 ```
+
+| 項目 | 說明 |
+|---|---|
+| `<rancher>` | Rancher 的位址 |
+| `<cluster-id>` | 叢集在 Rancher 中的 id，也就是該叢集頁面網址 `/dashboard/c/<cluster-id>/...` 中的那一段 |
+| **Target** 欄的連結文字 | Service 的叢集 IP 與 Port |
+| Namespace 篩選器 | 頁面上方的 Namespace 篩選器必須包含 `sentinel-system`，`sentinel` 這一列才會出現 |
+| Service 被改為 NodePort 時 | **Target** 欄的連結改為 node port，直接連到節點，不經過 Rancher。上面的網址仍然可用 |
+
+以上是 Rancher 2.13 顯示的內容。
 
 - 以這種方式開啟時，先登入 Rancher，再登入 K8s Sentinel
 - 本機帳號與 Active Directory 帳號都可以這樣登入，不需要額外的設定

@@ -24,7 +24,7 @@ The limit is enforced by the server on **every request and event stream**, not b
 
 Under **Settings → Users**, click **+ New User**, choose **Selected namespaces** under **Access** and tick the namespaces. At least one namespace has to be ticked, or the account cannot be created.
 
-![Access on the New User form](/img/features/users/new-user.png)
+![Access on the New User form](/img/v0.94/features/users/new-user.png)
 
 ### For an Existing Account
 

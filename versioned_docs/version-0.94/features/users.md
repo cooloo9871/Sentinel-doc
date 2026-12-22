@@ -16,7 +16,7 @@ sidebar_position: 13
 
 進入「**Settings → Users**」頁面後，目前所有使用者帳號會以列表形式呈現。
 
-![使用者列表](/img/features/users/list.png)
+![使用者列表](/img/v0.94/features/users/list.png)
 
 **列表欄位說明：**
 
@@ -63,7 +63,7 @@ sidebar_position: 13
 
 點擊頁面右上角的「**+ New User**」按鈕，進入新增使用者頁面（編輯器皆有獨立網址，可書籤、F5 重新整理不會遺失頁面）。
 
-![新增使用者表單](/img/features/users/new-user.png)
+![新增使用者表單](/img/v0.94/features/users/new-user.png)
 
 **表單欄位說明：**
 
