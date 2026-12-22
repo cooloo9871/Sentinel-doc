@@ -38,6 +38,7 @@ DevSecOps 工程師與 Platform 團隊不需手寫 YAML 或逐一 kubectl 操作
 | Syslog | 將安全事件轉送至外部 Syslog 伺服器，支援 UDP / TCP |
 | Event Sources | 即時顯示 Tetragon 各節點與 Hubble Relay 的事件串流健康狀態，避免「看似監控中、實際收不到事件」；同時列出 Trivy Operator 是否持續產出報告 |
 | User 管理 | 提供使用者帳號建立、角色指派與 JWT 驗證管理功能，含首次登入強制改密碼與登入速率限制 |
+| Active Directory | 以 Active Directory 帳號經由 LDAPS 登入，角色可授予單一帳號或 Active Directory 群組 |
 | Audit Log | 記錄每一筆透過 K8s Sentinel 執行的操作（誰、何時、對誰、結果），支援篩選與 CSV 匯出 |
 | Event Retention | 設定安全事件的最大保留筆數與 TTL，控制資料庫使用空間 |
 

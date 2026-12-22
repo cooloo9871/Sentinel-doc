@@ -31,7 +31,7 @@ sidebar_position: 14
 | **Events** | Security Events、Admission Events、Event Sources |
 | **Vulnerabilities** | Workloads、Registries |
 | **Notifications** | Alerts、Syslog |
-| **System** | Users、Roles、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Internal Networks、Session Timeout |
+| **System** | Users、Roles、Active Directory、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Internal Networks、Session Timeout |
 
 | 等級 | 說明 |
 |---|---|
@@ -90,7 +90,7 @@ Viewer 看不到 Alerts、Syslog 與 Settings 的頁面，API 也不能直接讀
 - **建立帳號時**：在 New User 表單的 **Role** 下拉選單選擇
 - **既有帳號**：在使用者列表點擊該帳號的「**Access**」，於 **Role** 選擇新的角色後按「**Save**」，立即生效
 
-詳見 [使用者管理](./users.md)。
+詳見 [管理使用者帳號](./users.md)。
 
 :::caution[一定會保留一個完整的 Admin]
 叢集中最後一個「角色為 Admin 且存取整個叢集」的帳號，不能被刪除、不能改成其他角色，也不能被限制在部分 Namespace。

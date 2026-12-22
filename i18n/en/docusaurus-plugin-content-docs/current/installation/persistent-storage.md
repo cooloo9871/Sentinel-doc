@@ -16,7 +16,8 @@ K8s Sentinel's data directory, `/data/sentinel`, must be on a PersistentVolume. 
 
 An `emptyDir` lives and dies with the Pod. A restart, a reschedule or an upgrade wipes all of the following:
 
-- User accounts and passwords (back to the default `admin` / `admin`)
+- User accounts and passwords (back to the default `admin` / `admin`), the Active Directory accounts given access included
+- The connection settings and group access of [Active Directory](../features/active-directory.md) (`directory.json`)
 - Alert rules and Syslog forwarding configs
 - Custom Templates
 - Security Events / Admission Events history
@@ -91,7 +92,7 @@ spec:
 The Deployment rolls out a new Pod with the volume mounted. The `tmp` volume holds temporary files only and stays an `emptyDir`.
 
 :::caution[When upgrading]
-Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#upgrading-to-v094):
+Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#upgrading-to-v095):
 
 ```yaml
       volumes:

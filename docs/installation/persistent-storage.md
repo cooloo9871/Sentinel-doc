@@ -16,7 +16,8 @@ K8s Sentinel 的資料目錄 `/data/sentinel` 必須掛載 PersistentVolume。�
 
 `emptyDir` 的生命週期跟著 Pod 走，Pod 重啟、被重新調度或升級時，以下資料會全部歸零：
 
-- 使用者帳號與密碼（回到預設 `admin` / `admin`）
+- 使用者帳號與密碼（回到預設 `admin` / `admin`），包含已授權的 Active Directory 帳號
+- [Active Directory](../features/active-directory.md) 的連線設定與群組授權（`directory.json`）
 - Alerts 告警規則與 Syslog 轉送設定
 - 自訂 Templates
 - Security Events / Admission Events 歷史事件
@@ -91,7 +92,7 @@ spec:
 Deployment 會自動滾動重啟 Pod 並掛上新的儲存卷。`tmp` volume 只存放暫存檔，維持 `emptyDir`。
 
 :::caution[升級時]
-重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#升級到-v094)：
+重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#升級到-v095)：
 
 ```yaml
       volumes:
