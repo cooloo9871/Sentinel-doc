@@ -10,7 +10,7 @@ The "**Notifications → Audit Log**" page lists every write operation performed
 
 Viewing the page takes View on System, see [Roles and Permissions](./roles.md). The built-in Viewer and accounts limited to namespaces do not see the menu item.
 
-![Audit Log page](/img/features/audit/list.png)
+![The Audit Log page, where records of Active Directory accounts carry the AD badge and their sign-ins read Sign in (Active Directory)](/img/features/audit/list.png)
 
 ## What Is Recorded
 

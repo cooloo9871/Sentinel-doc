@@ -113,6 +113,8 @@ kubectl -n sentinel-system logs deployment/sentinel | grep 'auth: Active Directo
 This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.
 ```
 
+![登入畫面顯示這個 Active Directory 帳號沒有被授權的訊息](/img/features/active-directory/sign-in-no-access.png)
+
 帳號與密碼正確，但該帳號在 Users 頁面沒有自己的角色，也不屬於 **Group access** 中的任何群組。
 
 依 [授權 Active Directory 帳號與群組](./active-directory-access.md) 授權該帳號或它所屬的群組。要確認一個帳號屬於哪些群組，在「**Test**」的 **Username (optional)** 填入它的名稱。

@@ -18,7 +18,7 @@ title: Active Directory 設定參考
 | **Certificate name (optional)** | 驗證伺服器憑證時使用的名稱。Server URL 中的主機是 IP 位址，或與憑證上的名稱不同時填寫 |
 | **CA certificate (PEM)** | 簽發網域控制站憑證的 CA 憑證，PEM 格式。伺服器的憑證一律會被驗證，沒有關閉驗證的選項。留空時以 K8s Sentinel 容器內的系統根憑證驗證 |
 | **Bind account** | K8s Sentinel 用來讀取目錄的帳號，例如 `svc-sentinel@example.com`。一般的網域帳號，不需要特殊權限 |
-| **Bind password** | Bind 帳號的密碼。儲存後不會再顯示，欄位改為顯示提示文字 `Saved. Leave empty to keep it.`；留空儲存時沿用已儲存的密碼 |
+| **Bind password** | Bind 帳號的密碼。儲存後不會再顯示，欄位改為顯示提示文字 `Saved. Leave empty to keep it.`；留空儲存時沿用已儲存的密碼。已儲存的密碼無法從畫面上清除：停用 Active Directory 登入並清空其他欄位後，留空仍然保留它；輸入另一個值則取代它 |
 | **Base DN** | 搜尋帳號與群組的起點，例如 `DC=example,DC=com`。搜尋涵蓋它之下的整個子樹 |
 
 連線行為：
@@ -39,11 +39,11 @@ title: Active Directory 設定參考
 |---|---|
 | **AD group (name or DN)** | 群組的名稱或 DN，必填 |
 | **Role** | 成員取得的角色：`admin`、`viewer` 或自訂角色。新增一列時為 `viewer` |
-| **Namespaces (empty: whole cluster)** | 成員可存取的 Namespace，以逗號分隔。留空表示整個叢集 |
+| **Namespaces** | 成員可存取的 Namespace，以逗號分隔。留空表示整個叢集，欄位顯示 `Whole cluster` |
 | 上、下箭頭 | 調整該列的順序 |
 | 垃圾桶 | 移除該列 |
 
-沒有任何一列時，頁面顯示 `No groups. Only accounts added on the Users page can sign in.`。
+沒有任何一列時，頁面顯示 `No groups.`，只有在 Users 頁面加入的帳號可以登入。
 
 ### 群組名稱的比對
 

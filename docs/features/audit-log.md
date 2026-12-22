@@ -10,7 +10,7 @@ sidebar_position: 19
 
 查看這個頁面需要 System 的 View 權限，見 [角色與權限](./roles.md)。內建的 Viewer 與被限制在部分 Namespace 的帳號看不到這個選單項目。
 
-![Audit Log 頁面](/img/features/audit/list.png)
+![Audit Log 頁面，Active Directory 帳號的紀錄帶有 AD 標記，登入列為 Sign in (Active Directory)](/img/features/audit/list.png)
 
 ## 記錄的內容
 

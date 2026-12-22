@@ -34,7 +34,7 @@ Complete the following in order:
 Upgrading from v0.94.23 needs only the new K8s Sentinel image. There is no data migration, no manifest change, and no new image or pod:
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.0
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.1
 ```
 
 A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.94.23's except for K8s Sentinel's own tag.

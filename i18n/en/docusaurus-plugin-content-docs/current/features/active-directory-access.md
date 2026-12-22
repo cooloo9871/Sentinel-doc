@@ -18,7 +18,7 @@ The members of the group, members of nested groups included, sign in with the ro
 1. Open "**Settings → Active Directory**" and click "**+ Add Group**" in the **Group access** card.
 2. Enter the group's name in **AD group (name or DN)**, for example `Platform-Admins`.
 3. Choose the role in **Role**. The default is `viewer`.
-4. To limit the members to some namespaces, enter the namespace names in **Namespaces (empty: whole cluster)**, separated by commas. Empty means the whole cluster.
+4. To limit the members to some namespaces, enter the namespace names in **Namespaces**, separated by commas. Empty means the whole cluster, and the field shows `Whole cluster`.
 5. With several rows, order them with the up and down arrows at the right of each row. For an account in several groups, the first matching row from the top applies.
 6. In the **Test** card, enter the name of a member of the group in **Username (optional)** and click "**Test**". The last line of the result shows the role and scope the account would get, for example:
 
@@ -27,6 +27,12 @@ The members of the group, members of nested groups included, sign in with the ro
    ```
 
 7. Click "**Save**".
+
+![The Active Directory page under Settings, with Connection filled in and two rows under Group access, Platform-Admins and Platform-Viewers](/img/features/active-directory/settings.png)
+
+The test result of step 6:
+
+![The Test card listing the groups of the account bob, and the viewer role and two namespaces its groups give it](/img/features/active-directory/test.png)
 
 A member of the group appears in the list under "**Settings → Users**" after its first sign-in, with the **AD** and **By group** badges.
 
@@ -37,6 +43,8 @@ A member of the group appears in the list under "**Settings → Users**" after i
 3. Enter the account's logon name in **Active Directory username**, for example `alice`.
 4. Choose the role in **Role**, and `Whole cluster` or `Selected namespaces` under **Access**.
 5. Click "**Add**".
+
+![The New User form with Active Directory chosen under Account and carol entered as the Active Directory username](/img/features/users/new-user-ad.png)
 
 K8s Sentinel looks the name up in Active Directory first and adds the account only when it is found. It creates and changes nothing in Active Directory, and it does not keep the account's password. When the account is added it shows `Active Directory user "alice" added.`, and the account is in the list with the **AD** badge.
 

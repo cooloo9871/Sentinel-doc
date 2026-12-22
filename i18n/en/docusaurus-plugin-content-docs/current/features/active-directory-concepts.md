@@ -69,6 +69,7 @@ Local accounts stay, and they are tried first. Two things follow:
 - **Account states show only the general message.** An account whose password has expired or must be changed, or that is locked out, sees `Invalid username or password`; the reason is in K8s Sentinel's log, see [Account States and Sign-In Results](./active-directory-reference.md#account-states-and-sign-in-results). Passwords are changed in Active Directory, not in K8s Sentinel
 - **Active Directory itself refuses to sign in an account that is in more than about a thousand groups.**
 - **The settings are kept in `directory.json` in the data directory.** With the default `emptyDir`, the settings and the accounts are lost when the pod is replaced; keeping them takes a PersistentVolume, see [Persistent Storage (PV / PVC)](../installation/persistent-storage.md)
+- **The saved bind password cannot be emptied from the UI.** Leaving the field empty keeps it, also after Active Directory sign-in is switched off and the other fields are cleared. Typing another value replaces it
 - **Sign-in attempts are limited per source address.** This is the same as for local accounts. Many people signing in at the same moment from one address (a shared proxy, for example) can be told to try again in a minute
 
 ## What Was Tested

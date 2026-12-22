@@ -113,6 +113,8 @@ The sign-in form shows:
 This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.
 ```
 
+![The sign-in form showing the message that this Active Directory account has not been given access](/img/features/active-directory/sign-in-no-access.png)
+
 The name and password are right, but the account has no role of its own on the Users page and is in no group listed under **Group access**.
 
 Give the account or one of its groups access as described in [Giving Active Directory Accounts and Groups Access](./active-directory-access.md). To see which groups an account is in, enter its name in **Username (optional)** of "**Test**".

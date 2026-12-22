@@ -69,6 +69,7 @@ flowchart TD
 - **帳號狀態只顯示一般訊息。** 密碼已到期、須變更密碼或被鎖定的帳號，看到的都是 `Invalid username or password`，原因在 K8s Sentinel 的 log，見 [帳號狀態與登入結果](./active-directory-reference.md#帳號狀態與登入結果)。密碼在 Active Directory 變更，不在 K8s Sentinel
 - **Active Directory 本身會拒絕所屬群組超過大約一千個的帳號登入。**
 - **設定存放在資料目錄的 `directory.json`。** 使用預設的 `emptyDir` 時，Pod 被取代後設定與帳號都會消失，保留它們需要 PersistentVolume，見 [設定永久儲存（PV / PVC）](../installation/persistent-storage.md)
+- **已儲存的 Bind 密碼無法從畫面上清除。** 欄位留空會保留它，停用 Active Directory 登入並清空其他欄位之後也一樣。輸入另一個值會取代它
 - **登入嘗試依來源位址限流。** 這與本機帳號相同。許多人從同一個位址（例如共用的 proxy）在同一時間登入時，可能被要求一分鐘後再試
 
 ## 測試範圍
