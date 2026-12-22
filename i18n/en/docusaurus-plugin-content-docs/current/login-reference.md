@@ -63,15 +63,25 @@ The source IP for rate limiting and audit records is taken from the connection i
 
 When K8s Sentinel runs behind a proxy or Ingress that sets `X-Forwarded-For`, set the environment variable `TRUST_PROXY_HEADERS=true` on the Sentinel container so that the source IP is the real client's.
 
-## Opening Through Rancher or the Kubernetes API Server
+## Opening Through Rancher
 
-K8s Sentinel can be opened through Rancher or through the Kubernetes API server's service proxy. The Service stays a ClusterIP and no setting is needed.
+K8s Sentinel can be opened through Rancher, which passes it on through the Kubernetes API server's service proxy. The Service stays the ClusterIP (port 80) it was installed as, and no setting is needed. The steps are in [Opening K8s Sentinel Through Rancher](./login.md#opening-k8s-sentinel-through-rancher).
 
-The address through Rancher:
+Under "**Service Discovery > Services**" in Rancher, the link in the **Target** column of the `sentinel` row opens this address:
 
 ```text
 https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/sentinel-system/services/http:sentinel:80/proxy/
 ```
+
+| Item | Description |
+|---|---|
+| `<rancher>` | Rancher's address |
+| `<cluster-id>` | The cluster's id in Rancher: the part in the address of the cluster's pages, `/dashboard/c/<cluster-id>/...` |
+| Text of the link in the **Target** column | The Service's cluster IP and port |
+| Namespace filter | The namespace filter at the top of the page must include `sentinel-system` for the `sentinel` row to be listed |
+| When the Service was changed to a NodePort | The link in the **Target** column is the node port and goes to the node itself, not through Rancher. The address above still works |
+
+This is what Rancher 2.13 shows.
 
 - Opened this way, you sign in to Rancher first and to K8s Sentinel second
 - Local accounts and Active Directory accounts both sign in this way, with no extra setting
