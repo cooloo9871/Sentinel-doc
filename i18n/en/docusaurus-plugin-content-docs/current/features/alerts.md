@@ -1,85 +1,56 @@
 ---
 id: alerts
-title: Alerts
+title: Setting Up Alerts
 sidebar_position: 14
 ---
 
-# Alerts
+# Setting Up Alerts
 
-## About This Feature
+This page shows how to create, test, edit, disable and delete webhook alert rules under "**Settings → Alerts**". When a Security Event or an Admission Event matches a rule, K8s Sentinel sends a message in Slack format to the rule's webhook URL with an HTTP POST. The list columns, form fields, the way alerts are sent and the supported platforms are in the [Alerts Reference](./alerts-reference.md).
 
-The Alerts page lets you configure **webhook alert rules** that trigger when Security Events or Admission Events match specified conditions. K8s Sentinel sends an HTTP POST to the configured webhook URL. The message is in **Slack format**, so it works directly with a Slack Incoming Webhook or any service that accepts the Slack format.
+The steps below take Manage on Notifications.
 
----
+![The Alerts page, rules in a table with Test, Edit, Disable and Delete on each row](/img/features/alerts/overview.png)
 
-## Viewing Alert Rules
+## Creating an Alert Rule
 
-Navigate to **"Settings → Alerts"** to see all configured alert rules.
+1. Open "**Settings → Alerts**" and click "**+ New Rule**" at the top right.
+2. Fill in **Name**.
+3. In **Webhook URL**, enter the webhook endpoint that receives the alerts, starting with `http://` or `https://`, for example `https://alerts.example.com/hooks/critical`. To send to Discord, add `/slack` to the end of the Discord webhook URL.
+4. Under **Event type**, tick `Security Events`, `Admission Events`, at least one.
+5. Under **Severity**, tick `Warning`, `Critical`, at least one.
+6. To cover only some namespaces, enter their names in **Namespaces (comma-separated)**, separated by commas. While empty the field shows `All namespaces`, which means every namespace.
+7. To cover only some policies, enter their names in **Policies (comma-separated)**, separated by commas. While empty the field shows `All policies`, which means every policy.
+8. In **Cooldown (minutes)**, enter the shortest time between two alerts of the same rule, in minutes.
+9. Click "**Save**" at the bottom right of the form.
 
-![Alerts page](/img/features/alerts/overview.png)
+![The New Alert Rule form](/img/features/alerts/new-rule.png)
 
-A rule whose messages did not reach their destination since K8s Sentinel started is marked **N not delivered** (N is the count), with the last error and its time on hover. The causes are a webhook that answered an error, a webhook that could not be reached, or more alerts than could be sent. The webhook URL is never part of the error shown.
+When the rule is saved the page shows `Alert rule created.` and returns to the list. When the server refuses the rule, the page shows the reason and the form stays open.
 
-| Color | Meaning |
-|---|---|
-| Red | The last message sent failed too |
-| Amber | A message has got through since the failure |
+## Testing an Alert Rule
 
-Alerts and Syslog need the Notifications permission, which the built-in Viewer does not have, see [Roles and Permissions](./roles.md). An account with View only, and the log, see only the **host** of a webhook URL; the full URL (including any token in it) is shown to accounts with Manage.
+Click "**Test**" on the rule's row in the list. K8s Sentinel sends a test message to the rule's webhook URL at once. When it is delivered the page shows:
 
----
+```text
+Test payload sent successfully.
+```
 
-## Creating a New Alert Rule
+When it fails the page shows the error.
 
-Click **"+ New Rule"** in the top-right corner to open the rule creation page.
+## Editing an Alert Rule
 
-![New alert rule form](/img/features/alerts/new-rule.png)
+1. Click "**Edit**" on the rule's row in the list.
+2. Change the fields.
+3. Click "**Save**".
 
-**Form fields:**
+When the rule is saved the page shows `Alert rule updated.`
 
-| Field | Required | Description |
-|---|---|---|
-| **Name** | ✅ | Display name for this alert rule |
-| **Cooldown (minutes)** | ✅ | Minimum interval between triggers for this rule - prevents alert storms; default is 5 minutes |
-| **Webhook URL** | ✅ | The webhook endpoint to POST to (e.g., a Slack Incoming Webhook URL). It must start with `http://` or `https://` and name a host |
-| **Event Type** | ✅ | Check at least one event source to monitor: `Security Events`, `Admission Events`, or both |
-| **Severity** | ✅ | Check at least one severity level to trigger on: `warning`, `critical`, or both |
-| **Namespaces** | - | Comma-separated Namespace names to watch; leave empty to watch all Namespaces |
-| **Policies** | - | Comma-separated Policy names to watch; leave empty to watch all Policies |
+## Disabling and Enabling an Alert Rule
 
-Click **"Save"** to activate the rule. It stays disabled while a required field is empty. The server checks the rule as well, and the page shows the reason when it is refused, for example `webhook URL must start with http:// or https:// and name a host`.
+Click "**Disable**" on the rule's row in the list. The **Status** column reads `Disabled` and the rule sends no more alerts. Click "**Enable**" to turn it back on.
 
-A rule saved earlier that does not meet these conditions has to be edited before it can be switched on or off.
+## Deleting an Alert Rule
 
----
-
-## How Alerting Works
-
-When a new security event arrives and matches a rule's conditions, the backend:
-
-1. Checks whether the event's Namespace, Policy name, and severity match the rule
-2. Verifies the rule is not within its cooldown period
-3. Constructs an alert payload and sends it via HTTP POST to the webhook URL
-
-**Throttling and retries:** all event-driven alerts (Security and Admission) go through a bounded queue to a **single sender**, which:
-
-- Paces each webhook to about **one message per second**, so a burst of events does not become a burst of concurrent POSTs that trips the receiver's rate limit
-- On **HTTP 429**, honours `Retry-After` with bounded backoff and retries a few times; **5xx** responses (usually transient) are also retried; plain 4xx (e.g. a deleted webhook) is not
-- Drops with a log entry when the queue is full instead of growing memory without bound
-- The manual "**Test**" button bypasses the queue and posts synchronously, so the UI gets an immediate success/failure result
-
-:::note[Slack rate limits are per app]
-Two rules pointing at different webhook URLs of the same Slack app share one quota. If the app is already inside a rate-limit window from earlier bursts, let it subside first.
-:::
-
----
-
-## Supported Platforms
-
-The alert payload K8s Sentinel sends is in **Slack format**. Platform support is as follows:
-
-| Platform | Supported | Notes |
-|---|---|---|
-| **Slack** | ✅ | Use a Slack Incoming Webhook URL |
-| **Discord** | ✅ | Append `/slack` to the Discord Webhook URL and Discord accepts the Slack-format payload |
-| **Microsoft Teams** | ❌ | Not supported: Teams requires its own card format and cannot interpret a Slack-format payload |
+1. Click "**Delete**" on the rule's row in the list.
+2. Click "**Delete**" in the confirmation dialog.

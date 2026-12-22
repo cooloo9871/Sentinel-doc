@@ -16,7 +16,7 @@ The Alerts page lets you configure **webhook alert rules** that trigger when Sec
 
 Navigate to **"Settings → Alerts"** to see all configured alert rules.
 
-![Alerts page](/img/features/alerts/overview.png)
+![Alerts page](/img/v0.94/features/alerts/overview.png)
 
 A rule whose messages did not reach their destination since K8s Sentinel started is marked **N not delivered** (N is the count), with the last error and its time on hover. The causes are a webhook that answered an error, a webhook that could not be reached, or more alerts than could be sent. The webhook URL is never part of the error shown.
 
@@ -33,7 +33,7 @@ Alerts and Syslog need the Notifications permission, which the built-in Viewer d
 
 Click **"+ New Rule"** in the top-right corner to open the rule creation page.
 
-![New alert rule form](/img/features/alerts/new-rule.png)
+![New alert rule form](/img/v0.94/features/alerts/new-rule.png)
 
 **Form fields:**
 

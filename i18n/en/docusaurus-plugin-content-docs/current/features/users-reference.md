@@ -20,15 +20,24 @@ Both kinds keep their session with a JWT, and both are stored in `users.json` in
 
 ## User List
 
-| Item | Description |
+Each account is a row of the table.
+
+| Column | Content |
 |---|---|
-| Username | The account's sign-in name. For an Active Directory account, its logon name in lower case |
-| Role badge | The account's role: the built-in `Admin` or `Viewer`, or a custom role, see [Roles and Permissions](./roles.md) |
-| **AD** badge | The account signs in through Active Directory |
-| **By group** badge | The role of this Active Directory account comes from a group that was given access. After a change with "Access" the role is the account's own and the badge is gone |
-| **You** badge | The account that is signed in |
-| Namespace badges | The namespaces an account is limited to, when it is |
-| Created date | The date the account was made |
+| **Name** | The account's sign-in name. For an Active Directory account, its logon name in lower case. The badges below may follow the name |
+| **Role** | The account's role: the built-in `Admin` or `Viewer`, or a custom role, see [Roles and Permissions Reference](./roles.md) |
+| **Access** | The scope the account reaches. `Whole cluster` when it is not limited; the namespaces when it is limited to some |
+| **Created** | The date the account was made |
+| **Actions** | What can be done to the account, see below |
+
+| Badge | Meaning |
+|---|---|
+| **AD** | The account signs in through Active Directory |
+| **By group** | The role of this Active Directory account comes from a group that was given access. After a change with "Access" the role is the account's own and the badge is gone |
+| **You** | The account that is signed in |
+
+| Action | Description |
+|---|---|
 | **Change Password** | Changes the account's password. The dialog is titled `Change Password: <account name>`. An Active Directory account does not have this button |
 | **Access** | Changes the account's role and the scope it reaches. Your own account does not have this button |
 | **Delete** | Deletes the account. Your own account does not have this button |
@@ -88,8 +97,8 @@ These apply to local accounts.
 
 | Setting | Description |
 |---|---|
-| **Timeout (seconds)** | How long a JWT token is valid, in seconds. The default is `3600` (1 hour) |
+| **Timeout (seconds)** | How long a JWT token is valid, in seconds. It must be a positive whole number. The default is `3600` (1 hour) |
 
-- A change applies from the next sign-in; sessions that are already open are not affected
+- When it is saved the page shows `Session timeout updated. Takes effect on next login.` A change applies from the next sign-in; sessions that are already open are not affected
 - When an account is deleted or its password changes, its open sessions end at once and return to the sign-in page
 - The role and namespaces are read from the account as it is now, not from what the token records

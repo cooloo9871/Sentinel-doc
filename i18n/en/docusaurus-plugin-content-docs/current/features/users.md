@@ -10,7 +10,7 @@ This page shows how to create a local account, change passwords, change an accou
 
 Creating and deleting accounts, changing roles and resetting someone else's password take Manage on System. What the fields and badges on the page mean is in the [Users Page Reference](./users-reference.md).
 
-![The Users list, with local accounts and Active Directory accounts carrying the AD and By group badges](/img/features/users/list.png)
+![The Users list, with the columns Name, Role, Access, Created and Actions, holding local accounts and Active Directory accounts that carry the AD and By group badges](/img/features/users/list.png)
 
 ## Creating a Local Account
 
@@ -68,6 +68,12 @@ The sessions the account has open end at once and return to the sign-in page.
 ## Setting the Session Timeout
 
 1. In the **Session Timeout** card at the bottom of the page, enter the number of seconds in **Timeout (seconds)**.
-2. Click "**Save**".
+2. Click "**Save**" at the bottom right of the card.
+
+When it is saved the page shows:
+
+```text
+Session timeout updated. Takes effect on next login.
+```
 
 The new timeout applies from the next sign-in. Sessions that are already open are not affected.

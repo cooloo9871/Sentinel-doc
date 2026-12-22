@@ -1,20 +1,18 @@
 ---
 id: roles
-title: Roles and Permissions
+title: Roles and Permissions Reference
 sidebar_position: 14
 ---
 
-# Roles and Permissions
+# Roles and Permissions Reference
 
-## Overview
+The areas, levels, built-in roles, form fields and rules of roles. For the steps to create, edit, delete and assign a role, see [Managing Roles](./roles-manage.md).
 
-What an account may do is decided by its **role**. A role grants each of eight parts of the product separately, at **None**, **View** or **Manage**, so you can make a role that only views events, or one that manages Network Policy and views events, instead of choosing between Admin and Viewer only.
+Each account has one role. A role grants each of eight areas of the product separately, at **None**, **View** or **Manage**. **Admin** and **Viewer** are built in; other roles are made under "**Settings → Roles**".
 
-- **Admin** and **Viewer** are built in and keep their meaning, so existing accounts need no change
-- Other roles are made under **Settings → Roles**
-- An account has one role, which can be changed in the **Access** dialog under **Settings → Users**
+Viewing the Roles page takes View on System. Creating, editing and deleting roles, and changing an account's role, take Manage on System.
 
-![Roles list](/img/features/roles/list.png)
+![The Roles list, with the columns Name, Permissions, Accounts and Actions](/img/features/roles/list.png)
 
 ---
 
@@ -60,41 +58,40 @@ No page shows Alerts, Syslog or Settings to a Viewer, and the API refuses them t
 
 ---
 
-## Creating a Role
+## Roles List
 
-Under **Settings → Roles**, click **+ New Role**, enter a name, choose a level for each area and click **Create**.
+| Column | Content |
+|---|---|
+| **Name** | The role's name. A built-in role carries the **Built-in** badge |
+| **Permissions** | A summary of what the role grants |
+| **Accounts** | How many accounts have the role now |
+| **Actions** | **View** for a built-in role. **Edit** and **Delete** for a custom role |
 
-![New Role form](/img/features/roles/new-role.png)
+---
+
+## Role Form
+
+The form opened by "**+ New Role**" and by "**Edit**" has an address of its own.
+
+![The New Role form, with None, View or Manage chosen for each area](/img/features/roles/new-role.png)
 
 | Item | Description |
 |---|---|
-| **Name** | 1 to 40 letters, digits, spaces, `-` or `_`. Names are compared without regard to case and must not match an existing role (`admin` and `viewer` included). **It cannot be changed afterwards**, because accounts refer to a role by name |
-| **Level per area** | Every area starts at None |
+| **Name** | 1 to 40 letters, digits, spaces, `-` or `_`. Names are compared without regard to case and must not match an existing role (`admin` and `viewer` included). It cannot be changed afterwards, because accounts refer to a role by name |
+| Level per area | Every area starts at None |
 
-:::warning[Manage on System amounts to every permission]
-Managing System includes giving any account any role, the holders of this role included. The form says so when Manage is chosen for System.
-:::
+Manage on System amounts to every permission: managing System includes giving any account any role, the holders of this role included. The form says so when Manage is chosen for System.
 
 ---
 
-## Editing and Deleting a Role
+## Rules for Roles
 
-- **Edit** in the list changes what a role grants. The change takes effect **at once**, in sessions already open too, with no need to sign in again
-- A role some account still has **cannot be deleted**: the message is `1 account has this role. Give them another role first.` Give those accounts another role first. The **Accounts** column shows how many accounts each role has
+- A change to what a role grants takes effect at once, in sessions already open too, with no need to sign in again
+- A built-in role cannot be edited or deleted
+- A role some account still has cannot be deleted. The message is `1 account has this role. Give them another role first.`, with the count as it is
+- A role that an Active Directory group is mapped to cannot be deleted, whether or not a member of the group has signed in yet. The message is `1 Active Directory group has this role. Give it another role first.`, and for several groups `2 Active Directory groups have this role. Give them another role first.`, with the count as it is
 - A role that no longer exists grants nothing to an account that still refers to it
-
----
-
-## Giving an Account a Role
-
-- **When creating the account**: choose it in the **Role** select of the New User form
-- **For an existing account**: click **Access** on the account's row, choose the role under **Role** and click **Save**. It takes effect at once
-
-See [Managing User Accounts](./users.md).
-
-:::caution[One full Admin always remains]
-The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces.
-:::
+- The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces
 
 ---
 
@@ -108,5 +105,4 @@ Notifications and System belong to the cluster and stay out of reach of a limite
 
 ## Storage
 
-- Roles made here are kept in `roles.json` in the data directory. Like the other settings, they need [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart
-- Creating, editing and deleting roles, and changing an account's role, need Manage on System
+Roles made here are kept in `roles.json` in the data directory and need [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.

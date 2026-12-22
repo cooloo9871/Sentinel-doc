@@ -133,7 +133,7 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 | 項目 | 說明 |
 |---|---|
 | **時間範圍與次數** | 最後一次出現在時間範圍開始之前的連線不會畫出來。次數以整點為單位保存，因此畫出來的連線，次數會包含時間範圍起點所在的那個小時裡較早發生的部分 |
-| **保留天數** | 在「**Settings → Event Retention → Network Topology**」設定，預設與上限都是 7 天，最少 1 天，見 [事件保留設定](./event-retention.md#network-topology-保留設定) |
+| **保留天數** | 在「**Settings → Event Retention**」的 **Network Topology** 區塊設定，預設與上限都是 7 天，最少 1 天，見 [Event Retention 參考](./event-retention-reference.md#network-topology) |
 | **儲存位置** | K8s Sentinel 資料目錄下的 `topology-history/`，每小時一個壓縮檔。使用預設的 `emptyDir` 時，Pod 被取代（包含升級）就會遺失，要保留數天的歷史需要 [PersistentVolume](../installation/persistent-storage.md) |
 | **大小** | 小型叢集每小時約數十 KB，隨互相連線的 Pod 數量以及 Pod 的建立與刪除而增加。每個小時最多記錄 50,000 組來源/目標，超過的新組合不再記錄 |
 

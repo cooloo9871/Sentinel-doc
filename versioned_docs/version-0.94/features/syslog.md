@@ -16,7 +16,7 @@ Syslog 頁面允許使用者設定將 Security Events 與 Admission Events 轉�
 
 進入「**Settings → Syslog**」頁面後，所有已設定的 Syslog 轉送規則會以列表形式呈現。
 
-![Syslog 頁面](/img/features/syslog/overview.png)
+![Syslog 頁面](/img/v0.94/features/syslog/overview.png)
 
 自 K8s Sentinel 啟動以來有訊息沒有送達的設定，會標示 **N not delivered**（N 為數量），滑鼠懸停可看到最後一次的錯誤與時間，例如 Syslog 伺服器拒絕連線。最近一次送出也失敗時為紅色，之後已有訊息成功送達時為琥珀色。
 
@@ -28,7 +28,7 @@ Syslog 頁面允許使用者設定將 Security Events 與 Admission Events 轉�
 
 點擊頁面右上角的「**+ New Config**」按鈕，進入 Syslog 設定建立頁面。
 
-![新增 Syslog 設定表單](/img/features/syslog/new-config.png)
+![新增 Syslog 設定表單](/img/v0.94/features/syslog/new-config.png)
 
 **表單欄位說明：**
 

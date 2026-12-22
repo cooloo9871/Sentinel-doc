@@ -34,7 +34,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 從 v0.94.23 升級只需要更新 K8s Sentinel 的 Image。沒有資料移轉，manifest 沒有變更，也沒有新增 Image 或 Pod：
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.4
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.5
 ```
 
 離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.94.23 相同。
@@ -46,6 +46,9 @@ kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo
 - **可以用 Active Directory 帳號登入**。這項功能在「Settings → Active Directory」完成設定之前是關閉的，見 [連接 Active Directory](../features/active-directory.md)。K8s Sentinel 的 Pod 必須能連到網域控制站的 TCP 636
 - **Users 頁面與 Audit Log 會標示來自 Active Directory 的帳號**，Audit Log 匯出的 CSV 多了 `Account` 欄，見 [Users 頁面參考](../features/users-reference.md) 與 [Audit Log 參考](../features/audit-log.md)
 - **側邊欄的 Notifications 群組改名為 Events**，包含 Security Events 與 Admission Events。Audit Log 移到 Settings，排在 Active Directory 之後。各頁面的網址不變。角色的權限範圍 Notifications（Alerts、Syslog）名稱不變，見 [角色與權限](../features/roles.md)
+- **Settings 的七個頁面改為相同的版面**：列表是表格，表單是一張卡片，儲存的按鈕在右下方。Users、Alerts 與 Syslog 的列表原本是卡片。各頁面的功能、網址與權限不變
+- **Event Retention 改為一個頁面與一個 Save**，原本是三個標籤頁各有一個 Save，見 [設定事件保留](../features/event-retention.md)
+- **Active Directory 群組對應到的角色不能刪除**，見 [角色與權限參考](../features/roles.md#角色的規則)
 - Active Directory 的設定存放在資料目錄的 `directory.json`。使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，保留它需要 [PersistentVolume](./persistent-storage.md)
 - 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
 

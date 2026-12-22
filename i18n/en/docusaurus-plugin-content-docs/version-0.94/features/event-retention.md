@@ -16,7 +16,7 @@ The Event Retention page lets administrators configure data retention policies f
 
 Navigate to **"Settings → Event Retention"** to access the retention configuration, which is divided into three tabs: **Security Events**, **Admission Events** and **Network Topology**.
 
-![Event Retention settings page](/img/features/retention/overview.png)
+![Event Retention settings page](/img/v0.94/features/retention/overview.png)
 
 ---
 
@@ -44,7 +44,7 @@ Switch to the **"Admission Events"** tab to configure retention for ValidatingAd
 
 The **Network Topology** tab sets how many days of [Network Topology history](./network-topology.md#looking-at-the-past) are kept.
 
-![Network Topology Retention](/img/features/retention/topology.png)
+![Network Topology Retention](/img/v0.94/features/retention/topology.png)
 
 | Setting | Description | Default | Range |
 |---|---|---|---|

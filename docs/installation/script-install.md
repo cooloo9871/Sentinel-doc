@@ -23,7 +23,7 @@ cd K8s_Sentinel
 git checkout <version>
 ```
 
-`<version>` 填入要安裝的版本標籤，例如 `v0.95.4`。
+`<version>` 填入要安裝的版本標籤，例如 `v0.95.5`。
 
 ---
 

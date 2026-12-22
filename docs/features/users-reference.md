@@ -20,15 +20,24 @@ K8s Sentinel 有兩種帳號：
 
 ## 使用者列表
 
-| 項目 | 說明 |
+每個帳號是表格中的一列。
+
+| 欄位 | 內容 |
 |---|---|
-| 使用者名稱 | 登入用的帳號名稱。Active Directory 帳號為它的登入名稱轉為小寫 |
-| 角色標記 | 帳號的角色：內建的 `Admin`、`Viewer`，或自訂角色，見 [角色與權限](./roles.md) |
-| **AD** 標記 | 這個帳號經由 Active Directory 登入 |
-| **By group** 標記 | 這個 Active Directory 帳號的角色來自群組的授權。以「Access」變更後，角色成為帳號自己的，標記消失 |
-| **You** 標記 | 目前登入的帳號 |
-| Namespace 標記 | 帳號被限制在指定 Namespace 時，顯示這些 Namespace |
-| 建立日期 | 帳號建立的日期 |
+| **Name** | 登入用的帳號名稱。Active Directory 帳號為它的登入名稱轉為小寫。名稱旁可能帶有下列標記 |
+| **Role** | 帳號的角色：內建的 `Admin`、`Viewer`，或自訂角色，見 [角色與權限參考](./roles.md) |
+| **Access** | 帳號可存取的範圍。沒有限制時為 `Whole cluster`，被限制在指定 Namespace 時列出這些 Namespace |
+| **Created** | 帳號建立的日期 |
+| **Actions** | 該帳號可以執行的操作，見下方 |
+
+| 標記 | 意義 |
+|---|---|
+| **AD** | 這個帳號經由 Active Directory 登入 |
+| **By group** | 這個 Active Directory 帳號的角色來自群組的授權。以「Access」變更後，角色成為帳號自己的，標記消失 |
+| **You** | 目前登入的帳號 |
+
+| 操作 | 說明 |
+|---|---|
 | **Change Password** | 變更該帳號的密碼。對話框的標題為 `Change Password: <帳號名稱>`。Active Directory 帳號沒有這個按鈕 |
 | **Access** | 變更該帳號的角色與可存取的範圍。自己的帳號沒有這個按鈕 |
 | **Delete** | 刪除該帳號。自己的帳號沒有這個按鈕 |
@@ -88,8 +97,8 @@ Account 為 `Local` 時按鈕為「**Create**」，為 `Active Directory` 時按
 
 | 設定項目 | 說明 |
 |---|---|
-| **Timeout (seconds)** | JWT Token 的有效時間，單位為秒，預設為 `3600`（1 小時） |
+| **Timeout (seconds)** | JWT Token 的有效時間，單位為秒，必須是正整數，預設為 `3600`（1 小時） |
 
-- 變更在下次登入後生效，目前已登入的 Session 不受影響
+- 儲存成功時顯示 `Session timeout updated. Takes effect on next login.`。變更在下次登入後生效，目前已登入的 Session 不受影響
 - 帳號被刪除或密碼變更時，該帳號既有的 Session 立即失效並回到登入頁
 - 角色與 Namespace 以帳號當下的設定為準，不是 token 內記載的內容

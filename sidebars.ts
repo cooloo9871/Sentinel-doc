@@ -108,6 +108,7 @@ const sidebars: SidebarsConfig = {
           items: [
             'features/users',
             'features/users-reference',
+            'features/roles-manage',
             'features/roles',
             'features/namespace-access',
             {
@@ -124,9 +125,13 @@ const sidebars: SidebarsConfig = {
             },
             'features/audit-log',
             'features/alerts',
+            'features/alerts-reference',
             'features/syslog',
+            'features/syslog-reference',
             'features/event-retention',
+            'features/event-retention-reference',
             'features/internal-networks',
+            'features/internal-networks-reference',
           ],
         },
       ],
