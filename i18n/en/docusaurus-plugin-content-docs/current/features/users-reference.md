@@ -29,7 +29,7 @@ Both kinds keep their session with a JWT, and both are stored in `users.json` in
 | **You** badge | The account that is signed in |
 | Namespace badges | The namespaces an account is limited to, when it is |
 | Created date | The date the account was made |
-| **Change Password** | Changes the account's password. An Active Directory account does not have this button |
+| **Change Password** | Changes the account's password. The dialog is titled `Change Password: <account name>`. An Active Directory account does not have this button |
 | **Access** | Changes the account's role and the scope it reaches. Your own account does not have this button |
 | **Delete** | Deletes the account. Your own account does not have this button |
 
@@ -49,6 +49,8 @@ The form "**+ New User**" opens has a URL of its own.
 The button is "**Create**" when Account is `Local` and "**Add**" when it is `Active Directory`.
 
 ## Access Dialog
+
+The dialog is titled `Access: <account name>`.
 
 | Field | Description |
 |---|---|

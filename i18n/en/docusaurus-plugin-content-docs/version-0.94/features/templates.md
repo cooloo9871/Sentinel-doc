@@ -39,7 +39,7 @@ The page shows the templates of the current tab as cards. The built-in templates
 | **Search by name...** | Searches by name |
 | **All scopes** | Filters by scope (cluster-wide or namespaced). The `kind` in the YAML decides it: `TracingPolicy` and `CiliumClusterwideNetworkPolicy` are cluster-wide, the others namespaced. An admission policy is always the cluster's, so that tab has no such filter |
 
-![The Network Policy tab with the built-in DNS Visibility template](/img/features/templates/network.png)
+![The Network Policy tab with the built-in DNS Visibility template](/img/v0.94/features/templates/network.png)
 
 The Network Policy tab has one built-in template, **DNS Visibility**: a `CiliumClusterwideNetworkPolicy` that makes every pod's DNS lookups known to Hubble, so the Network Topology can show the name asked for. It blocks nothing and needs Cilium 1.16 or later; to use it, see [What a DNS Lookup Shows](./network-topology.md#what-a-dns-lookup-shows).
 

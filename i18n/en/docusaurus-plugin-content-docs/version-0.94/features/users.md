@@ -46,7 +46,7 @@ The browser you are using stays signed in, and every other session of the accoun
 
 Click "**Change Password**" on an account row to open the dialog. This needs Manage on System:
 
-![Change Password dialog](/img/features/users/change-password.png)
+![Change Password dialog](/img/v0.94/features/users/change-password.png)
 
 ### Password Rules
 
@@ -91,7 +91,7 @@ You can also make roles of your own under **Settings → Roles**, granting each 
 
 Click **Access** on the account's row, choose the new role in the **Role** select and click **Save**. It takes effect at once, in sessions the account already has open too.
 
-![Access dialog](/img/features/users/access-dialog.png)
+![Access dialog](/img/v0.94/features/users/access-dialog.png)
 
 - Managing accounts (creating, deleting, changing roles, resetting passwords) needs Manage on System
 - The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces

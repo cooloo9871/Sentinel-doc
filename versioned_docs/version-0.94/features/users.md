@@ -46,7 +46,7 @@ sidebar_position: 13
 
 點擊帳號列的「**Change Password**」開啟變更密碼對話框，需要 System 的 Manage 權限：
 
-![Change Password 對話框](/img/features/users/change-password.png)
+![Change Password 對話框](/img/v0.94/features/users/change-password.png)
 
 ### 密碼安全規則
 
@@ -91,7 +91,7 @@ sidebar_position: 13
 
 在使用者列表點擊該帳號的「**Access**」，於 **Role** 下拉選單選擇新的角色後按「**Save**」。變更立即生效，包含該帳號已經開啟的 Session。
 
-![Access 對話框](/img/features/users/access-dialog.png)
+![Access 對話框](/img/v0.94/features/users/access-dialog.png)
 
 - 管理帳號（建立、刪除、變更角色、重設密碼）需要 System 的 Manage 權限
 - 最後一個「角色為 Admin 且存取整個叢集」的帳號不能被刪除、改成其他角色或限制在部分 Namespace

@@ -217,7 +217,7 @@ eff3881e1f2fc       c3994bc6961024...   3 seconds ago       Running   kube-apise
 
 ## 步驟七：驗證串接
 
-觸發一次 Admission Policy 違規（例如建立一個違反已綁定 Policy 的資源），數秒內事件會出現在 K8s Sentinel 的「**Notifications → Admission Events**」頁面。以頁面上的 **Source** 過濾器確認事件來源為 Audit Log，代表 Webhook 管線已正常運作。
+觸發一次 Admission Policy 違規（例如建立一個違反已綁定 Policy 的資源），數秒內事件會出現在 K8s Sentinel 的「**Events → Admission Events**」頁面。以頁面上的 **Source** 過濾器確認事件來源為 Audit Log，代表 Webhook 管線已正常運作。
 
 :::info
 事件未出現時，依序檢查：(1) `audit-webhook.yaml` 中的 ClusterIP 是否正確、(2) control plane 節點能否連通該 ClusterIP（`curl -s -o /dev/null -w "%{http_code}" http://<clusterip>/api/admission-events/webhook` 會回應 HTTP 狀態碼而不是連線錯誤）、(3) kube-apiserver log 中是否有 audit webhook 相關錯誤、(4) Token 是否一致，見「[Token 不一致時的排查](#token-不一致時的排查)」。

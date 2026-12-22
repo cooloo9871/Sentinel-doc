@@ -72,7 +72,7 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 1. Find the security event for the suspicious behavior and click the row to expand its detail panel
 2. Click the "**Quarantine this pod**" button at the bottom right of the panel
 
-![Quarantine button in a Security Event detail](/img/features/quarantine/event-quarantine.png)
+![Quarantine button in a Security Event detail](/img/v0.94/features/quarantine/event-quarantine.png)
 
 3. A confirmation dialog restates the impact: the Pod loses all network access; the container keeps running, so anything it serves stops
 

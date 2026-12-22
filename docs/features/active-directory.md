@@ -78,4 +78,12 @@ Active Directory settings saved. Active Directory accounts sign in again.
 
 ## 停用 Active Directory 登入
 
-取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號不受影響。
+取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
+
+## 刪除已儲存的 Bind 密碼
+
+1. 取消勾選「**Let Active Directory accounts sign in**」。
+2. 清空 **Bind account**。
+3. 按「**Save**」。
+
+重新整理頁面後，**Bind password** 欄位不再顯示 `Saved. Leave empty to keep it.`。之後要再啟用 Active Directory 登入，必須重新填入 **Bind account** 與 **Bind password**。
