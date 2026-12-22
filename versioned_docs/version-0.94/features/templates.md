@@ -39,7 +39,7 @@ sidebar_position: 7
 | **Search by name...** | 以名稱搜尋 |
 | **All scopes** | 依範圍篩選（叢集層級或 Namespace 層級），範圍由 YAML 的 `kind` 決定：`TracingPolicy` 與 `CiliumClusterwideNetworkPolicy` 為叢集層級，其餘為 Namespace 層級。Admission Policy 一律屬於整個叢集，該分頁沒有這個篩選器 |
 
-![Network Policy 分頁與內建的 DNS Visibility 範本](/img/features/templates/network.png)
+![Network Policy 分頁與內建的 DNS Visibility 範本](/img/v0.94/features/templates/network.png)
 
 Network Policy 分頁有一個內建範本 **DNS Visibility**：一條 `CiliumClusterwideNetworkPolicy`，讓 Hubble 得知每一個 Pod 的 DNS 查詢，Network Topology 因此能顯示查詢的名稱。它不會阻擋任何連線，需要 Cilium 1.16 以上，用法見 [DNS 查詢顯示的內容](./network-topology.md#dns-查詢顯示的內容)。
 

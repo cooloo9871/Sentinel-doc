@@ -72,7 +72,7 @@ Quarantine 的運作方式如下：
 1. 找到可疑行為對應的安全事件，點擊該列展開詳細資訊面板
 2. 點擊面板右下角的「**Quarantine this pod**」按鈕
 
-![Security Events 事件詳情中的 Quarantine 按鈕](/img/features/quarantine/event-quarantine.png)
+![Security Events 事件詳情中的 Quarantine 按鈕](/img/v0.94/features/quarantine/event-quarantine.png)
 
 3. 確認對話框會再次說明隔離的影響：該 Pod 將失去所有網路存取；容器持續運行，因此它對外提供的服務將中斷
 

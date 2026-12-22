@@ -217,7 +217,7 @@ A `CREATED` time of a few seconds ago confirms the restart was successful.
 
 ## Step 7: Verify the integration
 
-Trigger an Admission Policy violation (for example, create a resource that violates a bound policy). Within seconds the event appears on K8s Sentinel's "**Notifications → Admission Events**" page. Use the **Source** filter on that page to confirm events are arriving from the Audit Log, which shows the webhook pipeline is active.
+Trigger an Admission Policy violation (for example, create a resource that violates a bound policy). Within seconds the event appears on K8s Sentinel's "**Events → Admission Events**" page. Use the **Source** filter on that page to confirm events are arriving from the Audit Log, which shows the webhook pipeline is active.
 
 :::info
 If no events show up, check in order: (1) the ClusterIP in `audit-webhook.yaml` is correct; (2) the control plane nodes can reach that ClusterIP (`curl -s -o /dev/null -w "%{http_code}" http://<clusterip>/api/admission-events/webhook` returns an HTTP status code, not a connection error); (3) the kube-apiserver log for audit-webhook errors; (4) the tokens match, see "[When the Tokens Do Not Match](#when-the-tokens-do-not-match)".

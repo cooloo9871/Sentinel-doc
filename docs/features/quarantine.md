@@ -67,7 +67,7 @@ Quarantine 的運作方式如下：
 
 ## 隔離一個 Pod
 
-隔離操作有兩個入口：安全事件的詳細資訊，以及 Network Topology 上的 Pod。以下先說明從「**Notifications → Security Events**」頁面隔離。
+隔離操作有兩個入口：安全事件的詳細資訊，以及 Network Topology 上的 Pod。以下先說明從「**Events → Security Events**」頁面隔離。
 
 1. 找到可疑行為對應的安全事件，點擊該列展開詳細資訊面板
 2. 點擊面板右下角的「**Quarantine this pod**」按鈕

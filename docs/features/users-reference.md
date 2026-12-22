@@ -29,7 +29,7 @@ K8s Sentinel 有兩種帳號：
 | **You** 標記 | 目前登入的帳號 |
 | Namespace 標記 | 帳號被限制在指定 Namespace 時，顯示這些 Namespace |
 | 建立日期 | 帳號建立的日期 |
-| **Change Password** | 變更該帳號的密碼。Active Directory 帳號沒有這個按鈕 |
+| **Change Password** | 變更該帳號的密碼。對話框的標題為 `Change Password: <帳號名稱>`。Active Directory 帳號沒有這個按鈕 |
 | **Access** | 變更該帳號的角色與可存取的範圍。自己的帳號沒有這個按鈕 |
 | **Delete** | 刪除該帳號。自己的帳號沒有這個按鈕 |
 
@@ -49,6 +49,8 @@ K8s Sentinel 有兩種帳號：
 Account 為 `Local` 時按鈕為「**Create**」，為 `Active Directory` 時按鈕為「**Add**」。
 
 ## Access 對話框
+
+對話框的標題為 `Access: <帳號名稱>`。
 
 | 欄位 | 說明 |
 |---|---|

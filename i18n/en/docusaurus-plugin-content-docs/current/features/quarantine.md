@@ -67,7 +67,7 @@ A pod an administrator created directly (not through a Deployment or another con
 
 ## Quarantining a Pod
 
-There are two ways in: the detail of a Security Event, and a pod on the Network Topology. Quarantining from the "**Notifications → Security Events**" page comes first.
+There are two ways in: the detail of a Security Event, and a pod on the Network Topology. Quarantining from the "**Events → Security Events**" page comes first.
 
 1. Find the security event for the suspicious behavior and click the row to expand its detail panel
 2. Click the "**Quarantine this pod**" button at the bottom right of the panel

@@ -78,4 +78,12 @@ Every save makes all Active Directory accounts sign in again. Accounts that got 
 
 ## Switching Active Directory Sign-In Off
 
-Untick "**Let Active Directory accounts sign in**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts are not affected.
+Untick "**Let Active Directory accounts sign in**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts are not affected. The fields and the saved bind password are kept.
+
+## Deleting the Saved Bind Password
+
+1. Untick "**Let Active Directory accounts sign in**".
+2. Clear **Bind account**.
+3. Click "**Save**".
+
+After a reload, **Bind password** no longer shows `Saved. Leave empty to keep it.`. To switch Active Directory sign-in on again, fill in **Bind account** and **Bind password** again.

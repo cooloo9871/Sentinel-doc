@@ -30,7 +30,7 @@ Under **Settings → Users**, click **+ New User**, choose **Selected namespaces
 
 In the user list, click **Access** on the account, choose **Whole cluster** or **Selected namespaces**, then **Save**.
 
-![Access dialog](/img/features/users/access-dialog.png)
+![Access dialog](/img/v0.94/features/users/access-dialog.png)
 
 - The change **takes effect at once**, including in a session the account already has open; no new login is needed
 - A limited account's namespaces are shown as badges beside its name in the user list
