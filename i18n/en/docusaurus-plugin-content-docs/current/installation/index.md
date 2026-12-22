@@ -34,7 +34,7 @@ Complete the following in order:
 Upgrading from v0.94.23 needs only the new K8s Sentinel image. There is no data migration, no manifest change, and no new image or pod:
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.4
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.5
 ```
 
 A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.94.23's except for K8s Sentinel's own tag.
@@ -46,6 +46,9 @@ What changed in this release:
 - **People can sign in with Active Directory accounts.** It is off until it is set up under "Settings → Active Directory", see [Connecting to Active Directory](../features/active-directory.md). The K8s Sentinel pod has to reach the domain controller on TCP 636
 - **The Users page and the Audit Log mark accounts from Active Directory**, and the Audit Log's CSV has a new `Account` column, see [Users Page Reference](../features/users-reference.md) and [Audit Log Reference](../features/audit-log.md)
 - **The sidebar group Notifications is renamed Events** and holds Security Events and Admission Events. Audit Log moves to Settings, after Active Directory. The addresses of the pages are unchanged. The permission area Notifications (Alerts, Syslog) keeps its name, see [Roles and Permissions](../features/roles.md)
+- **The seven Settings pages share one layout**: a list is a table, a form is one card, and the button that saves is at the bottom right. The lists of Users, Alerts and Syslog were cards. What each page does, its address and who may open it are unchanged
+- **Event Retention is one page with one Save.** It was three tabs, each with its own Save, see [Setting Event Retention](../features/event-retention.md)
+- **A role that an Active Directory group is mapped to cannot be deleted**, see [Roles and Permissions Reference](../features/roles.md#rules-for-roles)
 - The Active Directory settings are kept in `directory.json` in the data directory. With the default `emptyDir` they are lost when the pod is replaced (every later upgrade included); keeping them takes a [PersistentVolume](./persistent-storage.md)
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
 

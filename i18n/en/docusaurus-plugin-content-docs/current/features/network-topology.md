@@ -133,7 +133,7 @@ The past differs from the live graph in a few ways:
 | Item | Description |
 |---|---|
 | **Periods and counts** | A connection last seen before the period began is not drawn. Counts are kept by the whole hour, so the count of a connection that is drawn includes what it did earlier in the hour the period begins in |
-| **Days kept** | Set under **Settings → Event Retention → Network Topology**: 7 by default and at most, 1 at least, see [Event Retention](./event-retention.md#network-topology-retention) |
+| **Days kept** | Set in the **Network Topology** card under **Settings → Event Retention**: 7 by default and at most, 1 at least, see [Event Retention Reference](./event-retention-reference.md#network-topology) |
 | **Where it is stored** | `topology-history/` in K8s Sentinel's data directory, one compressed file an hour. With the default `emptyDir` it is lost when the pod is replaced, an upgrade included, so keeping days of it needs a [PersistentVolume](../installation/persistent-storage.md) |
 | **Size** | Tens of kilobytes an hour on a small cluster; it grows with the number of pods that talk to each other, and with pods that come and go. An hour records at most 50,000 pairs and takes no new ones past that |
 

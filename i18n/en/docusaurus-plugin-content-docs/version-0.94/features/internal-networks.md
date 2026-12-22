@@ -17,7 +17,7 @@ With the list in place, the **Traffic** menu of the Network Topology offers the 
 
 The list is empty by default, and K8s Sentinel assumes no private range to be internal: the pod and Service ranges are usually private too, and what counts as internal differs from one organisation to the next.
 
-![The Internal Networks page](/img/features/internal-networks/list.png)
+![The Internal Networks page](/img/v0.94/features/internal-networks/list.png)
 
 ---
 

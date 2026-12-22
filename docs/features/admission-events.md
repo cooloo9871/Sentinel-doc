@@ -57,5 +57,5 @@ Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 
 ---
 
 :::info
-Admission Events 的事件保留設定可在「**Settings → Event Retention**」頁面的「Admission Events」標籤頁中進行調整，包含最大事件數量與 TTL（保留天數）。
+Admission Events 的事件保留設定可在「**Settings → Event Retention**」頁面的「Admission Events」區塊中進行調整，包含最大事件數量與 TTL（保留天數）。
 :::

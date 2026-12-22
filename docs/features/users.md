@@ -10,7 +10,7 @@ sidebar_position: 13
 
 建立、刪除帳號、變更角色與重設他人的密碼需要 System 的 Manage 權限。頁面上各欄位與標記的意義見 [Users 頁面參考](./users-reference.md)。
 
-![Users 列表，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/features/users/list.png)
+![Users 列表，欄位為 Name、Role、Access、Created 與 Actions，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/features/users/list.png)
 
 ## 建立本機帳號
 
@@ -68,6 +68,12 @@ Active Directory 帳號的密碼在 Active Directory 變更，頁面上沒有這
 ## 設定 Session Timeout
 
 1. 在頁面下方的 **Session Timeout** 區塊，於 **Timeout (seconds)** 輸入秒數。
-2. 按「**Save**」。
+2. 按該區塊右下方的「**Save**」。
+
+儲存成功時顯示：
+
+```text
+Session timeout updated. Takes effect on next login.
+```
 
 新的逾時時間在下次登入後生效，目前已登入的 Session 不受影響。

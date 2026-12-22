@@ -1,57 +1,51 @@
 ---
 id: syslog
-title: Syslog
+title: Setting Up Syslog Forwarding
 sidebar_position: 15
 ---
 
-# Syslog
+# Setting Up Syslog Forwarding
 
-## About This Feature
+This page shows how to create, test, edit, disable and delete syslog configs under "**Settings → Syslog**", which forward Security Events and Admission Events to an external syslog server (rsyslog, syslog-ng). The list columns, form fields and protocols are in the [Syslog Reference](./syslog-reference.md).
 
-The Syslog page lets you configure forwarding of Security Events and Admission Events to external **syslog servers** (rsyslog / syslog-ng), supporting both UDP and TCP transport. Syslog integration feeds K8s Sentinel security events into your existing enterprise logging infrastructure (e.g., a SIEM), enabling centralized security event management and long-term archiving.
+The steps below take Manage on Notifications.
 
----
+![The Syslog page, configs in a table with Test, Edit, Disable and Delete on each row](/img/features/syslog/overview.png)
 
-## Viewing Syslog Configurations
+## Creating a Syslog Config
 
-Navigate to **"Settings → Syslog"** to see all configured syslog forwarding rules.
+1. Open "**Settings → Syslog**" and click "**+ New Config**" at the top right.
+2. Fill in **Name**.
+3. In **Host**, enter the IP address or host name of the syslog server, for example `syslog.example.com`.
+4. In **Port**, enter the port of the syslog service.
+5. Under **Protocol**, choose `UDP` or `TCP`.
+6. Under **Event type**, tick `Security Events`, `Admission Events`, at least one.
+7. Under **Severity**, tick `Warning`, `Critical`, at least one.
+8. To forward the events of some namespaces only, enter their names in **Namespaces (comma-separated)**, separated by commas. While empty the field shows `All namespaces`, which means every namespace.
+9. To forward the events of some policies only, enter their names in **Policies (comma-separated)**, separated by commas. While empty the field shows `All policies`, which means every policy.
+10. Click "**Save**" at the bottom right of the form.
 
-![Syslog page](/img/features/syslog/overview.png)
+![The New Syslog Config form](/img/features/syslog/new-config.png)
 
-A config whose messages did not reach their destination since K8s Sentinel started is marked **N not delivered** (N is the count), with the last error and its time on hover, for example a syslog server that refused the connection. The mark is red while the last message sent failed too, and amber once one has got through since.
+When the config is saved the page shows `Syslog config created.` and returns to the list. When the server refuses the config, the page shows the reason and the form stays open.
 
-Over UDP a syslog server that is not there is not noticed: nothing answers either way.
+## Testing a Syslog Config
 
----
+Click "**Test**" on the config's row in the list. K8s Sentinel sends a test message to the config's server at once and the page shows the result. With UDP the test cannot notice a server that does not exist, see [Protocols](./syslog-reference.md#protocols).
 
-## Creating a New Syslog Config
+## Editing a Syslog Config
 
-Click **"+ New Config"** in the top-right corner to open the configuration page.
+1. Click "**Edit**" on the config's row in the list.
+2. Change the fields.
+3. Click "**Save**".
 
-![New syslog config form](/img/features/syslog/new-config.png)
+When the config is saved the page shows `Syslog config updated.`
 
-**Form fields:**
+## Disabling and Enabling a Syslog Config
 
-| Field | Required | Description |
-|---|---|---|
-| **Name** | ✅ | Display name for this syslog configuration |
-| **Host** | ✅ | IP address or hostname of the syslog server |
-| **Port** | ✅ | Port the syslog service listens on, 1 to 65535 - default is `514` |
-| **Protocol** | ✅ | Transport protocol: `udp` (low latency, no delivery guarantee) or `tcp` (reliable delivery) |
-| **Event Type** | ✅ | Check at least one event type to forward: `Security` (Tetragon kprobe events), `Admission` (Admission Policy violations) |
-| **Severity** | ✅ | Check at least one severity level to forward: `warning`, `critical` |
-| **Namespaces** | - | Comma-separated Namespace names; leave empty to forward events from all Namespaces |
-| **Policies** | - | Comma-separated Policy names; leave empty to forward events from all Policies |
+Click "**Disable**" on the config's row in the list. The **Status** column reads `Disabled` and the config forwards no more events. Click "**Enable**" to turn it back on.
 
-Click **"Save"** to activate the configuration. It stays disabled while a required field is empty. The server checks the configuration as well, and the page shows the reason when it is refused.
+## Deleting a Syslog Config
 
-A configuration saved earlier that does not meet these conditions has to be edited before it can be switched on or off.
-
----
-
-## Protocols
-
-| Protocol | When to use |
-|---|---|
-| **UDP** | Stable LAN environment, syslog server on the same network, latency-sensitive - fast but delivery not guaranteed |
-| **TCP** | Reliable delivery required, cross-segment or WAN environments - slight overhead for connection maintenance, but no message loss |
+1. Click "**Delete**" on the config's row in the list.
+2. Click "**Delete**" in the confirmation dialog.

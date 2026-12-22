@@ -57,5 +57,5 @@ If this page shows no events from the `audit` source, the audit webhook is most 
 ---
 
 :::info
-Admission Events retention settings (max event count and TTL) can be configured in **Settings → Event Retention** under the "Admission Events" tab.
+Admission Events retention settings (max event count and TTL) can be configured in **Settings → Event Retention** in the "Admission Events" card.
 :::

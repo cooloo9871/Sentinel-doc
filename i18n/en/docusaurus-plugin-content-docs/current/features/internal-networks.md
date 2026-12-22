@@ -1,65 +1,36 @@
 ---
 id: internal-networks
-title: Internal Networks
+title: Setting the Internal Networks
 sidebar_position: 20
 ---
 
-# Internal Networks
+# Setting the Internal Networks
 
-## Overview
+This page shows how to list, under "**Settings → Internal Networks**", the address ranges that lie outside the cluster but belong to your organisation, such as an office, a data centre or a VPN, so that [Network Topology](./network-topology.md#internal-networks) shows those addresses apart from the internet. The field rules, the cases that are refused and what the list is used for are in the [Internal Networks Reference](./internal-networks-reference.md).
 
-**Settings → Internal Networks** lists the address ranges outside the cluster that are your organisation's own: an office, a data centre, a VPN. The [Network Topology](./network-topology.md#internal-networks) uses the list to tell two kinds of outside address apart:
+Changing the list takes Manage on System.
 
-- An address in one of the ranges is drawn in teal under that network's name
-- Any other outside address stays External (amber) and is taken for the internet
-
-With the list in place, the **Traffic** menu of the Network Topology offers the internet and the internal networks apart.
-
-The list is empty by default, and K8s Sentinel assumes no private range to be internal: the pod and Service ranges are usually private too, and what counts as internal differs from one organisation to the next.
-
-![The Internal Networks page](/img/features/internal-networks/list.png)
-
----
+![The Internal Networks page, one name and one address range on each row, Save at the bottom right](/img/features/internal-networks/list.png)
 
 ## Setting the Internal Networks
 
-You need Manage on **System**. A role with View can read the list but not change it.
+1. Open "**Settings → Internal Networks**".
+2. Click "**+ Add Network**" to add a row.
+3. Fill in **Name** and **Address range (CIDR)**, for example `Office` and `172.20.0.0/16`.
+4. For more networks, repeat steps 2 and 3.
+5. Click "**Save**" at the bottom right.
 
-1. Open **Settings → Internal Networks**
-2. Click **+ Add Network** to add a row
-3. Enter the **Name** and the **Address range (CIDR)**
-4. For more networks, repeat steps 2 and 3. To remove a row, click its trash icon
-5. Click **Save**
+When the list is saved the page shows `Internal networks updated.` Rows that were added, changed or removed do not take effect until "**Save**" is clicked.
 
-On success the page says `Internal networks updated.`. Rows you add, change or remove take effect only when you click **Save**.
+## Removing an Internal Network
 
-| Field | Rule |
-|---|---|
-| **Name** | 1 to 63 characters |
-| **Address range (CIDR)** | An address range such as `172.20.0.0/16`. A single address is taken as a range of one |
-
-These are refused, and none of the list is saved:
-
-| Case | Message |
-|---|---|
-| More than 200 networks | `invalid networks: at most 200` |
-| No name, or a name longer than 63 characters | `invalid networks: a name of 1 to 63 characters is required for "<CIDR>"` |
-| The range cannot be parsed | `invalid networks: "<what you entered>" is not an address range` |
-| The range is every address (`0.0.0.0/0`, for example) | `invalid networks: <CIDR> is every address there is` |
-| The same range twice | `invalid networks: <CIDR> is listed twice` |
-
----
+1. Click the bin icon at the right of the row.
+2. Click "**Save**".
 
 ## Checking the Result
 
-1. Open **Network Topology**
-2. Find an outside address in a range you set: the node is teal and carries the network's name
-3. Open the **Traffic** menu: it offers four more options, such as `Inbound from internal networks`
+1. Open "**Network Topology**".
+2. Find an external address inside a range you set. The node is teal and shows the network's name.
+3. Open the **Traffic** menu. It has four more options, `Inbound from internal networks` among them.
 
-The list is read when the graph is drawn, not when a connection is recorded. A change to it therefore re-reads the past as well, with no need to wait for new traffic.
-
----
-
-## Storage
-
-The list is kept in `internal-networks.json` in the data directory. Like the other settings, it needs [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.
+After the list is changed, past time ranges are shown by the new list as well; there is no need to wait for new traffic.

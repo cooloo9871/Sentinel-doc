@@ -16,7 +16,7 @@ Alerts 頁面允許使用者設定 **Webhook 告警規則**，當 Security Event
 
 進入「**Settings → Alerts**」頁面後，所有已設定的告警規則會以列表形式呈現。
 
-![Alerts 頁面](/img/features/alerts/overview.png)
+![Alerts 頁面](/img/v0.94/features/alerts/overview.png)
 
 自 K8s Sentinel 啟動以來有訊息沒有送達的規則，會標示 **N not delivered**（N 為數量），滑鼠懸停可看到最後一次的錯誤與時間。原因包含 Webhook 回應錯誤、Webhook 無法連線，或告警數量超過能送出的上限。顯示的錯誤不包含 Webhook URL。
 
@@ -33,7 +33,7 @@ Alerts 與 Syslog 需要 Notifications 權限，內建的 Viewer 無法讀取，
 
 點擊頁面右上角的「**+ New Rule**」按鈕，進入告警規則建立頁面。
 
-![新增告警規則表單](/img/features/alerts/new-rule.png)
+![新增告警規則表單](/img/v0.94/features/alerts/new-rule.png)
 
 **表單欄位說明：**
 

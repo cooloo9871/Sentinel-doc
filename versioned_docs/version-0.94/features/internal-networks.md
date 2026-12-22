@@ -17,7 +17,7 @@ sidebar_position: 20
 
 清單預設是空的，K8s Sentinel 不會假設任何私有位址範圍屬於內部網路：Pod 與 Service 的位址範圍通常也是私有位址，而且每個組織認定的內部網路都不同。
 
-![Internal Networks 頁面](/img/features/internal-networks/list.png)
+![Internal Networks 頁面](/img/v0.94/features/internal-networks/list.png)
 
 ---
 

@@ -16,7 +16,7 @@ Event Retention 頁面提供 Security Events 與 Admission Events 的資料保�
 
 進入「**Settings → Event Retention**」頁面後，提供三個標籤頁：**Security Events**、**Admission Events** 與 **Network Topology**。
 
-![Event Retention 設定頁面](/img/features/retention/overview.png)
+![Event Retention 設定頁面](/img/v0.94/features/retention/overview.png)
 
 ---
 
@@ -44,7 +44,7 @@ Event Retention 頁面提供 Security Events 與 Admission Events 的資料保�
 
 切換至「**Network Topology**」標籤頁，可設定 [Network Topology 的連線歷史](./network-topology.md#查看過去的連線) 保留幾天。
 
-![Network Topology Retention](/img/features/retention/topology.png)
+![Network Topology Retention](/img/v0.94/features/retention/topology.png)
 
 | 設定項目 | 說明 | 預設值 | 範圍 |
 |---|---|---|---|

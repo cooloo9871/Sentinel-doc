@@ -16,7 +16,7 @@ The Syslog page lets you configure forwarding of Security Events and Admission E
 
 Navigate to **"Settings → Syslog"** to see all configured syslog forwarding rules.
 
-![Syslog page](/img/features/syslog/overview.png)
+![Syslog page](/img/v0.94/features/syslog/overview.png)
 
 A config whose messages did not reach their destination since K8s Sentinel started is marked **N not delivered** (N is the count), with the last error and its time on hover, for example a syslog server that refused the connection. The mark is red while the last message sent failed too, and amber once one has got through since.
 
@@ -28,7 +28,7 @@ Over UDP a syslog server that is not there is not noticed: nothing answers eithe
 
 Click **"+ New Config"** in the top-right corner to open the configuration page.
 
-![New syslog config form](/img/features/syslog/new-config.png)
+![New syslog config form](/img/v0.94/features/syslog/new-config.png)
 
 **Form fields:**
 
