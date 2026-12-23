@@ -76,7 +76,7 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 
 3. A confirmation dialog restates the impact: the Pod loses all network access; the container keeps running, so anything it serves stops
 
-![Quarantine confirmation dialog](/img/features/quarantine/confirm-dialog.png)
+![Quarantine confirmation dialog](/img/v0.94/features/quarantine/confirm-dialog.png)
 
 4. Click "**Quarantine**" to confirm - the Pod is isolated immediately
 
