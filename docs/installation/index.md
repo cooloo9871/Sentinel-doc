@@ -26,34 +26,82 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 
 安裝完成後，依序完成下列設定：
 
-1. [設定永久儲存（PV / PVC）](./persistent-storage.md)：預設的 `emptyDir` 會在 Pod 重啟時清空所有帳號、規則與事件資料
+1. [設定永久儲存（PV / PVC）](./persistent-storage.md)：預設的 `emptyDir` 會在 Pod 重啟時清空所有帳號、規則、事件資料與 Audit Log
 2. [串接 API Server Audit Log](./audit-webhook.md)：Admission Events 要記錄到 `kubectl apply` 當下被拒絕的請求，必須有 API Server 的 audit log。OpenShift 由安裝程式自動處理
 
-## 升級到 v0.95
+## 升級到 v0.96
 
-從 v0.94.23 升級只需要更新 K8s Sentinel 的 Image。沒有資料移轉，manifest 沒有變更，也沒有新增 Image 或 Pod：
+從 v0.95 升級依序完成下列步驟。Manifest 沒有變更，也不需要新的權限。
+
+### 確認資料卷
+
+Audit Log 存放在資料卷，沒有筆數上限，只有在資料卷是 PersistentVolume 時才會保留。
+
+- 使用預設 `emptyDir` 的安裝：Pod 被取代時 Audit Log 就會遺失，包含這一次升級。升級前先依 [設定永久儲存](./persistent-storage.md) 掛載 PersistentVolume
+- 已經掛載 PersistentVolume 的安裝：不需要搬移資料，`audit.json` 中的紀錄在第一次啟動時複製到新的檔案。升級前確認資料卷的剩餘空間，剩餘空間少於 64 MiB 時變更會被拒絕（HTTP `507`）
+
+PVC 小於 `10Gi` 時，擴充到 `10Gi`。StorageClass 必須允許擴充（`allowVolumeExpansion: true`）：
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.6
+kubectl -n sentinel-system patch pvc sentinel-data \
+  -p '{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}'
 ```
 
-離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.94.23 相同。
+### 更新 Image
+
+```bash
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.96.1
+```
+
+離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.95.6 相同。
+
+升級後，「**Settings → Audit Log**」右上方顯示紀錄佔用的大小與資料卷的剩餘空間。
+
+### 關閉 Trivy Operator 掃描的版本檢查
+
+更新 K8s Sentinel 的 Image 後，Registry 掃描不再連線到 `check.trivy.dev`。Trivy Operator 的掃描在執行下列指令之前，每一次掃描仍然會連線到 `check.trivy.dev` 並送出使用資料，見 [Trivy 的對外連線參考](./trivy-network.md)。
+
+1. 確認 Trivy Operator 目前沒有 Trivy 設定檔。下列指令沒有輸出時，繼續下一步：
+
+   ```bash
+   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
+   ```
+
+   有輸出時不可執行步驟 2，它會取代既有的設定檔。改為在既有設定檔的 `scan:` 底下加入 `skip-version-check: true` 與 `disable-telemetry: true`。
+
+2. 寫入設定：
+
+   ```bash
+   kubectl -n sentinel-system patch configmap trivy-operator-trivy-config --type merge \
+     -p '{"data":{"trivy.configFile":"scan:\n  skip-version-check: true\n  disable-telemetry: true\n"}}'
+   ```
+
+3. 確認設定已生效：
+
+   ```bash
+   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
+   ```
+
+   輸出兩項設定，值都是 `true`。下一次掃描就不再連線，不需要重啟。
+
+Trivy Operator 位於其他 Namespace 時，把指令中的 `sentinel-system` 換成它的 Namespace。
+
+### 本版的變更
+
+- **Audit Log 記錄變更的內容**：每一筆紀錄包含來源位址、物件的種類與名稱，以及每一個欄位變更前後的值。頁面多了搜尋、篩選與紀錄的明細，「**Export CSV**」改為每一個變更的欄位一列，見 [Audit Log 參考](../features/audit-log.md)
+- **機密不寫入 Audit Log**：存放認證資訊的欄位只記錄它被變更，不記錄值
+- **Audit Log 沒有筆數上限**：原本的上限是 5,000 筆。紀錄改為資料目錄 `audit/` 底下每天一個檔案，K8s Sentinel 不會刪除紀錄
+- **資料卷已滿時拒絕變更**：剩餘空間少於 64 MiB 時，變更以 HTTP `507` 拒絕，見 [請求限制與狀態碼參考](../limits-reference.md#資料卷已滿)
+- **請求、連線與事件串流有上限**，超過時回應 `408`、`413`、`429` 或 `503`，見 [請求限制與狀態碼參考](../limits-reference.md)
+- **事件串流隨 session 結束**：帳號被刪除、登出、密碼被設定，或角色、Namespace 被變更時，開啟中的即時串流立即結束。v0.95 以前的版本中，已開啟的串流會繼續收到事件，直到頁面關閉
+- **Trivy 不再連線到 `check.trivy.dev`**，見 [Trivy 的對外連線參考](./trivy-network.md)
+- Active Directory 帳號的登出記錄為登出
+- 篩選選單的清單比視窗長時可以捲動
+- 呼叫 API 的程式：`GET /api/audit` 改為以 cursor 分頁，不再包含各筆紀錄變更的內容。`GET /api/audit?id=` 傳回一筆紀錄的變更內容，`GET /api/audit/export` 以串流傳回 CSV
 
 從 v0.95.0 或 v0.95.1 升級，且升級前已經在 Active Directory 登入停用的狀態下清空 Bind account 的安裝，舊的 Bind 密碼仍然存在。升級後在「Settings → Active Directory」再按一次「**Save**」，密碼才會刪除，見 [刪除已儲存的 Bind 密碼](../features/active-directory.md#刪除已儲存的-bind-密碼)。
 
-本版的變更：
-
-- **可以用 Active Directory 帳號登入**。這項功能在「Settings → Active Directory」完成設定之前是關閉的，見 [連接 Active Directory](../features/active-directory.md)。K8s Sentinel 的 Pod 必須能連到網域控制站的 TCP 636
-- **Users 頁面與 Audit Log 會標示來自 Active Directory 的帳號**，Audit Log 匯出的 CSV 多了 `Account` 欄，見 [Users 頁面參考](../features/users-reference.md) 與 [Audit Log 參考](../features/audit-log.md)
-- **側邊欄的 Notifications 群組改名為 Events**，包含 Security Events 與 Admission Events。Audit Log 移到 Settings，排在 Active Directory 之後。各頁面的網址不變。角色的權限範圍 Notifications（Alerts、Syslog）名稱不變，見 [角色與權限](../features/roles.md)
-- **Settings 的七個頁面改為相同的版面**：列表是表格，表單是一張卡片，儲存的按鈕在右下方。Users、Alerts 與 Syslog 的列表原本是卡片。各頁面的功能、網址與權限不變
-- **Event Retention 改為一個頁面與一個 Save**，原本是三個標籤頁各有一個 Save，見 [設定事件保留](../features/event-retention.md)
-- **Network Topology 顯示 Pod 所屬的 workload**。節點上是 workload 的名稱，Pod Detail 多了 **Workload** 欄位，每一張 Exposure 卡片依序列出入口、路由物件、Service 與 workload，原本標為 Backend 的那一層改稱 Service。搜尋框可以用 workload 與 Service 的名稱找到 Pod，見 [Network Topology 參考](../features/network-topology-reference.md)。讀取 `GET /api/network-topology` 的程式：`exposures[].hops[]` 中 Service 那一層的 `kind` 由 `Backend` 改為 `Service`，Pod 節點多了 `workload` 與 `services`
-- **Active Directory 群組對應到的角色不能刪除**，見 [角色與權限參考](../features/roles.md#角色的規則)
-- Active Directory 的設定存放在資料目錄的 `directory.json`。使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，保留它需要 [PersistentVolume](./persistent-storage.md)
-- 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設
-
-從 v0.94.22 以前的版本升級時，必須另外重新套用 `deploy/sentinel.yaml` 並重啟 K8s Sentinel，並完成 v0.94 文件中「升級到 v0.94」列出的項目。請以頁面上方的版本選單切換到 v0.94 的文件。
+從 v0.94.23 升級的步驟與從 v0.95 升級相同。從 v0.94.22 以前的版本升級時，必須另外重新套用 `deploy/sentinel.yaml` 並重啟 K8s Sentinel，並完成 v0.94 文件中「升級到 v0.94」列出的項目。請以頁面上方的版本選單切換到 v0.94 的文件。
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

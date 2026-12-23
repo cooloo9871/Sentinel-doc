@@ -10,7 +10,7 @@ sidebar_position: 5
 
 [Vulnerabilities](../features/vulnerabilities.md) 頁面顯示的是 [Trivy Operator](https://github.com/aquasecurity/trivy-operator) 的掃描結果。**K8s Sentinel 本身不掃描執行中工作負載的 Image**：Trivy Operator 負責掃描並寫出 `VulnerabilityReport` 資源，K8s Sentinel 只負責讀取與呈現。
 
-三種安裝方式都會把 Trivy Operator 裝進 **`sentinel-system`**（與 K8s Sentinel 同一個 Namespace）；叢集任一 Namespace 已存在 Trivy Operator 的 Deployment 時跳過。Job 與腳本安裝以 Helm 安裝，release 名稱為 `trivy-operator`。
+三種安裝方式都會把 Trivy Operator 裝進 **`sentinel-system`**（與 K8s Sentinel 同一個 Namespace）；叢集任一 Namespace 已存在 Trivy Operator 的 Deployment 時跳過，唯一的例外見 [Trivy 的對外連線參考](./trivy-network.md#安裝程式對既有-trivy-operator-的處理)。Job 與腳本安裝以 Helm 安裝，release 名稱為 `trivy-operator`。
 
 只套用 `deploy/sentinel.yaml` 的叢集沒有 Trivy Operator，Vulnerabilities 頁面會顯示掃描尚未啟用，必須依本頁安裝。
 
@@ -39,13 +39,14 @@ kubectl get vulnerabilityreports -A
 
 ## trivy-operator-values.yaml 做了什麼
 
-`deploy/trivy-operator-values.yaml` 是 K8s Sentinel 提供的 Helm values，做了四件事：
+`deploy/trivy-operator-values.yaml` 是 K8s Sentinel 提供的 Helm values，做了五件事：
 
 | 設定 | 原因 |
 |---|---|
 | **只保留弱點掃描器** | K8s Sentinel 只讀 `VulnerabilityReport`。Config audit、RBAC 與 infra assessment、compliance、exposed secret 掃描與 SBOM 產生全部關閉，避免徒增負載。其中 infra assessment 還會在每個節點啟動具主機存取權的 `node-collector` Pod |
 | **Pod 符合 Namespace 的安全等級** | `sentinel-system` 強制 Pod Security 的 restricted 等級，因此 Operator 與掃描 Pod 都以非 root 身分、預設 seccomp profile 執行 |
 | **所有掃描共用一個 Trivy server** | `trivy-server` Pod 持有弱點資料庫與掃描快取，掃描 Pod 只是它的 client。若沿用 chart 預設，每個掃描 Pod 都要自行下載資料庫，而且同一個掃描 Pod 內的多個容器會爭奪同一把快取鎖，搶輸的以 `cache may be in use by another process` 失敗，造成多 Image 的工作負載停在部分掃描或未掃描。Server 的資料庫放在 `emptyDir`，不需要 StorageClass，重啟後會重新下載 |
+| **關閉 Trivy 的版本檢查與使用資料回報** | Trivy 預設在每一次掃描時連線到 `check.trivy.dev` 並送出使用資料。`trivy.configFile` 把兩者關閉，見 [Trivy 的對外連線參考](./trivy-network.md) |
 | **單次掃描上限 15 分鐘（預設 5 分鐘）** | 慢速網路下拉取大型 Image 可能超過 chart 預設。逾時的掃描會被直接移除，Operator log 不會留下錯誤，工作負載只會一直停在未掃描 |
 
 ---
@@ -200,4 +201,4 @@ kubectl delete clustersbomreports,clusterconfigauditreports,clusterrbacassessmen
 
 無法連外的叢集以 [離線安裝](./offline-install.md) 部署。離線套件會把 Trivy 的 Image 與弱點資料庫搬到私有 Registry，並讓 Trivy Operator 與 K8s Sentinel 的 Registry 掃描（環境變數 `TRIVY_IMAGE`、`TRIVY_DB_REPOSITORY`、`TRIVY_JAVA_DB_REPOSITORY`）都指向它。
 
-資料庫的新舊取決於私有 Registry 中的副本，必須排程定期更新。
+資料庫的新舊取決於私有 Registry 中的副本，必須排程定期更新。Trivy 連線的對象見 [Trivy 的對外連線參考](./trivy-network.md)。

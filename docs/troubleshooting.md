@@ -50,7 +50,33 @@ flowchart TD
 | 工作負載一直停在 `partial` 或 `Not scanned` | Trivy Operator 以舊版 values 安裝，沒有共用的 Trivy server，掃描容器互搶快取鎖（`cache may be in use by another process`）；或掃描逾時 | 以目前的 `deploy/trivy-operator-values.yaml` 執行 `helm upgrade`，再 `rollout restart deployment/trivy-operator`（見 [安裝 Trivy Operator](./installation/trivy-operator.md)） |
 | 剛掃描完的結果沒有出現 | 掃描報告摘要快取 5 分鐘 | 在 Vulnerabilities 頁面按 **Refresh** |
 | Registry 掃描以權限錯誤失敗 | 缺少 `sentinel-system` 內的 Role `sentinel-registry-scan` | 重新套用 `deploy/sentinel.yaml` |
+| 變更被拒絕，介面顯示資料卷已滿（HTTP `507`） | 資料卷的剩餘空間少於 64 MiB，或資料卷是唯讀 | 見下方 [變更被拒絕（HTTP 507）](#變更被拒絕http-507) |
+| 變更被拒絕（HTTP `429`），Audit Log 頁面顯示警告 | 寫入 Audit Log 的量達到上限 | 等待數分鐘，見 [寫入量的上限](./features/audit-log.md#寫入量的上限) |
+| 「**Export CSV**」顯示訊息而沒有下載檔案 | 匯出沒有空位：每個帳號同時 1 個，所有帳號合計 4 個 | 等待進行中的匯出結束後再按一次 |
 | Pod 啟動失敗（CrashLoopBackOff） | ServiceAccount 無法連線叢集或 RBAC 設定錯誤 | 確認 ServiceAccount 與 ClusterRoleBinding 設定是否正確 |
+
+## 變更被拒絕（HTTP 507）
+
+資料卷的剩餘空間少於 64 MiB 時，K8s Sentinel 拒絕變更，直到空間釋出。登入、所有讀取與 Audit Log 頁面不受影響，見 [資料卷已滿](./limits-reference.md#資料卷已滿)。
+
+1. 在「**Settings → Audit Log**」右上方確認紀錄佔用的大小與資料卷的剩餘空間。
+2. 擴充 PVC。StorageClass 必須允許擴充（`allowVolumeExpansion: true`），`<大小>` 填入新的大小：
+
+   ```bash
+   kubectl -n sentinel-system patch pvc sentinel-data \
+     -p '{"spec":{"resources":{"requests":{"storage":"<大小>"}}}}'
+   ```
+
+3. 重新送出被拒絕的變更。空間釋出後 K8s Sentinel 自行恢復，不需要重啟。
+
+StorageClass 不允許擴充時，以下列在資料卷已滿時仍然允許的操作釋出空間：
+
+| 操作 | 位置 |
+|---|---|
+| 調低事件的保留筆數與天數 | 「Settings → Event Retention」，見 [設定事件保留](./features/event-retention.md) |
+| 刪除 Registry 與它的掃描結果 | 「Vulnerabilities → Registries」，見 [Registry 掃描](./features/registry-scanning.md) |
+| 清除 Behavior Discovery 的結果 | 「Behavior Discovery」，見 [Behavior Discovery](./features/behavior-discovery.md) |
+| 把已經結束的日期的 Audit Log 檔案移出 `audit/` | 存放資料卷的位置，見 [封存](./features/audit-log.md#封存) |
 
 ## 重置管理員密碼
 
