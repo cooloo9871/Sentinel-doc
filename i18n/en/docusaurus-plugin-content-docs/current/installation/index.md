@@ -26,34 +26,82 @@ The full list is on the [Prerequisites](../prerequisites.md) page.
 
 Complete the following in order:
 
-1. [Persistent Storage (PV / PVC)](./persistent-storage.md): the default `emptyDir` wipes all accounts, rules and event data whenever the Pod restarts
+1. [Persistent Storage (PV / PVC)](./persistent-storage.md): the default `emptyDir` wipes all accounts, rules, event data and the Audit Log whenever the Pod restarts
 2. [Wiring Up the API Server Audit Log](./audit-webhook.md): Admission Events needs the API server's audit log to record requests rejected straight from `kubectl apply`. On OpenShift the installers take care of it
 
-## Upgrading to v0.95
+## Upgrading to v0.96
 
-Upgrading from v0.94.23 needs only the new K8s Sentinel image. There is no data migration, no manifest change, and no new image or pod:
+To upgrade from v0.95, complete the steps below in order. The manifests are unchanged and no new permission is needed.
+
+### Checking the Data Volume
+
+The Audit Log is kept on the data volume and has no entry limit. It is only kept if that volume is a PersistentVolume.
+
+- An install on the default `emptyDir`: the Audit Log is lost whenever the pod is replaced, this upgrade included. Mount a PersistentVolume before upgrading, as [Persistent Storage](./persistent-storage.md) shows
+- An install that already has a PersistentVolume: nothing has to be moved, and the entries in `audit.json` are copied into the new files on the first start. Check the volume's free space before upgrading: changes are refused (HTTP `507`) below 64 MiB free
+
+When the PVC is smaller than `10Gi`, expand it to `10Gi`. The StorageClass has to allow expansion (`allowVolumeExpansion: true`):
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.6
+kubectl -n sentinel-system patch pvc sentinel-data \
+  -p '{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}'
 ```
 
-A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.94.23's except for K8s Sentinel's own tag.
+### Updating the Image
+
+```bash
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.96.1
+```
+
+A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.95.6's except for K8s Sentinel's own tag.
+
+After the upgrade, the top right of "**Settings → Audit Log**" shows how much the log takes and how much of the data volume is free.
+
+### Switching Off the Version Check of Trivy Operator's Scans
+
+Once the new K8s Sentinel image runs, registry scans no longer contact `check.trivy.dev`. Trivy Operator's scans still contact `check.trivy.dev` and send usage data at every scan until the commands below are run, see [What Trivy Contacts Reference](./trivy-network.md).
+
+1. Confirm that Trivy Operator has no Trivy config file yet. When the command below prints nothing, go on to the next step:
+
+   ```bash
+   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
+   ```
+
+   When it prints something, step 2 must not be run: it would replace the existing config file. Add `skip-version-check: true` and `disable-telemetry: true` under `scan:` in the existing file instead.
+
+2. Write the setting:
+
+   ```bash
+   kubectl -n sentinel-system patch configmap trivy-operator-trivy-config --type merge \
+     -p '{"data":{"trivy.configFile":"scan:\n  skip-version-check: true\n  disable-telemetry: true\n"}}'
+   ```
+
+3. Confirm that it is in effect:
+
+   ```bash
+   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
+   ```
+
+   It prints the two settings, both `true`. The next scan runs without the call, and nothing needs a restart.
+
+For a Trivy Operator in another namespace, replace `sentinel-system` in the commands with its namespace.
+
+### What Changed in This Release
+
+- **The Audit Log records what was changed.** Every entry holds the address the request came from, the kind and name of the object, and each field's value before and after. The page has search, filters and entry details, and "**Export CSV**" writes one row for each changed field, see [Audit Log Reference](../features/audit-log.md)
+- **Secrets are not written to the Audit Log.** A field that holds a credential is recorded as changed, without its value
+- **The Audit Log has no entry limit.** The limit was 5,000 entries. The log is one file a day under `audit/` in the data directory, and K8s Sentinel does not delete entries
+- **Changes are refused when the data volume is full.** With less than 64 MiB free, a change is refused with HTTP `507`, see [Request Limits and Status Codes Reference](../limits-reference.md#the-data-volume-is-full)
+- **Requests, connections and event streams have limits**, answered beyond them with `408`, `413`, `429` or `503`, see [Request Limits and Status Codes Reference](../limits-reference.md)
+- **Event streams end with the session.** When an account is deleted, signs out, has its password set, or has its role or its namespaces changed, its open live streams end at once. Through v0.95 a stream that was already open went on receiving events until the page was closed
+- **Trivy no longer contacts `check.trivy.dev`**, see [What Trivy Contacts Reference](./trivy-network.md)
+- The sign-out of an Active Directory account is recorded as a sign-out
+- A filter's list that is longer than the window scrolls
+- For programs that call the API: `GET /api/audit` is paged with a cursor and no longer carries what each entry changed. `GET /api/audit?id=` returns what one entry changed, and `GET /api/audit/export` streams the CSV
 
 An installation upgraded from v0.95.0 or v0.95.1 that had already cleared Bind account while Active Directory sign-in was switched off still holds the old bind password. After the upgrade, click "**Save**" once more under "Settings → Active Directory" to delete it, see [Deleting the Saved Bind Password](../features/active-directory.md#deleting-the-saved-bind-password).
 
-What changed in this release:
-
-- **People can sign in with Active Directory accounts.** It is off until it is set up under "Settings → Active Directory", see [Connecting to Active Directory](../features/active-directory.md). The K8s Sentinel pod has to reach the domain controller on TCP 636
-- **The Users page and the Audit Log mark accounts from Active Directory**, and the Audit Log's CSV has a new `Account` column, see [Users Page Reference](../features/users-reference.md) and [Audit Log Reference](../features/audit-log.md)
-- **The sidebar group Notifications is renamed Events** and holds Security Events and Admission Events. Audit Log moves to Settings, after Active Directory. The addresses of the pages are unchanged. The permission area Notifications (Alerts, Syslog) keeps its name, see [Roles and Permissions](../features/roles.md)
-- **The seven Settings pages share one layout**: a list is a table, a form is one card, and the button that saves is at the bottom right. The lists of Users, Alerts and Syslog were cards. What each page does, its address and who may open it are unchanged
-- **Event Retention is one page with one Save.** It was three tabs, each with its own Save, see [Setting Event Retention](../features/event-retention.md)
-- **Network Topology says which workload a pod belongs to.** A node carries the workload's name, Pod Detail has a **Workload** field, and each Exposure card lists the way in, the route objects, the Service and the workload in that order; the layer that was labelled Backend is now Service. The search box finds a pod by the name of its workload and of its Services, see [Network Topology Reference](../features/network-topology-reference.md). For anything that reads `GET /api/network-topology`: in `exposures[].hops[]` the Service hop's `kind` is now `Service`, where it was `Backend`, and a pod node gains `workload` and `services`
-- **A role that an Active Directory group is mapped to cannot be deleted**, see [Roles and Permissions Reference](../features/roles.md#rules-for-roles)
-- The Active Directory settings are kept in `directory.json` in the data directory. With the default `emptyDir` they are lost when the pod is replaced (every later upgrade included); keeping them takes a [PersistentVolume](./persistent-storage.md)
-- With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list
-
-Upgrading from v0.94.22 or earlier also requires re-applying `deploy/sentinel.yaml`, restarting K8s Sentinel, and completing the items listed under "Upgrading to v0.94" in the v0.94 docs. Switch to the v0.94 docs with the version menu at the top of the page.
+Upgrading from v0.94.23 takes the same steps as upgrading from v0.95. Upgrading from v0.94.22 or earlier also requires re-applying `deploy/sentinel.yaml`, restarting K8s Sentinel, and completing the items listed under "Upgrading to v0.94" in the v0.94 docs. Switch to the v0.94 docs with the version menu at the top of the page.
 
 ```bash
 kubectl apply -f deploy/sentinel.yaml

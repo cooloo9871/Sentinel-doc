@@ -10,7 +10,7 @@ sidebar_position: 5
 
 The [Vulnerabilities](../features/vulnerabilities.md) page shows the scan results of [Trivy Operator](https://github.com/aquasecurity/trivy-operator). **K8s Sentinel itself does not scan the images of running workloads**: Trivy Operator does the scanning and writes `VulnerabilityReport` resources, and K8s Sentinel only reads and presents them.
 
-All three installation methods put Trivy Operator into **`sentinel-system`** (the same namespace as K8s Sentinel); they skip it when a Trivy Operator Deployment already exists in any namespace of the cluster. The Job and script installations install it with Helm, as the release `trivy-operator`.
+All three installation methods put Trivy Operator into **`sentinel-system`** (the same namespace as K8s Sentinel); they skip it when a Trivy Operator Deployment already exists in any namespace of the cluster, with the one exception described in [What Trivy Contacts Reference](./trivy-network.md#what-the-installers-do-to-an-existing-trivy-operator). The Job and script installations install it with Helm, as the release `trivy-operator`.
 
 A cluster where only `deploy/sentinel.yaml` was applied has no Trivy Operator: the Vulnerabilities page says that scanning is not enabled, and Trivy Operator must be installed by following this page.
 
@@ -39,13 +39,14 @@ kubectl get vulnerabilityreports -A
 
 ## What trivy-operator-values.yaml Does
 
-`deploy/trivy-operator-values.yaml` is the Helm values file provided by K8s Sentinel. It does four things:
+`deploy/trivy-operator-values.yaml` is the Helm values file provided by K8s Sentinel. It does five things:
 
 | Setting | Reason |
 |---|---|
 | **Keeps only the vulnerability scanner** | K8s Sentinel only reads `VulnerabilityReport`. Config audit, RBAC and infra assessment, compliance, exposed secret scanning and SBOM generation are all turned off so they do not add needless load. The infra assessment would also start a `node-collector` Pod with host access on every node |
 | **Fits the Pods to the namespace's security level** | `sentinel-system` enforces the restricted Pod Security level, so the operator and the scan Pods all run as a non-root user with the default seccomp profile |
 | **One Trivy server shared by all scans** | The `trivy-server` Pod holds the vulnerability database and the scan cache, and the scan Pods are just its clients. Left to the chart's default, every scan Pod has to download the database for itself, and the containers of one scan Pod compete for a single cache lock: the ones that lose fail with `cache may be in use by another process`, leaving workloads with several images partly scanned or not scanned. The server keeps its database in an `emptyDir`, so it needs no StorageClass and downloads the database again after a restart |
+| **Trivy's version check and usage data switched off** | Left to itself, Trivy contacts `check.trivy.dev` at every scan and sends usage data. `trivy.configFile` switches both off, see [What Trivy Contacts Reference](./trivy-network.md) |
 | **15 minutes per scan (default 5 minutes)** | Pulling a large image over a slow network can exceed the chart's default. A scan that times out is simply removed without leaving an error in the operator log, and the workload just stays not scanned |
 
 ---
@@ -200,4 +201,4 @@ Keep them if another tool reads these reports; K8s Sentinel does not use them.
 
 A cluster with no internet access is deployed with the [offline installation](./offline-install.md). The offline bundle carries the Trivy image and the vulnerability databases to the private registry, and points both Trivy Operator and K8s Sentinel's registry scans (the `TRIVY_IMAGE`, `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY` environment variables) at it.
 
-The databases are as current as the copy in the private registry, which must be refreshed on a schedule.
+The databases are as current as the copy in the private registry, which must be refreshed on a schedule. For what Trivy contacts, see [What Trivy Contacts Reference](./trivy-network.md).
