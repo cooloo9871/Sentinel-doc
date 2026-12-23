@@ -16,7 +16,7 @@ Changing the list takes Manage on System.
 
 1. Open "**Settings → Internal Networks**".
 2. Click "**+ Add Network**" to add a row.
-3. Fill in **Name** and **Address range (CIDR)**, for example `Office` and `172.20.0.0/16`.
+3. Fill in **Name** and **Address range (CIDR)**, for example `Office` and `10.20.0.0/16`.
 4. For more networks, repeat steps 2 and 3.
 5. Click "**Save**" at the bottom right.
 

@@ -31,7 +31,7 @@ Each row is one network. "**+ Add Network**" adds a row, the bin icon removes th
 | Field | Rule |
 |---|---|
 | **Name** | 1 to 63 characters |
-| **Address range (CIDR)** | An address range, for example `172.20.0.0/16`. A single address counts as a range of one address |
+| **Address range (CIDR)** | An address range, for example `10.20.0.0/16`. A single address counts as a range of one address |
 
 ## Messages
 
