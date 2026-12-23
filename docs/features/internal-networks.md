@@ -16,7 +16,7 @@ sidebar_position: 20
 
 1. 進入「**Settings → Internal Networks**」。
 2. 點擊「**+ Add Network**」新增一列。
-3. 填入 **Name** 與 **Address range (CIDR)**，例如 `Office` 與 `172.20.0.0/16`。
+3. 填入 **Name** 與 **Address range (CIDR)**，例如 `Office` 與 `10.20.0.0/16`。
 4. 需要更多網路時，重複步驟 2 與 3。
 5. 按右下方的「**Save**」。
 
