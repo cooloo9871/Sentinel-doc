@@ -11,7 +11,7 @@ Viewing the page takes View on System, changing it takes Manage on System.
 
 ## What the List Is Used For
 
-The list holds address ranges that lie outside the cluster but belong to the organisation. [Network Topology](./network-topology.md#internal-networks) uses it to tell two kinds of external address apart:
+The list holds address ranges that lie outside the cluster but belong to the organisation. [Network Topology](./network-topology-reference.md#internal-networks) uses it to tell two kinds of external address apart:
 
 | Address | Shown as |
 |---|---|

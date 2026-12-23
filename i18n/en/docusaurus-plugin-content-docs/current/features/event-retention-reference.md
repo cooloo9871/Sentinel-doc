@@ -34,7 +34,7 @@ Retention of ValidatingAdmissionPolicy violation events. One limit covers every 
 
 ### Network Topology
 
-Retention of the [Network Topology history](./network-topology.md#looking-at-the-past).
+Retention of the [Network Topology history](./network-topology-reference.md#the-past).
 
 | Field | Description | Default | Range |
 |---|---|---|---|

@@ -89,7 +89,7 @@ Quarantine 的運作方式如下：
 - 會先以確認對話框詢問，並列出 Namespace 與 Pod 名稱
 - 確認後節點立即帶有鎖頭圖示，面板顯示目前的狀態，見 [隔離狀態](#隔離狀態)。隔離生效後節點為紅框，面板顯示 `Quarantined. Cut off from the network but still running, so the process and its memory are intact. Only the kubelet's probes still reach it. Release it from the Quarantine page.`，其中 `Only the kubelet's probes still reach it` 的實際範圍見 [所在節點仍然連得到被隔離的 Pod](#所在節點仍然連得到被隔離的-pod)
 
-![被隔離的 Pod 在 Network Topology 上的 Pod Detail 面板，所在節點 m1 仍有連線連到它](/img/features/quarantine/topology-quarantined.png)
+![被隔離的 Pod 在 Network Topology 上的 Pod Detail 面板，所在節點仍有連線連到它](/img/features/quarantine/topology-quarantined.png)
 
 - 需要 Quarantine 的 Manage 權限（內建的 Admin，或具有該權限的自訂角色，見 [角色與權限](./roles.md)）；外部位址與 Node 無法隔離
 - 被限制在部分 Namespace 的 Admin 只能隔離自己 Namespace 中的 Pod（見 [依 Namespace 限制帳號存取](./namespace-access.md)）

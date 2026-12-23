@@ -34,7 +34,7 @@ ValidatingAdmissionPolicy 違規事件的保留設定。筆數上限不分嚴重
 
 ### Network Topology
 
-[Network Topology 連線歷史](./network-topology.md#查看過去的連線) 的保留設定。
+[Network Topology 連線歷史](./network-topology-reference.md#過去的時間範圍) 的保留設定。
 
 | 欄位 | 說明 | 預設值 | 範圍 |
 |---|---|---|---|

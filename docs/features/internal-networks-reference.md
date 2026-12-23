@@ -11,7 +11,7 @@ title: Internal Networks 參考
 
 ## 清單的用途
 
-清單列出叢集外部、但屬於組織自己的位址範圍。[Network Topology](./network-topology.md#內部網路) 用這份清單把外部位址分成兩種：
+清單列出叢集外部、但屬於組織自己的位址範圍。[Network Topology](./network-topology-reference.md#內部網路) 用這份清單把外部位址分成兩種：
 
 | 位址 | 顯示方式 |
 |---|---|

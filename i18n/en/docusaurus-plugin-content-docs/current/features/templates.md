@@ -41,7 +41,7 @@ The page shows the templates of the current tab as cards. The built-in templates
 
 ![The Network Policy tab with the built-in DNS Visibility template](/img/features/templates/network.png)
 
-The Network Policy tab has one built-in template, **DNS Visibility**: a `CiliumClusterwideNetworkPolicy` that makes every pod's DNS lookups known to Hubble, so the Network Topology can show the name asked for. It blocks nothing and needs Cilium 1.16 or later; to use it, see [What a DNS Lookup Shows](./network-topology.md#what-a-dns-lookup-shows).
+The Network Policy tab has one built-in template, **DNS Visibility**: a `CiliumClusterwideNetworkPolicy` that makes every pod's DNS lookups known to Hubble, so the Network Topology can show the name asked for. It blocks nothing and needs Cilium 1.16 or later; to use it, see [Show the Names of DNS Lookups](./network-topology.md#show-the-names-of-dns-lookups).
 
 A built-in template of a kind the cluster cannot create is not listed: DNS Visibility appears only on a cluster that has Cilium.
 

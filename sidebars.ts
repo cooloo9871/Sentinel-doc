@@ -36,6 +36,8 @@ const sidebars: SidebarsConfig = {
       items: [
         'features/dashboard',
         'features/network-topology',
+        'features/network-topology-reference',
+        'features/network-topology-concepts',
         {
           type: 'category',
           label: 'Tracing Policy',

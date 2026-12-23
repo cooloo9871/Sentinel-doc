@@ -50,7 +50,7 @@ Tetragon and the flow agents cannot run under a stricter level, so `sentinel-sys
 | Item | Description |
 |---|---|
 | **Connections, external destinations, connections a network policy dropped** | Shown. A dropped connection is red with the policy named, and a Security Event is made for it. Only a drop the kernel reports as a policy's counts (`OVS_DROP_EXPLICIT` on OVN-Kubernetes); packets a kernel drops for its own reasons are not drawn as denials |
-| **DNS lookups** | Shown with the result code. The name asked for is not always reported, and on some kernels not at all (it was missing on RHEL CoreOS 9.4 and on Ubuntu 6.8). A long name that is reported arrives cut short, see [What a DNS Lookup Shows](../features/network-topology.md#what-a-dns-lookup-shows) |
+| **DNS lookups** | Shown with the result code. The name asked for is not always reported, and on some kernels not at all (it was missing on RHEL CoreOS 9.4 and on Ubuntu 6.8). A long name that is reported arrives cut short, see [What a DNS Lookup Shows](../features/network-topology-reference.md#what-a-dns-lookup-shows) |
 | **HTTP detail** | None. Cilium sees requests because traffic passes its proxy |
 | **A connection nobody answered** | Not drawn, the same as on a Cilium cluster. What the agents report of it is the same as the first packet of a connection a policy then refuses, which is drawn as the denial where it was dropped. A connection that is answered is drawn as before |
 | **Traffic between two addresses outside the cluster** | Not drawn. An agent watches its node's interfaces, which also carry what other hosts on the same network segment say to each other and their broadcasts; traffic with neither end a pod or a node is not the cluster's |

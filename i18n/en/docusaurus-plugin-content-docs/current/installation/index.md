@@ -34,7 +34,7 @@ Complete the following in order:
 Upgrading from v0.94.23 needs only the new K8s Sentinel image. There is no data migration, no manifest change, and no new image or pod:
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.5
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.6
 ```
 
 A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.94.23's except for K8s Sentinel's own tag.
@@ -48,6 +48,7 @@ What changed in this release:
 - **The sidebar group Notifications is renamed Events** and holds Security Events and Admission Events. Audit Log moves to Settings, after Active Directory. The addresses of the pages are unchanged. The permission area Notifications (Alerts, Syslog) keeps its name, see [Roles and Permissions](../features/roles.md)
 - **The seven Settings pages share one layout**: a list is a table, a form is one card, and the button that saves is at the bottom right. The lists of Users, Alerts and Syslog were cards. What each page does, its address and who may open it are unchanged
 - **Event Retention is one page with one Save.** It was three tabs, each with its own Save, see [Setting Event Retention](../features/event-retention.md)
+- **Network Topology says which workload a pod belongs to.** A node carries the workload's name, Pod Detail has a **Workload** field, and each Exposure card lists the way in, the route objects, the Service and the workload in that order; the layer that was labelled Backend is now Service. The search box finds a pod by the name of its workload and of its Services, see [Network Topology Reference](../features/network-topology-reference.md). For anything that reads `GET /api/network-topology`: in `exposures[].hops[]` the Service hop's `kind` is now `Service`, where it was `Backend`, and a pod node gains `workload` and `services`
 - **A role that an Active Directory group is mapped to cannot be deleted**, see [Roles and Permissions Reference](../features/roles.md#rules-for-roles)
 - The Active Directory settings are kept in `directory.json` in the data directory. With the default `emptyDir` they are lost when the pod is replaced (every later upgrade included); keeping them takes a [PersistentVolume](./persistent-storage.md)
 - With the default `emptyDir`, an upgrade replaces the pod and resets accounts, events, the topology history and the Internal Networks list

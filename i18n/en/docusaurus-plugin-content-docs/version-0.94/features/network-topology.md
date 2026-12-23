@@ -18,7 +18,7 @@ On a cluster without Cilium the flows come from K8s Sentinel's own flow agents, 
 
 Open the "**Network Topology**" page and the observed connections render automatically as a node graph. The graph shows live traffic within a **15-minute window**: a connection that stops falls off, and one that resumes reappears. With Auto refresh on, it updates silently every 60 seconds (no flicker, no camera reset).
 
-![Network Topology overview](/img/features/network-topology/overview.png)
+![Network Topology overview](/img/v0.94/features/network-topology/overview.png)
 
 **Nodes and legend** (the legend lists only the kinds actually on the canvas):
 
@@ -79,7 +79,7 @@ Limits: a connection opened before K8s Sentinel started is the node's until it i
 
 The **Traffic** menu in the toolbar keeps the connections that cross the cluster's edge one way. It works together with the other filters, on the live graph and on the past.
 
-![The Traffic menu](/img/features/network-topology/traffic.png)
+![The Traffic menu](/img/v0.94/features/network-topology/traffic.png)
 
 | Option | Connections kept |
 |---|---|
@@ -96,7 +96,7 @@ The four options that tell the internet from the internal networks are offered o
 
 A connection from the office comes from outside the cluster, but not from the internet. Once **Settings → Internal Networks** lists your organisation's own networks (names and address ranges), an outside address in one of them is drawn in teal under that network's name. To set the list, see [Internal Networks](./internal-networks.md).
 
-![An outside address in the Office network](/img/features/network-topology/internal-network.png)
+![An outside address in the Office network](/img/v0.94/features/network-topology/internal-network.png)
 
 - The detail panel of such a node gains an **Internal Network** field
 - The legend gains **Internal network** and **to Internal network**
@@ -115,7 +115,7 @@ K8s Sentinel knows the address a connection had when it reached the cluster, whi
 
 The live graph keeps the last 15 minutes, and a denial nobody was watching for is gone with it. K8s Sentinel also keeps every connection by the hour, allowed and denied alike, and the first control in the toolbar chooses between **Live** and a stretch of the past: `Last hour`, `Last 6 hours`, `Last 24 hours`, `Last 3 days`, `Last 7 days`. Only the stretches the retention covers are offered: with 2 days kept, `Last 3 days` and `Last 7 days` are not in the list.
 
-![The time range menu](/img/features/network-topology/range.png)
+![The time range menu](/img/v0.94/features/network-topology/range.png)
 
 The past differs from the live graph in a few ways:
 
@@ -126,9 +126,9 @@ The past differs from the live graph in a few ways:
 - **It is not refreshed on its own**, only when you click **Refresh**. A connection's detail gains **Last seen**
 - When the period holds no connections, the page says `No connections were recorded in this period.`
 
-![The graph for Last hour: a deleted pod and a completed pod, a refused connection and its Last seen](/img/features/network-topology/history.png)
+![The graph for Last hour: a deleted pod and a completed pod, a refused connection and its Last seen](/img/v0.94/features/network-topology/history.png)
 
-![On the past, the View menu gains Show deleted and completed pods](/img/features/network-topology/show-deleted.png)
+![On the past, the View menu gains Show deleted and completed pods](/img/v0.94/features/network-topology/show-deleted.png)
 
 | Item | Description |
 |---|---|
@@ -153,7 +153,7 @@ Click any pod node to open the **Pod Detail** panel, with the pod's name, namesp
 
 Click any edge to open the **Connection Detail** panel:
 
-![Connection Detail panel](/img/features/network-topology/connection-detail.png)
+![Connection Detail panel](/img/v0.94/features/network-topology/connection-detail.png)
 
 | Field | Description |
 |---|---|
@@ -169,7 +169,7 @@ Click any edge to open the **Connection Detail** panel:
 
 A pair is drawn once, and red when any port was refused. The detail panel lists the refused ports under **Blocked ports** and the ports the same pair got through on under **Allowed ports**, so one refused port does not read as nothing getting through. A port that was refused is not also listed as allowed.
 
-![A denied connection: Blocked ports, Allowed ports and the policy that denied it](/img/features/network-topology/blocked-allowed.png)
+![A denied connection: Blocked ports, Allowed ports and the policy that denied it](/img/v0.94/features/network-topology/blocked-allowed.png)
 
 On the live graph, when a denied connection goes away depends on what follows:
 
@@ -200,7 +200,7 @@ To show the name for every pod's lookups on a Cilium cluster, apply the built-in
 
 The detail of a connection to a DNS pod then shows **Protocol DNS** and the name asked for:
 
-![A DNS lookup after DNS Visibility is applied](/img/features/network-topology/dns-lookup.png)
+![A DNS lookup after DNS Visibility is applied](/img/v0.94/features/network-topology/dns-lookup.png)
 
 The policy is a `CiliumClusterwideNetworkPolicy` that selects every pod and sets `enableDefaultDeny.egress: false`, so it blocks nothing that was allowed before. Before you use it:
 
@@ -216,7 +216,7 @@ If Trivy Operator is installed, a red bug icon appears in the **top-left corner*
 
 The mark follows **the image each Pod is itself running**: a Pod still running an old, unscanned image is not marked on the strength of the scan results of the new image. For the full list of vulnerabilities, see [Workload Vulnerabilities](./vulnerabilities.md).
 
-![A Pod with the vulnerability mark and its detail panel](/img/features/network-topology/vulnerability-marker.png)
+![A Pod with the vulnerability mark and its detail panel](/img/v0.94/features/network-topology/vulnerability-marker.png)
 
 When such a Pod is on screen, the legend gains a "Critical CVEs" entry.
 

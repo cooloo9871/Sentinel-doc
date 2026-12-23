@@ -18,7 +18,7 @@ Network Topology 以互動式圖形介面呈現叢集內各 Pod 之間的實際�
 
 進入「**Network Topology**」頁面後，叢集內已觀察到的網路連線會自動以節點圖形式呈現。圖上顯示的是**最近 15 分鐘視窗內**的即時流量：停止的連線會從圖上消失，恢復後重新出現。開啟 Auto refresh 時每 60 秒靜默更新（不會閃爍或重置視角）。
 
-![Network Topology 總覽](/img/features/network-topology/overview.png)
+![Network Topology 總覽](/img/v0.94/features/network-topology/overview.png)
 
 **節點與圖例說明**（圖例只列出畫面上實際出現的類型）：
 
@@ -79,7 +79,7 @@ Hubble Relay 連不到某個節點時，拓撲圖上方會顯示黃色訊息並�
 
 工具列的 **Traffic** 選單只留下以某個方向穿越叢集邊界的連線。它可以和其他篩選條件一起使用，在即時的拓撲圖與過去的時間範圍都有效。
 
-![Traffic 選單](/img/features/network-topology/traffic.png)
+![Traffic 選單](/img/v0.94/features/network-topology/traffic.png)
 
 | 選項 | 留下的連線 |
 |---|---|
@@ -96,7 +96,7 @@ Hubble Relay 連不到某個節點時，拓撲圖上方會顯示黃色訊息並�
 
 從辦公室連進來的連線來自叢集外部，但不是來自網際網路。在「**Settings → Internal Networks**」列出組織自己的網路（名稱與位址範圍）之後，屬於這些範圍的外部位址會以藍綠色顯示，並標上網路的名稱。設定方式見 [內部網路](./internal-networks.md)。
 
-![屬於 Office 網路的外部位址](/img/features/network-topology/internal-network.png)
+![屬於 Office 網路的外部位址](/img/v0.94/features/network-topology/internal-network.png)
 
 - 點擊這種節點，詳情面板會多出 **Internal Network** 欄位
 - 圖例會多出 **Internal network** 與 **to Internal network**
@@ -115,7 +115,7 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 
 即時的拓撲圖只保留最近 15 分鐘，沒有人注意到的拒絕連線會隨之消失。K8s Sentinel 另外以小時為單位保存每一條連線（允許與被拒絕的都保存），工具列的第一個選單可以在 **Live** 與過去的一段時間之間切換：`Last hour`、`Last 6 hours`、`Last 24 hours`、`Last 3 days`、`Last 7 days`。選單只列出保留天數涵蓋的時間範圍，例如保留 2 天時沒有 `Last 3 days` 與 `Last 7 days`。
 
-![時間範圍選單](/img/features/network-topology/range.png)
+![時間範圍選單](/img/v0.94/features/network-topology/range.png)
 
 過去的拓撲圖與即時的有幾點不同：
 
@@ -126,9 +126,9 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 - **不會自動更新**，只在按 **Refresh** 時重新讀取。連線詳情會多出 **Last seen**（最後一次出現的時間）
 - 這段時間內沒有任何連線時，顯示 `No connections were recorded in this period.`
 
-![Last hour 的拓撲圖：已刪除與已結束的 Pod、被拒絕的連線與 Last seen](/img/features/network-topology/history.png)
+![Last hour 的拓撲圖：已刪除與已結束的 Pod、被拒絕的連線與 Last seen](/img/v0.94/features/network-topology/history.png)
 
-![View 選單在過去的時間範圍多出 Show deleted and completed pods](/img/features/network-topology/show-deleted.png)
+![View 選單在過去的時間範圍多出 Show deleted and completed pods](/img/v0.94/features/network-topology/show-deleted.png)
 
 | 項目 | 說明 |
 |---|---|
@@ -153,7 +153,7 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 
 點擊任一條邊線，右側會開啟 **Connection Detail** 面板，顯示該連線的完整資訊：
 
-![Connection Detail 面板](/img/features/network-topology/connection-detail.png)
+![Connection Detail 面板](/img/v0.94/features/network-topology/connection-detail.png)
 
 | 欄位 | 說明 |
 |---|---|
@@ -169,7 +169,7 @@ K8s Sentinel 知道的是連線抵達叢集時的來源位址，因此有兩個�
 
 同一組來源/目標只畫一條邊，只要有任何 Port 被拒絕就畫成紅色。詳情面板在 **Blocked ports** 列出被拒絕的 Port，並在 **Allowed ports** 列出同一組來源/目標有通過的 Port，因此「一個 Port 被擋」不會被誤讀成「全部不通」。被拒絕過的 Port 不會同時列在 Allowed ports。
 
-![被拒絕的連線：Blocked ports、Allowed ports 與擋下它的 Policy](/img/features/network-topology/blocked-allowed.png)
+![被拒絕的連線：Blocked ports、Allowed ports 與擋下它的 Policy](/img/v0.94/features/network-topology/blocked-allowed.png)
 
 在即時的拓撲圖上，被拒絕的連線何時消失取決於之後發生的事：
 
@@ -200,7 +200,7 @@ DNS 查詢能顯示多少，取決於流量的來源：
 
 套用後，連到 DNS Pod 的連線詳情會顯示 **Protocol DNS** 與查詢的名稱：
 
-![套用 DNS Visibility 後的 DNS 查詢](/img/features/network-topology/dns-lookup.png)
+![套用 DNS Visibility 後的 DNS 查詢](/img/v0.94/features/network-topology/dns-lookup.png)
 
 這條 Policy 是 `CiliumClusterwideNetworkPolicy`，選取所有 Pod，並設定 `enableDefaultDeny.egress: false`，因此不會阻擋任何原本允許的連線。使用前請留意：
 
@@ -216,7 +216,7 @@ DNS 查詢能顯示多少，取決於流量的來源：
 
 標示依據的是**每個 Pod 自己正在執行的 Image**：仍在執行舊的、未掃描 Image 的 Pod，不會因為新版 Image 的掃描結果而被標示。完整的弱點清單見 [工作負載弱點](./vulnerabilities.md)。
 
-![帶弱點標示的 Pod 與詳情面板](/img/features/network-topology/vulnerability-marker.png)
+![帶弱點標示的 Pod 與詳情面板](/img/v0.94/features/network-topology/vulnerability-marker.png)
 
 畫面上有這類 Pod 時，圖例會多出「Critical CVEs」一項。
 

@@ -6,7 +6,7 @@ sidebar_position: 20
 
 # Setting the Internal Networks
 
-This page shows how to list, under "**Settings → Internal Networks**", the address ranges that lie outside the cluster but belong to your organisation, such as an office, a data centre or a VPN, so that [Network Topology](./network-topology.md#internal-networks) shows those addresses apart from the internet. The field rules, the cases that are refused and what the list is used for are in the [Internal Networks Reference](./internal-networks-reference.md).
+This page shows how to list, under "**Settings → Internal Networks**", the address ranges that lie outside the cluster but belong to your organisation, such as an office, a data centre or a VPN, so that [Network Topology](./network-topology-reference.md#internal-networks) shows those addresses apart from the internet. The field rules, the cases that are refused and what the list is used for are in the [Internal Networks Reference](./internal-networks-reference.md).
 
 Changing the list takes Manage on System.
 
