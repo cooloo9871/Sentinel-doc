@@ -34,7 +34,7 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 從 v0.94.23 升級只需要更新 K8s Sentinel 的 Image。沒有資料移轉，manifest 沒有變更，也沒有新增 Image 或 Pod：
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.5
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.95.6
 ```
 
 離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.94.23 相同。
@@ -48,6 +48,7 @@ kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo
 - **側邊欄的 Notifications 群組改名為 Events**，包含 Security Events 與 Admission Events。Audit Log 移到 Settings，排在 Active Directory 之後。各頁面的網址不變。角色的權限範圍 Notifications（Alerts、Syslog）名稱不變，見 [角色與權限](../features/roles.md)
 - **Settings 的七個頁面改為相同的版面**：列表是表格，表單是一張卡片，儲存的按鈕在右下方。Users、Alerts 與 Syslog 的列表原本是卡片。各頁面的功能、網址與權限不變
 - **Event Retention 改為一個頁面與一個 Save**，原本是三個標籤頁各有一個 Save，見 [設定事件保留](../features/event-retention.md)
+- **Network Topology 顯示 Pod 所屬的 workload**。節點上是 workload 的名稱，Pod Detail 多了 **Workload** 欄位，每一張 Exposure 卡片依序列出入口、路由物件、Service 與 workload，原本標為 Backend 的那一層改稱 Service。搜尋框可以用 workload 與 Service 的名稱找到 Pod，見 [Network Topology 參考](../features/network-topology-reference.md)。讀取 `GET /api/network-topology` 的程式：`exposures[].hops[]` 中 Service 那一層的 `kind` 由 `Backend` 改為 `Service`，Pod 節點多了 `workload` 與 `services`
 - **Active Directory 群組對應到的角色不能刪除**，見 [角色與權限參考](../features/roles.md#角色的規則)
 - Active Directory 的設定存放在資料目錄的 `directory.json`。使用預設的 `emptyDir` 時，Pod 被取代（包含之後的每一次升級）就會遺失，保留它需要 [PersistentVolume](./persistent-storage.md)
 - 使用預設的 `emptyDir` 時，升級會取代 Pod，帳號、事件、拓撲歷史與 Internal Networks 清單都會重設

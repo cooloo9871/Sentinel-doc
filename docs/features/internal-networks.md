@@ -6,7 +6,7 @@ sidebar_position: 20
 
 # 設定內部網路（Internal Networks）
 
-本頁說明如何在「**Settings → Internal Networks**」登記叢集外部、但屬於組織自己的位址範圍，例如辦公室、資料中心或 VPN，讓 [Network Topology](./network-topology.md#內部網路) 把這些位址與網際網路分開顯示。欄位規則、被拒絕的情況與清單的用途見 [Internal Networks 參考](./internal-networks-reference.md)。
+本頁說明如何在「**Settings → Internal Networks**」登記叢集外部、但屬於組織自己的位址範圍，例如辦公室、資料中心或 VPN，讓 [Network Topology](./network-topology-reference.md#內部網路) 把這些位址與網際網路分開顯示。欄位規則、被拒絕的情況與清單的用途見 [Internal Networks 參考](./internal-networks-reference.md)。
 
 修改清單需要 System 的 Manage 權限。
 

@@ -50,7 +50,7 @@ kubectl apply -f deploy/flow-agent.yaml
 | 項目 | 說明 |
 |---|---|
 | **連線、外部目的地、被 Network Policy 丟棄的連線** | 會顯示。被丟棄的連線以紅色呈現並註明 Policy，同時產生一筆 Security Event。只有 kernel 回報為 Policy 造成的丟棄才算（OVN-Kubernetes 上為 `OVS_DROP_EXPLICIT`），kernel 因其他原因丟棄的封包不會畫成阻擋 |
-| **DNS 查詢** | 會顯示結果代碼。查詢的名稱不一定會回報，在某些 kernel 上完全沒有（RHEL CoreOS 9.4 與 Ubuntu 6.8 上都沒有）。有回報時，較長的名稱會被截斷，見 [DNS 查詢顯示的內容](../features/network-topology.md#dns-查詢顯示的內容) |
+| **DNS 查詢** | 會顯示結果代碼。查詢的名稱不一定會回報，在某些 kernel 上完全沒有（RHEL CoreOS 9.4 與 Ubuntu 6.8 上都沒有）。有回報時，較長的名稱會被截斷，見 [DNS 查詢顯示的內容](../features/network-topology-reference.md#dns-查詢顯示的內容) |
 | **HTTP 細節** | 沒有。Cilium 看得到請求是因為流量經過它的 proxy |
 | **沒有人回應的連線** | 不會畫出來，與 Cilium 叢集相同。agent 對這種連線的回報，與「之後被 Policy 拒絕的連線」的第一個封包相同，而後者會在被丟棄的位置畫成拒絕。有回應的連線照常顯示 |
 | **兩端都在叢集外部的流量** | 不會畫出來。agent 觀察節點的網路介面，同一個網段上其他主機之間的流量與廣播也會經過；兩端都不是 Pod 或節點的流量不屬於叢集 |

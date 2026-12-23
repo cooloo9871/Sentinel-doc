@@ -84,12 +84,12 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 
 There is no need to wait for a Security Event to name a pod. Click a pod on the [Network Topology](./network-topology.md) and its **Pod Detail** panel offers the same **Quarantine this pod** button: for a pod seen connecting out, or being reached from outside.
 
-![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/features/quarantine/topology-quarantine.png)
+![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/v0.94/features/quarantine/topology-quarantine.png)
 
 - It asks first, naming the namespace and pod
 - Once confirmed, the node gets a lock at once and the panel shows where the quarantine stands, see [Quarantine Status](#quarantine-status). When it is in force the node is outlined in red and the panel says `Quarantined. Cut off from the network but still running, so the process and its memory are intact. Only the kubelet's probes still reach it. Release it from the Quarantine page.` What `Only the kubelet's probes still reach it` covers is in [The Pod's Own Node Still Reaches It](#the-pods-own-node-still-reaches-it)
 
-![Pod Detail of a quarantined pod on the Network Topology, with its node m1 still connecting to it](/img/features/quarantine/topology-quarantined.png)
+![Pod Detail of a quarantined pod on the Network Topology, with its node m1 still connecting to it](/img/v0.94/features/quarantine/topology-quarantined.png)
 
 - It needs Manage on Quarantine (the built-in Admin, or a role of your own that has it, see [Roles and Permissions](./roles.md)); external addresses and nodes cannot be quarantined
 - An Admin limited to namespaces can quarantine only pods in its own namespaces (see [Limiting an Account to Namespaces](./namespace-access.md))
