@@ -13,7 +13,7 @@ sidebar_position: 2
 1. **K8s Sentinel**：直接從 GitHub 套用 `deploy/sentinel.yaml`（Namespace、RBAC、Deployment、Service 一個檔案全部包含，不使用 Kustomize），等待 Deployment 就緒。這一步排在最前面，因為 Tetragon 要安裝到它建立的 Namespace
 2. **Tetragon**：若叢集任一 Namespace 已存在 Tetragon DaemonSet 則跳過；否則以 Helm 安裝至 `sentinel-system`，並設定 `tetragon.grpc.address=0.0.0.0:54321`（K8s Sentinel 收集事件所需）與 `tetragon.exportFilename=`、`export.mode=`（關閉 agent 自己的事件 log），等待 DaemonSet 就緒
    另外設定 `hostNetwork=false` 並套用 `deploy/tetragon-grpc-policy.yaml`，讓 Tetragon 的 gRPC 埠只有 K8s Sentinel 能連（原因見 [安裝 Tetragon](./tetragon-install.md)）；對先前已安裝在 host network 上的 Tetragon 不生效
-3. **Trivy Operator**：若叢集任一 Namespace 已有 Trivy Operator 的 Deployment 則跳過；否則以 Helm 安裝至 `sentinel-system`（release 名稱 `trivy-operator`），套用 `deploy/trivy-operator-values.yaml`。此步驟排在最後，即使失敗 K8s Sentinel 本體也已安裝完成（詳見 [安裝 Trivy Operator](./trivy-operator.md)）
+3. **Trivy Operator**：若叢集任一 Namespace 已有 Trivy Operator 的 Deployment 則跳過；否則以 Helm 安裝至 `sentinel-system`（release 名稱 `trivy-operator`），套用 `deploy/trivy-operator-values.yaml`。此步驟排在最後，即使失敗 K8s Sentinel 本體也已安裝完成（詳見 [安裝 Trivy Operator](./trivy-operator.md)）。既有的 Trivy Operator 位於 `sentinel-system` 且沒有 Trivy 設定檔時，安裝程式只寫入關閉版本檢查與使用資料回報的設定，其他內容不變，見 [Trivy 的對外連線參考](./trivy-network.md)
 
 沒有 Cilium 的叢集還會多一個步驟：套用 `deploy/flow-agent.yaml` 安裝 flow agent（有 Cilium 時跳過），見 [沒有 Cilium 的叢集](./without-cilium.md)。
 

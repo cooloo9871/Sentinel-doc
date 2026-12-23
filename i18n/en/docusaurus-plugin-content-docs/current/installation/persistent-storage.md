@@ -21,6 +21,7 @@ An `emptyDir` lives and dies with the Pod. A restart, a reschedule or an upgrade
 - Alert rules and Syslog forwarding configs
 - Custom Templates
 - Security Events / Admission Events history
+- The [Audit Log](../features/audit-log.md) (`audit/`, one file a day). The Audit Log is only kept when the data directory is on a PersistentVolume
 - The Network Topology's connection history (`topology-history/`, one compressed file an hour)
 - The list of [internal networks](../features/internal-networks.md) (`internal-networks.json`)
 - The registry settings (including credentials) and scan results of [Registry Scanning](../features/registry-scanning.md) (`registries.json` and `registry-scans/`)
@@ -59,7 +60,7 @@ spec:
   storageClassName: <storage-class-name>
   resources:
     requests:
-      storage: 2Gi
+      storage: 10Gi
 ```
 
 `<storage-class-name>` is the name of a StorageClass in the cluster (`kubectl get storageclass` lists them).
@@ -68,7 +69,13 @@ spec:
 kubectl apply -f sentinel-data-pvc.yaml
 ```
 
-The event database is bounded by a row cap and a TTL (see [Event Retention](../features/event-retention.md)) and the topology history is kept for 7 days, so `2Gi` holds it.
+The data volume is `10Gi`:
+
+- The event database is bounded by a row cap and a TTL (see [Event Retention](../features/event-retention.md)), and the topology history is kept for at most 7 days
+- The Audit Log has no entry limit and is never deleted automatically, so it grows for as long as it is kept. Upstream measured one million entries (changes with both objects, sign-ins, settings and refusals) at 1871 MB, 1961 bytes an entry, so `10Gi` holds about five million entries beside K8s Sentinel's other data
+- The most the Audit Log grows by is 32 MiB at once and 120 MiB an hour after that. At that rate `10Gi` lasts more than three days
+
+With less than 64 MiB free on the data volume, K8s Sentinel refuses changes (HTTP `507`), see [The Data Volume Is Full](../limits-reference.md#the-data-volume-is-full). The top right of "**Settings → Audit Log**" shows how much the log takes and how much of the data volume is free.
 
 ---
 
@@ -92,7 +99,7 @@ spec:
 The Deployment rolls out a new Pod with the volume mounted. The `tmp` volume holds temporary files only and stays an `emptyDir`.
 
 :::caution[When upgrading]
-Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#upgrading-to-v095):
+Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#upgrading-to-v096):
 
 ```yaml
       volumes:
@@ -110,12 +117,6 @@ Confirm the Pod is running and the PVC is `Bound`:
 
 ```bash
 kubectl get pods,pvc -n sentinel-system
-```
-
-Confirm the database files are on the persistent volume:
-
-```bash
-kubectl -n sentinel-system exec deploy/sentinel -- ls -la /data/sentinel
 ```
 
 Log in to K8s Sentinel, change the `admin` password, then restart the Pod:

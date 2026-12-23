@@ -23,7 +23,7 @@ cd K8s_Sentinel
 git checkout <version>
 ```
 
-`<version>` 填入要安裝的版本標籤，例如 `v0.95.6`。
+`<version>` 填入要安裝的版本標籤，例如 `v0.96.1`。
 
 ---
 
@@ -49,7 +49,7 @@ bash deploy/install.sh
 1. **準備 Helm**：安裝 Tetragon 或 Trivy Operator 需要用到時，若本機未偵測到 `helm` 指令，腳本會下載最新穩定版到暫存目錄使用（不會安裝到系統，腳本結束時自動清除）
 2. **部署 K8s Sentinel**：以 `kubectl apply` 套用 `deploy/sentinel.yaml`，建立 Namespace、ServiceAccount、ClusterRole、ClusterRoleBinding、Deployment 和 Service。這一步排在 Tetragon 之前，因為 Tetragon 要安裝到它建立的 Namespace
 3. **部署 Tetragon**：叢集任一 Namespace 已有 Tetragon DaemonSet 時跳過；否則以 Cilium 官方 Helm Chart 安裝至 `sentinel-system`，成為 Helm release，設定 `hostNetwork=false` 與 `tetragon.grpc.address=0.0.0.0:54321`。無論 Tetragon 是否為本次安裝，腳本都會套用 `tetragon-grpc-policy.yaml`，讓 gRPC 埠只有 K8s Sentinel 能連（原因見 [安裝 Tetragon](./tetragon-install.md)）
-4. **部署 Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 的 Deployment 時跳過；否則以 `helm install` 安裝至 `sentinel-system`，套用 `deploy/trivy-operator-values.yaml`（詳見 [安裝 Trivy Operator](./trivy-operator.md)）
+4. **部署 Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 的 Deployment 時跳過；否則以 `helm install` 安裝至 `sentinel-system`，套用 `deploy/trivy-operator-values.yaml`（詳見 [安裝 Trivy Operator](./trivy-operator.md)）。既有的 Trivy Operator 位於 `sentinel-system` 且沒有 Trivy 設定檔時，安裝程式只寫入關閉版本檢查與使用資料回報的設定，其他內容不變，見 [Trivy 的對外連線參考](./trivy-network.md)
 
 沒有 Cilium 的叢集還會多一個步驟：套用 `deploy/flow-agent.yaml` 安裝 flow agent（有 Cilium 時跳過），見 [沒有 Cilium 的叢集](./without-cilium.md)。
 

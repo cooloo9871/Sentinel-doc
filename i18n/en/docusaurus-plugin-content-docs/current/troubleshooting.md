@@ -50,7 +50,33 @@ flowchart TD
 | Workloads stay at `partial` or `Not scanned` | Trivy Operator was installed with older values and has no shared Trivy server, so the scan containers compete for the cache lock (`cache may be in use by another process`); or the scan timed out | Run `helm upgrade` with the current `deploy/trivy-operator-values.yaml`, then `rollout restart deployment/trivy-operator` (see [Installing Trivy Operator](./installation/trivy-operator.md)) |
 | Results of a scan that just finished do not appear | The scan report summaries are cached for 5 minutes | Click **Refresh** on the Vulnerabilities page |
 | Registry scans fail with a permission error | The Role `sentinel-registry-scan` in `sentinel-system` is missing | Re-apply `deploy/sentinel.yaml` |
+| A change is refused and the console says the data volume is full (HTTP `507`) | Less than 64 MiB is free on the data volume, or the volume is read-only | See [Changes Are Refused (HTTP 507)](#changes-are-refused-http-507) below |
+| A change is refused (HTTP `429`) and the Audit Log page shows a warning | The amount written to the Audit Log has reached its limit | Wait a few minutes, see [Limits on What Is Written](./features/audit-log.md#limits-on-what-is-written) |
+| "**Export CSV**" shows a message and downloads no file | No export place is free: 1 at a time for each account, 4 for all accounts together | Click it again once the running export has finished |
 | Pod startup failed (CrashLoopBackOff) | ServiceAccount cannot connect to cluster or RBAC misconfiguration | Verify ServiceAccount and ClusterRoleBinding are configured correctly |
+
+## Changes Are Refused (HTTP 507)
+
+With less than 64 MiB free on the data volume, K8s Sentinel refuses changes until space is freed. Signing in, every read and the Audit Log page are not affected, see [The Data Volume Is Full](./limits-reference.md#the-data-volume-is-full).
+
+1. At the top right of "**Settings → Audit Log**", check how much the log takes and how much of the data volume is free.
+2. Expand the PVC. The StorageClass has to allow expansion (`allowVolumeExpansion: true`); replace `<size>` with the new size:
+
+   ```bash
+   kubectl -n sentinel-system patch pvc sentinel-data \
+     -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'
+   ```
+
+3. Send the refused change again. Once space is freed K8s Sentinel resumes by itself, without a restart.
+
+When the StorageClass does not allow expansion, free space with these operations, which stay allowed while the data volume is full:
+
+| Operation | Where |
+|---|---|
+| Lower the event caps and retention days | "Settings → Event Retention", see [Setting Event Retention](./features/event-retention.md) |
+| Delete a registry and its scan results | "Vulnerabilities → Registries", see [Registry Scanning](./features/registry-scanning.md) |
+| Clear the Behavior Discovery results | "Behavior Discovery", see [Behavior Discovery](./features/behavior-discovery.md) |
+| Move the Audit Log files of closed days out of `audit/` | Where the data volume is stored, see [Archiving](./features/audit-log.md#archiving) |
 
 ## Reset Admin Password
 

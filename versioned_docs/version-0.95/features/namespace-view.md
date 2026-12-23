@@ -1,0 +1,102 @@
+---
+id: namespace-view
+title: 事件來源（Event Sources）
+sidebar_position: 9
+---
+
+# 事件來源（Event Sources）
+
+## 功能說明
+
+Event Sources 頁面回答一個安全主控台最關鍵的問題：**K8s Sentinel 現在真的收得到事件嗎？** 頁面同時呈現事件來源的即時狀態：每個節點的 Tetragon Agent、Hubble Relay，以及有 audit forwarder 的叢集（OpenShift）上各節點的 Audit log。另外也列出弱點掃描器 **Trivy Operator** 的狀態。
+
+已連線的來源仍然可能丟棄事件，因此頁面也顯示每個來源自 K8s Sentinel 啟動以來**遺失的事件數量**，見 [遺失的事件](#遺失的事件)。
+
+Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流是通的**：NetworkPolicy 擋住、gRPC 位址設錯、TLS 不符，都會讓 Agent 看似健康卻一筆事件也進不來。本頁顯示的是**串流連線的真實狀態**，避免「看起來在監控、實際上是瞎的」這種最糟的失效模式。
+
+---
+
+## 查看 Event Sources
+
+進入「**Cluster → Event Sources**」頁面：
+
+![Event Sources 頁面](/img/features/namespace/event-sources.png)
+
+### Tetragon agents 區塊
+
+**整體統計卡片**：`Healthy` / `Unhealthy` / `Total Agents`（Tetragon 以 DaemonSet 部署，總數通常等於節點數）。
+
+**各節點卡片欄位**：
+
+| 欄位 | 說明 |
+|---|---|
+| **Node 名稱** | Agent 所在節點，右上角顯示健康徽章（`Healthy` / `Unhealthy` / `Stream Down` / `Losing Events`） |
+| **Pod** | 該節點上的 Tetragon Pod 名稱 |
+| **Restarts** | Pod 重啟次數；有重啟紀錄時以橙色顯示 |
+| **Ingestion** | **事件串流狀態**：`Connected` 代表 K8s Sentinel 與此 Agent 的 gRPC 串流正常；`Stream Down`（紅色）代表 Pod 雖 Ready 但串流中斷，並顯示連續失敗次數與最後錯誤訊息 |
+| **Last event** | 最後一筆事件實際抵達的時間（僅供參考，健康與否取決於**連線活性**而非事件量，安靜的叢集不會被誤判為故障） |
+| **Started** | Pod 最近一次啟動時間 |
+| **Events lost** / **Last loss** | 只在有遺失事件時出現：遺失的數量與最後一次遺失的時間 |
+
+### Hubble 區塊
+
+顯示 **Hubble Relay** 的連線狀態卡片：連線狀態、最後一筆 flow 的時間、連續失敗次數與最後錯誤。這是 Network Topology 的資料來源。Hubble 送出遺失事件的通知時，卡片顯示 **Flows lost** 與 **Last loss**，最近五分鐘內有遺失時徽章為 `Losing Flows`。
+
+**Nodes** 顯示 Hubble Relay 連得到的節點數與節點總數（例如 `2 of 2`），每 30 秒向 Relay 查詢一次。Relay 連不到某個節點時，它的串流仍然維持連線，只是少了該節點的 flow。此時徽章為 `Nodes Missing`，卡片列出連不到的節點，Dashboard 與 Network Topology 也會顯示同一段訊息。必須確認該節點的 Cilium agent 正在執行，而且節點之間的 TCP 4244 已開放，見 [開放節點之間的 Port](../installation/cilium-install.md#開放節點之間的-port)。
+
+叢集未安裝 Cilium 時，此區塊顯示中性的「Not detected」，那是組態事實，不是故障，不會以紅色警示呈現。
+
+### Audit log 區塊
+
+只在有 [audit forwarder](../installation/audit-webhook.md#openshiftaudit-forwarder) 的叢集（OpenShift）出現，每個 control-plane 節點一張卡片：
+
+| 狀態 | 說明 |
+|---|---|
+| **Reporting** | forwarder 正常回報 |
+| **Losing Events** | 最近五分鐘內，forwarder 因為連不上 K8s Sentinel 而放棄了事件 |
+| **Not Reporting** | forwarder 已經 90 秒沒有回報 |
+
+卡片另外顯示 `Last heard`（最後一次回報的時間），有遺失時顯示 **Events lost** 與 **Last loss**。
+
+### Vulnerability scanner 區塊
+
+頁面下方的 **Vulnerability scanner** 區塊以一張 **Trivy Operator** 卡片顯示弱點掃描器的狀態（資料來源為 `VulnerabilityReport` 資源）：
+
+| 狀態 | 說明 |
+|---|---|
+| **Reporting** | Trivy Operator 正常產出報告 |
+| **Not detected** | 叢集內找不到 Trivy Operator（未安裝屬於組態事實，不是故障） |
+| **No reports yet** | 已安裝，但尚未寫出任何報告 |
+| **Not permitted** | K8s Sentinel 的 ClusterRole 缺少讀取報告的規則，需重新套用 `deploy/sentinel.yaml` |
+| **Error** | 讀取報告時發生錯誤 |
+| **Stale** | 已有 7 天沒有寫出新報告；以 Operator 預設每日重新掃描來看，代表它已經停止運作 |
+
+卡片另外顯示 `Reports`（報告數量）、`Newest report`（最新報告時間）與 `Workloads not fully scanned`（未完整掃描的工作負載數）。安裝與排查方式見 [安裝 Trivy Operator](../installation/trivy-operator.md)。
+
+---
+
+## 遺失的事件
+
+來源已連線不代表每一筆事件都送到了。各來源在自 K8s Sentinel 啟動以來有遺失事件時，卡片顯示遺失的數量與最後一次遺失的時間；最近五分鐘內有遺失的來源標示為 `Losing Events`（Hubble 為 `Losing Flows`），Dashboard 的 Event Sources 卡片同時轉為紅色並列出該來源。
+
+| 來源 | 計算的內容 |
+|---|---|
+| **Tetragon** | 各 agent 自己的丟棄計數：kernel buffer 或 agent 的佇列已滿，或 K8s Sentinel 讀取得太慢。從 agent 的 metrics Port 讀取（2112，可用環境變數 `TETRAGON_METRICS_PORT` 變更）。讀不到 metrics 的 agent 不顯示數量 |
+| **Hubble** | Hubble 送出的遺失事件通知 |
+| **K8s Sentinel 本身** | Security Events 來不及收下的事件 |
+| **Audit log** | forwarder 連不上 K8s Sentinel 時，超過保留上限（5000 筆）而放棄的事件 |
+
+遺失的事件不在任何列表中，也無法復原。這個數量代表該節點在該時間的事件列表不完整。
+
+---
+
+## 串流異常時的行為
+
+- **任一串流中斷時，Dashboard 會立即出現紅色警示 banner**，Tetragon 統計卡片反映的也是串流狀態而非單純的 Pod readiness
+- 單一 Tetragon Agent 無法連線**不會中斷其他節點的事件收集**，之後才加入的節點也會自動連上；已下線縮編的節點會自動從清單移除
+- 串流恢復後，該來源的失敗計數自動歸零
+- 程式化存取：`GET /api/ingestion/health` 回傳所有來源的即時狀態
+
+:::warning
+某節點顯示 `Stream Down` 或 `Unhealthy` 時，該節點上所有 Pod 的安全事件**無法被偵測**，TracingPolicy 的 Protect 模式對該節點**也會失效**，形成防護缺口。請優先排查：Tetragon gRPC 位址（`0.0.0.0:54321`，見[安裝 Tetragon](../installation/tetragon-install.md)）、NetworkPolicy 是否擋住 K8s Sentinel 到節點的連線、TLS 設定是否相符。
+:::
