@@ -76,7 +76,7 @@ Quarantine 的運作方式如下：
 
 3. 確認對話框會再次說明隔離的影響：該 Pod 將失去所有網路存取；容器持續運行，因此它對外提供的服務將中斷
 
-![Quarantine 確認對話框](/img/features/quarantine/confirm-dialog.png)
+![Quarantine 確認對話框](/img/v0.94/features/quarantine/confirm-dialog.png)
 
 4. 點擊「**Quarantine**」確認執行，該 Pod 立即被網路隔離
 
