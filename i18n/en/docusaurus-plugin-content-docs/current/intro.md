@@ -35,7 +35,7 @@ DevSecOps engineers and Platform teams manage the full lifecycle of security pol
 | Security Events | Real-time display of kprobe security events captured by Tetragon, with filtering and tracking support |
 | Admission Events | Record ValidatingAdmissionPolicy violation events received via the Kubernetes Audit Webhook |
 | Alerts | Configure webhook alert rules to push security events to Slack (Discord can receive them through its Slack-compatible endpoint) |
-| Syslog | Forward security events to an external syslog server via UDP or TCP |
+| Syslog | Forward security events and the Audit Log to an external syslog server via UDP or TCP |
 | Event Sources | Live health of the Tetragon per-node streams and Hubble Relay, so "monitoring" never silently means "blind"; also lists whether Trivy Operator keeps producing reports |
 | User Management | User account creation, role assignment, and JWT authentication management, with forced first-login password change and login rate limiting |
 | Active Directory | Sign-in with Active Directory accounts over LDAPS, with a role per account or per Active Directory group |

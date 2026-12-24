@@ -7,11 +7,11 @@ title: Event Retention Reference
 
 The fields, ranges and messages of the "**Settings → Event Retention**" page, and how events are removed. For the steps, see [Setting Event Retention](./event-retention.md).
 
-Viewing the page takes View on System. Without Manage the fields cannot be changed and the page has no "**Save**".
+Viewing the page takes View on System. Without Manage the fields cannot be changed and the page has no "**Save**". Changing any of the four cards takes Manage on System.
 
 ## The Page
 
-The page has three cards and one "**Save**" at the bottom right for all of them.
+The page has four cards and one "**Save**" at the bottom right for all of them.
 
 ### Security Events
 
@@ -42,6 +42,26 @@ Retention of the [Network Topology history](./network-topology-reference.md#the-
 
 The time range menu of Network Topology lists only the ranges the days kept cover. The history is in `topology-history/` in the data directory and needs [Persistent Storage](../installation/persistent-storage.md) to survive a pod restart.
 
+### Audit Log
+
+The retention period of the [Audit Log](./audit-log.md).
+
+| Field | Description | Default | Range |
+|---|---|---|---|
+| **Keep for (days, 180 or more)** | The days the Audit Log is kept. While empty the field shows `Forever` and the log is kept for ever | Empty (kept for ever) | 180 or more, or empty |
+
+| Item | Behaviour |
+|---|---|
+| What is removed | The files of whole days. A day is never removed in part |
+| When | The days older than the period are removed at once when the period is saved, and the log is checked every hour after that |
+| The entry of the setting | Each change is an entry `Set audit log retention` with the days before and after. For ever is recorded as `0` |
+| The entry of a removal | Each removal is an entry `Days removed, older than the retention period`, written before any day is removed, see [Retention Entries](./audit-log.md#retention-entries). When that entry cannot be written, the days are not removed |
+| K8s Sentinel is stopped in the middle of a removal | The removal is finished at the next start, with an entry `Removal of days finished after a restart` |
+| Days not yet forwarded to syslog | Removed all the same. The entry of the removal names the syslog configs that had not received those days, see [Place and Behind State](./audit-log-syslog-reference.md#place-and-behind-state) |
+| Entries taken over from a version before v0.96.0 | One file, removed when the day they were taken over is older than the period |
+| The data volume is full | The setting can still be changed, see [The Data Volume Is Full](../limits-reference.md#the-data-volume-is-full) |
+| Where it is stored | `audit/retention` in the data directory, kept only when the data directory is on a PersistentVolume |
+
 ## Save
 
 | Behaviour | Description |
@@ -71,6 +91,7 @@ Reasons the server gives when it refuses:
 | `ttlDays must be 1–365` | Admission Events |
 | `maxEvents must be 1–5000` | Admission Events |
 | `days must be 1–7` | Network Topology |
+| `The log is kept for 180 days or more, or for ever.` | Audit Log |
 
 ## How Events Are Removed
 

@@ -28,8 +28,8 @@ A role gives each of these areas one level:
 | **Quarantine** | Quarantine and release of pods |
 | **Events** | Security Events, Admission Events, Event Sources |
 | **Vulnerabilities** | Workloads, Registries |
-| **Notifications** | Alerts, Syslog |
-| **System** | Users, Roles, Active Directory, Audit Log, Event Retention (the days of Network Topology history included), Internal Networks, Session Timeout |
+| **Notifications** | Alerts, Syslog. A syslog config that has `Audit Log` ticked takes View on System as well, see [Permissions](./audit-log-syslog-reference.md#permissions) |
+| **System** | Users, Roles, Active Directory, Audit Log, Event Retention (the days of Network Topology history and the retention period of the Audit Log included), Internal Networks, Session Timeout |
 
 | Level | Meaning |
 |---|---|

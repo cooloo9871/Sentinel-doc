@@ -19,11 +19,12 @@ Every request that changes something is one entry. A change that succeeded is on
 | Category | Content |
 |---|---|
 | Policies | Creating, changing and deleting Tracing Policies, Network Policies, Admission Policies and bindings, Tracing Policy mode changes (Set all to Monitoring included), custom Templates |
-| Quarantine | Quarantining and releasing pods |
+| Quarantine | Quarantining and releasing pods, see [Quarantine Entries](#quarantine-entries) |
 | Accounts | Managing users and roles, password changes |
-| Settings | The Alerts, Syslog, Event Retention, Internal Networks, Session Timeout and Active Directory settings |
+| Settings | The Alerts, Syslog, Event Retention (the retention period of the Audit Log included), Internal Networks, Session Timeout and Active Directory settings |
 | Vulnerability scanning | Adding, changing, deleting and scanning registries, clearing Behavior Discovery results |
 | Signing in and out | Every sign-in attempt, successful or failed, and every sign-out |
+| The Audit Log itself | The days the retention period removed, and lines of its files that were passed over. **User** is `(Sentinel)`, see [Retention Entries](#retention-entries) |
 
 - A create lists every value the object was created with, a delete lists what was removed, and a change lists each changed field with its value before and after
 - A request that was refused or failed is an entry too, with the reason. A refusal by role or by namespace limit is included
@@ -35,7 +36,7 @@ Every request that changes something is one entry. A change that succeeded is on
 
 - A change made outside K8s Sentinel (with `kubectl`, for example) has no entry. Each entry about a cluster object carries the object's `resourceVersion` after the change. A jump in the `resourceVersion` of the next entry means a change was made outside K8s Sentinel in between
 - K8s Sentinel makes a change, writes its entry, and then answers. When the process is killed in between, the change has no entry, and it was not answered as done
-- The Audit Log is not forwarded to Syslog or Alerts. [Syslog](./syslog.md) forwards Security Events and Admission Events
+- The Audit Log is not sent to Alerts. For forwarding it to syslog, see [Forwarding to Syslog](#forwarding-to-syslog)
 
 ## List Columns
 
@@ -79,6 +80,54 @@ Clicking a row in the list opens that entry's details below the row.
 | **Full object** | Opens to show the whole object before (**Before**) and after (**After**) the change |
 
 An entry lists at most 100 changed fields. The rest are given as a number: `N more changed fields are not listed.`
+
+## Quarantine Entries
+
+The details of `Quarantine pod` and `Release pod` list what K8s Sentinel put on the pod.
+
+![An expanded Quarantine pod entry with four rows under Field, label, policy, quarantinedAt and quarantinedBy, each empty under Before](/img/features/audit/quarantine-entry.png)
+
+| Field | Content |
+|---|---|
+| `label` | The quarantine label, `sentinel.io/quarantine=true` |
+| `quarantinedBy` | The account that quarantined the pod |
+| `quarantinedAt` | The time of the quarantine (UTC) |
+| `policy` | The kind and name of the cluster-wide quarantine policy, for example `CiliumClusterwideNetworkPolicy sentinel-quarantine`. Present only when this quarantine created the policy, which is the first quarantine on a cluster |
+
+| Action | Before | After |
+|---|---|---|
+| `Quarantine pod` | `—`. The values it had when the pod was already quarantined | The values this quarantine put on the pod |
+| `Release pod` | The values before the release | `—` |
+
+What quarantine does is described under [Pod Quarantine](./quarantine.md).
+
+## Retention Entries
+
+The retention period of the Audit Log is set under "**Settings → Event Retention**", see the [Event Retention Reference](./event-retention-reference.md#audit-log). All but the first of the entries below are written by K8s Sentinel itself: **User** is `(Sentinel)` and **From** is `—`.
+
+| Action | When it is recorded |
+|---|---|
+| `Set audit log retention` | An account changed the retention period. **User** is that account, and `days` in the details lists the days before and after, with `0` for ever |
+| `Days removed, older than the retention period` | The retention period removed days. Written before any day is removed |
+| `Removal of days finished after a restart` | K8s Sentinel was stopped in the middle of a removal and finished it when it started. The entry `Days removed, older than the retention period` before it counts every day that was removed |
+| `Line passed over, not an entry` | Syslog forwarding read a line in a file that is not an entry and passed it over. **Status** is `Error`, and `day`, `offset` and `bytes` in the details are the day, the place and the length of the line |
+
+![An expanded Days removed, older than the retention period entry by (Sentinel), with days, files, entries, retentionDays and setBy in its details](/img/features/audit/removal-entry.png)
+
+The details of `Days removed, older than the retention period`:
+
+| Field | Content |
+|---|---|
+| `days` | The days removed, for example `2025-11-29 to 2025-12-01` |
+| `files` | The number of files removed |
+| `entries` | The number of entries in those files |
+| `retentionDays` | The retention period that was applied, in days |
+| `setBy` | The account that set the period |
+| `notSentTo` | The syslog configs that had not received those days. Absent when there is none |
+
+## Forwarding to Syslog
+
+When a config under "**Settings → Syslog**" has `Audit Log` ticked, every entry is sent to that config's syslog server as an RFC 5424 message with the app-name `sentinel-audit` and the entry's JSON as its content. Delivery is guaranteed only when the TCP connection ends at the syslog receiver itself. The message format, the protocols and the limits are in the [Audit Log Syslog Forwarding Reference](./audit-log-syslog-reference.md); the steps are under [Forwarding the Audit Log](./syslog.md#forwarding-the-audit-log).
 
 ## Secrets Kept Out of the Log
 
@@ -160,17 +209,17 @@ The **Status** of `Sign in (Active Directory)`:
 | `Denied` | The name and password are right, but the account has not been given access |
 | `Error` | K8s Sentinel could not reach Active Directory |
 
-Rate-limited sign-ins (429) are not recorded. Passwords are never recorded.
+Rate-limited sign-ins (`429`) are not recorded, and neither are sign-ins that were not checked because K8s Sentinel was checking others (`503` and `429`, see [Sign-in](../limits-reference.md#sign-in)). Passwords are never recorded.
 
 ## Files and Retention
 
 | Item | Content |
 |---|---|
-| Location | `audit/` in the data directory, one file a day named `<date>.jsonl`, for example `audit/2026-12-23.jsonl` |
+| Location | `audit/` in the data directory, one file a day (UTC) named `<date>.jsonl`, for example `audit/2026-12-23.jsonl`. The retention period is in `audit/retention`, and the place each syslog config has been sent up to is in `audit-forward.json` in the data directory |
 | Entry limit | None. K8s Sentinel does not delete an entry to make room |
 | Writing | Append-only. The log is read a page at a time, so its length takes no memory |
 | Persistence | The log is kept only when the data directory is on a PersistentVolume. With the default `emptyDir` it is lost when the pod is replaced, see [Persistent Storage](../installation/persistent-storage.md) |
-| Retention period | None. K8s Sentinel does not remove old days |
+| Retention period | None by default: the log is kept for ever. Once one is set, days older than the period are removed whole, see the [Event Retention Reference](./event-retention-reference.md#audit-log) |
 | The text at the top right of the page | How much the log takes, and the data volume's free space and total size, for example `Log 13.0 KB, 59.3 GB free of 147 GB` |
 
 ### Archiving
@@ -196,7 +245,7 @@ The amount that changes add to the log is limited. Beyond the limit, changes are
 
 ## When the Data Volume Is Full
 
-With less than 64 MiB free on the data volume, or a read-only volume, changes are refused with HTTP `507`, so that no change is made without its entry. See [The Data Volume Is Full](../limits-reference.md#the-data-volume-is-full).
+With less than 64 MiB free on the data volume, or a read-only volume, changes are refused with HTTP `507`, so that no change is made without its entry. The retention period of the Audit Log can still be changed then. See [The Data Volume Is Full](../limits-reference.md#the-data-volume-is-full).
 
 ## API
 
@@ -205,3 +254,5 @@ With less than 64 MiB free on the data volume, or a read-only volume, changes ar
 | `GET /api/audit` | The list, paged with a cursor. It does not carry what each entry changed |
 | `GET /api/audit?id=<identifier>` | One entry, with its changed fields and the full objects |
 | `GET /api/audit/export` | Streams the CSV |
+| `GET /api/audit/retention` | The retention period, `{"days": <days>}`. `0` is for ever |
+| `PUT /api/audit/retention` | Sets the retention period. The body is `{"days": <days>}`, with 180 days or more, or `0` for ever. Takes Manage on System |
