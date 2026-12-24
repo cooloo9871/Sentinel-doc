@@ -128,6 +128,7 @@ const sidebars: SidebarsConfig = {
               ],
             },
             'features/audit-log',
+            'features/audit-log-syslog-reference',
             'features/alerts',
             'features/alerts-reference',
             'features/syslog',

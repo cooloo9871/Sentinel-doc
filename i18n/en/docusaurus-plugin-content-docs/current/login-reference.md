@@ -46,6 +46,8 @@ After signing in with the default `admin` / `admin`, a new password has to be se
 | `This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | The Active Directory name and password are right, but the account has no role of its own in K8s Sentinel and is in no group that was given access |
 | `Active Directory could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel cannot reach the domain controller, or the bind account was refused. Local accounts can still sign in |
 | `Too many attempts. Try again in a minute.` | 429 | The sign-in attempts from one source address went over the rate limit |
+| `A sign-in from this address is under way. Try again in a moment.` | 429 | A sign-in from the same source address is under way. The username and password were not checked |
+| `K8s Sentinel is busy with sign-ins. Try again in a moment.` | 503 | The sign-ins waiting to be checked have reached their limit. The username and password were not checked |
 | `Could not reach K8s Sentinel. Check the connection and try again.` | None | The browser cannot reach K8s Sentinel |
 | `Sign-in failed: the server answered HTTP <status>. The username and password were not checked.` | Other | The request failed before reaching K8s Sentinel or while it was handled; the username and password were not checked |
 
@@ -54,7 +56,8 @@ After signing in with the default `admin` / `admin`, a new password has to be se
 | Mechanism | Description |
 |---|---|
 | **Sign-in rate limit** | One source IP gets at most 5 sign-in attempts within a minute; further attempts are refused until that minute is over. A successful sign-in clears the count. It is counted per source IP, not per account. All three failures of an Active Directory account (401, 403, 503) count |
-| **Sign-in auditing** | Every sign-in attempt, successful or failed, is recorded in the [Audit Log](./features/audit-log.md) with the targeted account and the source IP. Rate-limited attempts are not recorded. The password is never recorded |
+| **Sign-ins checked at once** | One source IP has one sign-in under way at a time, and three passwords are checked at once for all sources together. Beyond that a sign-in is refused with `429` or `503`, is not checked, and does not count among the 5 above, see [Sign-in](./limits-reference.md#sign-in) |
+| **Sign-in auditing** | Every sign-in attempt, successful or failed, is recorded in the [Audit Log](./features/audit-log.md) with the targeted account and the source IP. Rate-limited attempts and attempts that were not checked are not recorded. The password is never recorded |
 | **JWT authentication** | On success a token is stored in an `HttpOnly` cookie, which code in the page cannot read, and the browser sends it with every API request. When it expires (Session Timeout defaults to 3600 seconds) the account is signed out. With the [`JWT_SECRET` environment variable](./installation/persistent-storage.md#the-jwt_secret-environment-variable) pinning the signing key, a Pod restart does not sign everyone out |
 
 ## Source IP

@@ -52,6 +52,9 @@ flowchart TD
 | Registry scans fail with a permission error | The Role `sentinel-registry-scan` in `sentinel-system` is missing | Re-apply `deploy/sentinel.yaml` |
 | A change is refused and the console says the data volume is full (HTTP `507`) | Less than 64 MiB is free on the data volume, or the volume is read-only | See [Changes Are Refused (HTTP 507)](#changes-are-refused-http-507) below |
 | A change is refused (HTTP `429`) and the Audit Log page shows a warning | The amount written to the Audit Log has reached its limit | Wait a few minutes, see [Limits on What Is Written](./features/audit-log.md#limits-on-what-is-written) |
+| A page shows `Sentinel is busy ...` and lists nothing | A list's turn did not come within 20 seconds, or the account has more than 16 list requests waiting | See [A Page Shows Sentinel Is Busy](#a-page-shows-sentinel-is-busy) below |
+| The sign-in page shows `K8s Sentinel is busy with sign-ins. Try again in a moment.` or `A sign-in from this address is under way. Try again in a moment.` | The sign-ins waiting to be checked have reached their limit, or a sign-in from the same address is under way. This sign-in was not checked and does not count as an attempt | Sign in again after a moment, see [Sign-in](./limits-reference.md#sign-in) |
+| The **Status** column under "Settings → Syslog" shows **Audit Log behind since** | The config's syslog receiver has not received the Audit Log up to its latest entry | See [A Syslog Config Shows Audit Log Behind Since](#a-syslog-config-shows-audit-log-behind-since) below |
 | "**Export CSV**" shows a message and downloads no file | No export place is free: 1 at a time for each account, 4 for all accounts together | Click it again once the running export has finished |
 | Pod startup failed (CrashLoopBackOff) | ServiceAccount cannot connect to cluster or RBAC misconfiguration | Verify ServiceAccount and ClusterRoleBinding are configured correctly |
 
@@ -74,9 +77,46 @@ When the StorageClass does not allow expansion, free space with these operations
 | Operation | Where |
 |---|---|
 | Lower the event caps and retention days | "Settings → Event Retention", see [Setting Event Retention](./features/event-retention.md) |
+| Set a retention period for the Audit Log, which removes the days older than it | "Settings → Event Retention", see [Setting the Retention Period of the Audit Log](./features/event-retention.md#setting-the-retention-period-of-the-audit-log) |
 | Delete a registry and its scan results | "Vulnerabilities → Registries", see [Registry Scanning](./features/registry-scanning.md) |
 | Clear the Behavior Discovery results | "Behavior Discovery", see [Behavior Discovery](./features/behavior-discovery.md) |
 | Move the Audit Log files of closed days out of `audit/` | Where the data volume is stored, see [Archiving](./features/audit-log.md#archiving) |
+
+## A Page Shows Sentinel Is Busy
+
+The lists that grow with the cluster (policies, workloads, the Network Topology, events, vulnerability reports, a registry's images and findings) and single policies are built a few at a time. A page that is told K8s Sentinel is busy reads again by itself, twice, and then shows the message the server gave, for example `Sentinel is busy building lists. Try again shortly.` What each message means is under [Lists](./limits-reference.md#lists).
+
+1. Close the other K8s Sentinel pages the same account has open. An account has one list request under way at a time, and the requests of the other pages are ahead of this one.
+2. Wait 20 seconds and reload the page.
+3. If the message keeps coming, check whether a program reads lists in large numbers as the same account. A program that calls the API has to wait the seconds of `Retry-After` after a `429` or `503` before it sends again.
+
+When the K8s Sentinel Pod was restarted for lack of memory (`OOMKilled`), the list itself is larger than the Pod's memory holds and the memory limit of the Deployment has to be raised, see [Known Limits](./limits-reference.md#known-limits):
+
+```bash
+kubectl -n sentinel-system get pod -l app=sentinel \
+  -o jsonpath='{.items[*].status.containerStatuses[*].lastState.terminated.reason}'
+```
+
+## A Syslog Config Shows Audit Log Behind Since
+
+When the **Status** column under "**Settings → Syslog**" shows **Audit Log behind since** and a time, the config's syslog receiver has not received the Audit Log entries from that time on. No entry is lost: K8s Sentinel keeps the config's place and goes on from there once the receiver is back.
+
+1. Hover over **Audit Log behind since** and read the last error.
+2. Act on the error:
+
+   | Error | What to do |
+   |---|---|
+   | `connection refused` | The receiver does not listen for TCP on the config's **Port**. Start the receiver, or correct the config's **Host** and **Port** |
+   | `i/o timeout` | The K8s Sentinel Pod could not reach the receiver within 5 seconds. Check the address, the firewalls and the network policies |
+   | `no such host` | The host name in **Host** does not resolve inside the cluster |
+   | `the receiver closed the connection before it was sent the end`, `connection reset by peer`, `the receiver closed the connection with <N> bytes not taken` | The receiver closed or reset the connection before it had read a batch to its end. Check that the receiving program is running and keeps reading. The whole batch is sent again |
+   | `the receiver has not read what it was sent 5m0s ago` | The receiver did not close the connection within five minutes of K8s Sentinel closing its sending side. Such a receiver is sent the same batch again and again and nothing after it, and cannot be used to receive the Audit Log, see [Known Limits](./features/audit-log-syslog-reference.md#known-limits) |
+
+3. Reload the page. Once the receiver has received the log up to its latest entry, **Audit Log behind since** goes away.
+
+Days that the [retention period](./features/event-retention-reference.md#audit-log) removes before the receiver is back are not sent.
+
+When the log is forwarded through a proxy or load balancer that ends the TCP connection, the mark does not appear even while the receiver is stopped, and the entries are lost. The config's **Host** has to be the syslog receiver itself, see the [Audit Log Syslog Forwarding Reference](./features/audit-log-syslog-reference.md).
 
 ## Reset Admin Password
 

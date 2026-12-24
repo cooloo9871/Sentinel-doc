@@ -21,7 +21,7 @@ K8s Sentinel 的資料目錄 `/data/sentinel` 必須掛載 PersistentVolume。�
 - Alerts 告警規則與 Syslog 轉送設定
 - 自訂 Templates
 - Security Events / Admission Events 歷史事件
-- [Audit Log](../features/audit-log.md)（`audit/`，每天一個檔案）。Audit Log 只有在資料目錄掛載 PersistentVolume 時才會保留
+- [Audit Log](../features/audit-log.md)（`audit/`，每天一個檔案）、它的保留期限（`audit/retention`）與各個 Syslog 設定轉送 Audit Log 的位置（`audit-forward.json`）。三者只有在資料目錄掛載 PersistentVolume 時才會保留
 - Network Topology 的連線歷史（`topology-history/`，每小時一個壓縮檔）
 - [內部網路](../features/internal-networks.md) 清單（`internal-networks.json`）
 - [Registry 掃描](../features/registry-scanning.md)的 Registry 設定（含認證）與掃描結果（`registries.json` 與 `registry-scans/`）
@@ -72,7 +72,7 @@ kubectl apply -f sentinel-data-pvc.yaml
 資料卷的大小為 `10Gi`：
 
 - 事件資料庫有筆數上限與 TTL 控管（見 [Event Retention](../features/event-retention.md)），拓撲歷史最多保留 7 天
-- Audit Log 沒有筆數上限，也不會自動刪除，保留多久就成長多久。上游實測一百萬筆紀錄（包含變更前後物件的變更、登入、設定與被拒絕的請求）佔用 1871 MB，平均每筆 1961 bytes，`10Gi` 在 K8s Sentinel 的其他資料之外可以容納約五百萬筆
+- Audit Log 沒有筆數上限，預設永久保留，保留多久就成長多久。保留期限在 [Event Retention](../features/event-retention.md#設定-audit-log-的保留期限) 設定，最小為 180 天。上游實測一百萬筆紀錄（包含變更前後物件的變更、登入、設定與被拒絕的請求）佔用 1871 MB，平均每筆 1961 bytes，`10Gi` 在 K8s Sentinel 的其他資料之外可以容納約五百萬筆
 - Audit Log 最多一次增加 32 MiB，之後每小時增加 120 MiB。以這個速度成長時，`10Gi` 可以使用三天以上
 
 資料卷的剩餘空間少於 64 MiB 時，K8s Sentinel 拒絕變更（HTTP `507`），見 [資料卷已滿](../limits-reference.md#資料卷已滿)。「**Settings → Audit Log**」右上方顯示紀錄佔用的大小與資料卷的剩餘空間。
@@ -99,7 +99,7 @@ spec:
 Deployment 會自動滾動重啟 Pod 並掛上新的儲存卷。`tmp` volume 只存放暫存檔，維持 `emptyDir`。
 
 :::caution[升級時]
-重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#升級到-v096)：
+重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#從-v095-以前的版本升級)：
 
 ```yaml
       volumes:

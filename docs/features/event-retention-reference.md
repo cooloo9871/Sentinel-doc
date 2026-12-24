@@ -7,11 +7,11 @@ title: Event Retention 參考
 
 「**Settings → Event Retention**」頁面的欄位、範圍、訊息與清除方式。操作步驟見 [設定事件保留](./event-retention.md)。
 
-查看這個頁面需要 System 的 View 權限。沒有 Manage 權限時欄位無法修改，頁面沒有「**Save**」。
+查看這個頁面需要 System 的 View 權限。沒有 Manage 權限時欄位無法修改，頁面沒有「**Save**」。四個區塊的變更都需要 System 的 Manage 權限。
 
 ## 頁面
 
-頁面有三個區塊，共用右下方的一個「**Save**」。
+頁面有四個區塊，共用右下方的一個「**Save**」。
 
 ### Security Events
 
@@ -42,6 +42,26 @@ ValidatingAdmissionPolicy 違規事件的保留設定。筆數上限不分嚴重
 
 Network Topology 的時間範圍選單只列出保留天數涵蓋的選項。歷史存放在資料目錄的 `topology-history/`，需要 [持久化儲存](../installation/persistent-storage.md) 才能在 Pod 重啟後保留。
 
+### Audit Log
+
+[Audit Log](./audit-log.md) 的保留期限。
+
+| 欄位 | 說明 | 預設值 | 範圍 |
+|---|---|---|---|
+| **Keep for (days, 180 or more)** | Audit Log 的保留天數。留空時欄位顯示 `Forever`，永久保留 | 留空（永久保留） | 180 以上，或留空 |
+
+| 項目 | 行為 |
+|---|---|
+| 移除的單位 | 整天的檔案。一天不會只被移除一部分 |
+| 移除的時間 | 儲存期限時立即移除比期限更舊的日期，之後每小時檢查一次 |
+| 設定的紀錄 | 每一次變更是一筆 `Set audit log retention`，列出變更前後的天數。永久保留記錄為 `0` |
+| 移除的紀錄 | 每一次移除是一筆 `Days removed, older than the retention period`，在移除任何日期之前寫入，見 [保留期限的紀錄](./audit-log.md#保留期限的紀錄)。這筆紀錄無法寫入時，那些日期不會被移除 |
+| 移除途中 K8s Sentinel 被停止 | 下一次啟動時完成移除，並寫入一筆 `Removal of days finished after a restart` |
+| 尚未轉送到 Syslog 的日期 | 照樣移除。移除的紀錄列出還沒有收到那些日期的 Syslog 設定，見 [進度與落後狀態](./audit-log-syslog-reference.md#進度與落後狀態) |
+| 從 v0.96.0 以前的版本接收的紀錄 | 是一個檔案，在接收的那一天超過期限時移除 |
+| 資料卷已滿 | 仍然可以變更，見 [資料卷已滿](../limits-reference.md#資料卷已滿) |
+| 儲存的位置 | 資料目錄的 `audit/retention`，只在資料目錄掛載 PersistentVolume 時保留 |
+
 ## Save
 
 | 行為 | 說明 |
@@ -71,8 +91,9 @@ Network Topology 的時間範圍選單只列出保留天數涵蓋的選項。歷
 | `ttlDays must be 1–365` | Admission Events |
 | `maxEvents must be 1–5000` | Admission Events |
 | `days must be 1–7` | Network Topology |
+| `The log is kept for 180 days or more, or for ever.` | Audit Log |
 
-## 清除方式
+## 事件的清除方式
 
 Security Events 與 Admission Events 在下列任一條件成立時清除事件，兩個條件各自獨立：
 

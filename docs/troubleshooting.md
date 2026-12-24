@@ -52,6 +52,9 @@ flowchart TD
 | Registry 掃描以權限錯誤失敗 | 缺少 `sentinel-system` 內的 Role `sentinel-registry-scan` | 重新套用 `deploy/sentinel.yaml` |
 | 變更被拒絕，介面顯示資料卷已滿（HTTP `507`） | 資料卷的剩餘空間少於 64 MiB，或資料卷是唯讀 | 見下方 [變更被拒絕（HTTP 507）](#變更被拒絕http-507) |
 | 變更被拒絕（HTTP `429`），Audit Log 頁面顯示警告 | 寫入 Audit Log 的量達到上限 | 等待數分鐘，見 [寫入量的上限](./features/audit-log.md#寫入量的上限) |
+| 頁面顯示 `Sentinel is busy ...` 而沒有列出資料 | 清單的請求在 20 秒內沒有輪到，或該帳號等待中的清單請求超過 16 個 | 見下方 [頁面顯示 Sentinel is busy](#頁面顯示-sentinel-is-busy) |
+| 登入頁面顯示 `K8s Sentinel is busy with sign-ins. Try again in a moment.` 或 `A sign-in from this address is under way. Try again in a moment.` | 等待檢查的登入已達上限，或同一個位址已有一個登入正在進行。這次登入沒有被檢查，也不計入登入嘗試的次數 | 稍候再登入一次，見 [登入](./limits-reference.md#登入) |
+| 「Settings → Syslog」的 **Status** 欄顯示 **Audit Log behind since** | 該設定的 Syslog 接收端沒有收到 Audit Log 到最新一筆為止的紀錄 | 見下方 [Syslog 設定顯示 Audit Log behind since](#syslog-設定顯示-audit-log-behind-since) |
 | 「**Export CSV**」顯示訊息而沒有下載檔案 | 匯出沒有空位：每個帳號同時 1 個，所有帳號合計 4 個 | 等待進行中的匯出結束後再按一次 |
 | Pod 啟動失敗（CrashLoopBackOff） | ServiceAccount 無法連線叢集或 RBAC 設定錯誤 | 確認 ServiceAccount 與 ClusterRoleBinding 設定是否正確 |
 
@@ -74,9 +77,46 @@ StorageClass 不允許擴充時，以下列在資料卷已滿時仍然允許的�
 | 操作 | 位置 |
 |---|---|
 | 調低事件的保留筆數與天數 | 「Settings → Event Retention」，見 [設定事件保留](./features/event-retention.md) |
+| 設定 Audit Log 的保留期限，移除超過期限的日期 | 「Settings → Event Retention」，見 [設定 Audit Log 的保留期限](./features/event-retention.md#設定-audit-log-的保留期限) |
 | 刪除 Registry 與它的掃描結果 | 「Vulnerabilities → Registries」，見 [Registry 掃描](./features/registry-scanning.md) |
 | 清除 Behavior Discovery 的結果 | 「Behavior Discovery」，見 [Behavior Discovery](./features/behavior-discovery.md) |
 | 把已經結束的日期的 Audit Log 檔案移出 `audit/` | 存放資料卷的位置，見 [封存](./features/audit-log.md#封存) |
+
+## 頁面顯示 Sentinel is busy
+
+隨叢集成長的清單（Policy、工作負載、Network Topology、事件、弱點報告、Registry 的 Image 與掃描結果）與單一 Policy 一次只建立少數幾份。頁面收到忙碌的回應時自行重新讀取兩次，之後才顯示伺服器回覆的訊息，例如 `Sentinel is busy building lists. Try again shortly.`。各訊息的意義見 [清單](./limits-reference.md#清單)。
+
+1. 關閉同一個帳號開啟的其他 K8s Sentinel 頁面。一個帳號同時只進行一個清單請求，其他頁面的請求排在前面。
+2. 等待 20 秒，重新整理頁面。
+3. 訊息持續出現時，確認是否有程式以同一個帳號大量讀取清單。以程式呼叫 API 時，收到 `429` 或 `503` 後必須等待 `Retry-After` 的秒數再送出。
+
+K8s Sentinel 的 Pod 因記憶體不足而重啟（`OOMKilled`）時，清單本身超過 Pod 的記憶體，必須調高 Deployment 的記憶體限制，見 [已知限制](./limits-reference.md#已知限制)：
+
+```bash
+kubectl -n sentinel-system get pod -l app=sentinel \
+  -o jsonpath='{.items[*].status.containerStatuses[*].lastState.terminated.reason}'
+```
+
+## Syslog 設定顯示 Audit Log behind since
+
+「**Settings → Syslog**」的 **Status** 欄顯示 **Audit Log behind since** 與時間時，該設定的 Syslog 接收端沒有收到那個時間之後的 Audit Log 紀錄。紀錄沒有遺失：K8s Sentinel 保留該設定的位置，接收端恢復後從那裡繼續送出。
+
+1. 把滑鼠移到 **Audit Log behind since** 上，讀取最後一次的錯誤。
+2. 依錯誤處理：
+
+   | 錯誤 | 處理方式 |
+   |---|---|
+   | `connection refused` | 接收端沒有在設定的 **Port** 接聽 TCP。啟動接收端，或修正設定的 **Host** 與 **Port** |
+   | `i/o timeout` | K8s Sentinel 的 Pod 在 5 秒內連不到接收端。確認位址、防火牆與 Network Policy |
+   | `no such host` | **Host** 的主機名稱在叢集內無法解析 |
+   | `the receiver closed the connection before it was sent the end`、`connection reset by peer`、`the receiver closed the connection with <N> bytes not taken` | 接收端在讀完一批紀錄之前關閉或重設了連線。確認接收端的程式正在執行並持續讀取。整批紀錄會重新送出 |
+   | `the receiver has not read what it was sent 5m0s ago` | 接收端在 K8s Sentinel 關閉送出端之後五分鐘內沒有關閉連線。這樣的接收端會重複收到同一批紀錄，不會收到之後的紀錄，無法用來接收 Audit Log，見 [已知限制](./features/audit-log-syslog-reference.md#已知限制) |
+
+3. 重新整理頁面。接收端收到到最新一筆為止的紀錄後，**Audit Log behind since** 消失。
+
+[保留期限](./features/event-retention-reference.md#audit-log) 在接收端恢復之前移除的日期不會送出。
+
+經由會終止 TCP 連線的 Proxy 或負載平衡器轉送時，接收端停止也不會出現這個標示，紀錄會遺失。設定的 **Host** 必須是 Syslog 接收端本身，見 [Audit Log 的 Syslog 轉送參考](./features/audit-log-syslog-reference.md)。
 
 ## 重置管理員密碼
 
