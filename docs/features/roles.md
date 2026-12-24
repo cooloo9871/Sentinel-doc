@@ -28,8 +28,8 @@ sidebar_position: 14
 | **Quarantine** | Pod 的隔離與解除 |
 | **Events** | Security Events、Admission Events、Event Sources |
 | **Vulnerabilities** | Workloads、Registries |
-| **Notifications** | Alerts、Syslog |
-| **System** | Users、Roles、Active Directory、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數）、Internal Networks、Session Timeout |
+| **Notifications** | Alerts、Syslog。勾選了 `Audit Log` 的 Syslog 設定另外需要 System 的 View，見 [權限](./audit-log-syslog-reference.md#權限) |
+| **System** | Users、Roles、Active Directory、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數與 Audit Log 的保留期限）、Internal Networks、Session Timeout |
 
 | 等級 | 說明 |
 |---|---|

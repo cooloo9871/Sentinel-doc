@@ -46,6 +46,8 @@ title: 登入參考
 | `This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | Active Directory 帳號與密碼正確，但該帳號在 K8s Sentinel 沒有自己的角色，也不屬於任何已授權的群組 |
 | `Active Directory could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel 連不上網域控制站，或 Bind 帳號被拒絕。本機帳號仍可登入 |
 | `Too many attempts. Try again in a minute.` | 429 | 同一個來源位址的登入嘗試超過速率限制 |
+| `A sign-in from this address is under way. Try again in a moment.` | 429 | 同一個來源位址已有一個登入正在進行。帳號與密碼沒有被檢查 |
+| `K8s Sentinel is busy with sign-ins. Try again in a moment.` | 503 | 等待檢查的登入已達上限。帳號與密碼沒有被檢查 |
 | `Could not reach K8s Sentinel. Check the connection and try again.` | 無 | 瀏覽器連不到 K8s Sentinel |
 | `Sign-in failed: the server answered HTTP <狀態碼>. The username and password were not checked.` | 其他 | 請求在到達 K8s Sentinel 之前或處理時失敗，帳號與密碼沒有被檢查 |
 
@@ -54,7 +56,8 @@ title: 登入參考
 | 機制 | 說明 |
 |---|---|
 | **登入速率限制** | 同一個來源 IP 在一分鐘內最多 5 次登入嘗試，之後的嘗試被拒絕，直到這一分鐘結束。登入成功會清除計數。以來源 IP 而不是帳號計數。Active Directory 帳號的三種失敗（401、403、503）都計入 |
-| **登入稽核** | 每一次登入嘗試（成功與失敗）都記錄在 [Audit Log](./features/audit-log.md)，包含目標帳號與來源 IP。被限流的嘗試不記錄。密碼不會被記錄 |
+| **同時檢查的登入** | 一個來源 IP 同時只進行一個登入，所有來源合計同時檢查三個密碼。超過時登入以 `429` 或 `503` 拒絕，沒有被檢查，不計入上述的 5 次，見 [登入](./limits-reference.md#登入) |
+| **登入稽核** | 每一次登入嘗試（成功與失敗）都記錄在 [Audit Log](./features/audit-log.md)，包含目標帳號與來源 IP。被限流的嘗試與沒有被檢查的嘗試不記錄。密碼不會被記錄 |
 | **JWT 認證** | 登入成功後 token 存於 `HttpOnly` cookie，網頁中的程式碼無法讀取，瀏覽器在後續每次 API 請求自動帶入。Token 逾期（Session Timeout 預設為 3600 秒）即登出。[`JWT_SECRET` 環境變數](./installation/persistent-storage.md#jwt_secret-環境變數)固定簽署金鑰後，Pod 重啟不會造成全員登出 |
 
 ## 來源 IP

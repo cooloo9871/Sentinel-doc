@@ -19,11 +19,12 @@ sidebar_position: 19
 | 類別 | 內容 |
 |---|---|
 | Policy | Tracing Policy、Network Policy、Admission Policy 與 binding 的建立、修改、刪除，Tracing Policy 的模式切換（含 Set all to Monitoring），自訂 Templates |
-| Quarantine | Pod 的隔離與解除 |
+| Quarantine | Pod 的隔離與解除，見 [Quarantine 的紀錄](#quarantine-的紀錄) |
 | 帳號 | 使用者與角色的管理、密碼變更 |
-| 設定 | Alerts、Syslog、Event Retention、Internal Networks、Session Timeout 與 Active Directory 的設定 |
+| 設定 | Alerts、Syslog、Event Retention（包含 Audit Log 的保留期限）、Internal Networks、Session Timeout 與 Active Directory 的設定 |
 | 弱點掃描 | Registry 的新增、修改、刪除與掃描，Behavior Discovery 結果的清除 |
 | 登入與登出 | 每一次登入嘗試（成功與失敗）與登出 |
+| Audit Log 本身 | 保留期限移除的日期，以及檔案中被略過的行。**User** 為 `(Sentinel)`，見 [保留期限的紀錄](#保留期限的紀錄) |
 
 - 建立的紀錄列出建立時的每一個值，刪除的紀錄列出被移除的內容，修改的紀錄列出每一個變更的欄位在變更前後的值
 - 被拒絕或失敗的請求也是一筆紀錄，並帶有原因，包含因角色或 Namespace 限制而被拒絕的請求
@@ -35,7 +36,7 @@ sidebar_position: 19
 
 - 在 K8s Sentinel 以外做的變更（例如 `kubectl`）沒有紀錄。叢集物件的每一筆紀錄帶有變更後的 `resourceVersion`，下一筆紀錄的 `resourceVersion` 出現跳號，表示中間有 K8s Sentinel 以外的變更
 - K8s Sentinel 先執行變更，再寫入紀錄，然後才回應。程序在兩者之間被終止時，該變更沒有紀錄，也沒有收到成功的回應
-- Audit Log 不會轉送到 Syslog 或 Alerts。[Syslog](./syslog.md) 轉送的是 Security Events 與 Admission Events
+- Audit Log 不會送到 Alerts。轉送到 Syslog 見 [轉送到 Syslog](#轉送到-syslog)
 
 ## 列表欄位
 
@@ -79,6 +80,54 @@ sidebar_position: 19
 | **Full object** | 展開後顯示變更前（**Before**）與變更後（**After**）的完整物件 |
 
 一筆紀錄最多列出 100 個變更的欄位，其餘以 `N more changed fields are not listed.` 表示數量。
+
+## Quarantine 的紀錄
+
+`Quarantine pod` 與 `Release pod` 的明細列出 K8s Sentinel 放在 Pod 上的內容。
+
+![展開的 Quarantine pod 紀錄，Field 欄有 label、policy、quarantinedAt 與 quarantinedBy 四列，Before 都是空的](/img/features/audit/quarantine-entry.png)
+
+| Field | 內容 |
+|---|---|
+| `label` | 隔離的 label，`sentinel.io/quarantine=true` |
+| `quarantinedBy` | 執行隔離的帳號 |
+| `quarantinedAt` | 隔離的時間（UTC） |
+| `policy` | 叢集層級的隔離 Policy 的種類與名稱，例如 `CiliumClusterwideNetworkPolicy sentinel-quarantine`。只在這次隔離建立了該 Policy 時出現，也就是叢集上的第一次隔離 |
+
+| Action | Before | After |
+|---|---|---|
+| `Quarantine pod` | `—`。Pod 已經被隔離時為原本的值 | 這次隔離放上的值 |
+| `Release pod` | 解除之前的值 | `—` |
+
+隔離的作用見 [Quarantine](./quarantine.md)。
+
+## 保留期限的紀錄
+
+Audit Log 的保留期限在「**Settings → Event Retention**」設定，見 [Event Retention 參考](./event-retention-reference.md#audit-log)。下列紀錄除了第一項以外，都由 K8s Sentinel 自己寫入，**User** 為 `(Sentinel)`，**From** 為 `—`。
+
+| Action | 何時記錄 |
+|---|---|
+| `Set audit log retention` | 帳號變更保留期限。**User** 是變更的帳號，明細的 `days` 列出變更前後的天數，`0` 表示永久保留 |
+| `Days removed, older than the retention period` | 保留期限移除了日期。在移除任何日期之前寫入 |
+| `Removal of days finished after a restart` | K8s Sentinel 在移除途中被停止，啟動時完成了移除。前一筆 `Days removed, older than the retention period` 已經計入所有被移除的日期 |
+| `Line passed over, not an entry` | Syslog 轉送在檔案中讀到不是紀錄的一行並略過它。**Status** 為 `Error`，明細的 `day`、`offset` 與 `bytes` 是那一行的日期、位置與長度 |
+
+![展開的 Days removed, older than the retention period 紀錄，User 為 (Sentinel)，明細列出 days、files、entries、retentionDays 與 setBy](/img/features/audit/removal-entry.png)
+
+`Days removed, older than the retention period` 的明細：
+
+| Field | 內容 |
+|---|---|
+| `days` | 被移除的日期，例如 `2025-11-29 to 2025-12-01` |
+| `files` | 被移除的檔案數量 |
+| `entries` | 這些檔案中的紀錄筆數 |
+| `retentionDays` | 套用的保留天數 |
+| `setBy` | 設定這個期限的帳號 |
+| `notSentTo` | 還沒有收到這些日期的 Syslog 設定。沒有這樣的設定時沒有這一列 |
+
+## 轉送到 Syslog
+
+「**Settings → Syslog**」的設定勾選 `Audit Log` 時，每一筆紀錄以 RFC 5424 的訊息送到該設定的 Syslog 伺服器，app-name 為 `sentinel-audit`，內容是紀錄的 JSON。只有在 TCP 連線終止於 Syslog 接收端本身時才保證送達。訊息格式、協定與限制見 [Audit Log 的 Syslog 轉送參考](./audit-log-syslog-reference.md)，操作步驟見 [轉送 Audit Log](./syslog.md#轉送-audit-log)。
 
 ## 不寫入紀錄的機密
 
@@ -160,17 +209,17 @@ Policy 的自由文字欄位不可填入機密。
 | `Denied` | 帳號與密碼正確，但該帳號沒有被授權 |
 | `Error` | K8s Sentinel 連不上 Active Directory |
 
-被限流的登入（429）不記錄。密碼的內容不會被記錄。
+被限流的登入（`429`），以及因為 K8s Sentinel 正在檢查其他登入而沒有被檢查的登入（`503` 與 `429`，見 [登入](../limits-reference.md#登入)），不記錄。密碼的內容不會被記錄。
 
 ## 檔案與保存
 
 | 項目 | 內容 |
 |---|---|
-| 位置 | 資料目錄的 `audit/`，每天一個檔案，檔名為 `<日期>.jsonl`，例如 `audit/2026-12-23.jsonl` |
+| 位置 | 資料目錄的 `audit/`，每天（UTC）一個檔案，檔名為 `<日期>.jsonl`，例如 `audit/2026-12-23.jsonl`。保留期限在 `audit/retention`，各個 Syslog 設定的轉送位置在資料目錄的 `audit-forward.json` |
 | 筆數上限 | 沒有。K8s Sentinel 不會為了騰出空間而刪除紀錄 |
 | 寫入方式 | 只能新增。紀錄一次讀取一頁，長度不佔用記憶體 |
 | 保存 | 紀錄只在資料目錄掛載 PersistentVolume 時保留。使用預設的 `emptyDir` 時，Pod 被取代就會遺失，見 [設定永久儲存](../installation/persistent-storage.md) |
-| 保留期限 | 沒有。K8s Sentinel 不會移除舊的日期 |
+| 保留期限 | 預設沒有，永久保留。設定之後，超過期限的日期整天移除，見 [Event Retention 參考](./event-retention-reference.md#audit-log) |
 | 頁面右上方的文字 | 紀錄佔用的大小，以及資料卷的剩餘空間與總容量，例如 `Log 13.0 KB, 59.3 GB free of 147 GB` |
 
 ### 封存
@@ -196,7 +245,7 @@ K8s Sentinel 的容器內沒有 shell 與檔案工具，檔案必須從存放資
 
 ## 資料卷已滿時
 
-資料卷的剩餘空間少於 64 MiB，或資料卷是唯讀時，變更以 HTTP `507` 拒絕，因此不會有變更在沒有紀錄的情況下執行。見 [資料卷已滿](../limits-reference.md#資料卷已滿)。
+資料卷的剩餘空間少於 64 MiB，或資料卷是唯讀時，變更以 HTTP `507` 拒絕，因此不會有變更在沒有紀錄的情況下執行。Audit Log 的保留期限在這時仍然可以變更。見 [資料卷已滿](../limits-reference.md#資料卷已滿)。
 
 ## API
 
@@ -205,3 +254,5 @@ K8s Sentinel 的容器內沒有 shell 與檔案工具，檔案必須從存放資
 | `GET /api/audit` | 列表，以 cursor 分頁。不含各筆紀錄變更的欄位 |
 | `GET /api/audit?id=<識別碼>` | 一筆紀錄，包含變更的欄位與完整物件 |
 | `GET /api/audit/export` | 以串流傳回 CSV |
+| `GET /api/audit/retention` | 保留期限，`{"days": <天數>}`。`0` 表示永久保留 |
+| `PUT /api/audit/retention` | 設定保留期限，body 為 `{"days": <天數>}`。天數為 180 以上，或 `0` 表示永久保留。需要 System 的 Manage 權限 |
