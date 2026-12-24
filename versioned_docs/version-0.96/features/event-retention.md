@@ -10,7 +10,7 @@ sidebar_position: 16
 
 變更設定需要 System 的 Manage 權限。
 
-![Event Retention 頁面，Security Events、Admission Events 與 Network Topology 三個區塊，Save 在右下方](/img/features/retention/overview.png)
+![Event Retention 頁面，Security Events、Admission Events 與 Network Topology 三個區塊，Save 在右下方](/img/v0.96/features/retention/overview.png)
 
 ## 變更保留設定
 

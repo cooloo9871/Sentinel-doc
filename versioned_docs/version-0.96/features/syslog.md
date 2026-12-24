@@ -10,7 +10,7 @@ sidebar_position: 15
 
 以下操作需要 Notifications 的 Manage 權限。
 
-![Syslog 頁面，設定以表格列出，每一列有 Test、Edit、Disable 與 Delete](/img/features/syslog/overview.png)
+![Syslog 頁面，設定以表格列出，每一列有 Test、Edit、Disable 與 Delete](/img/v0.96/features/syslog/overview.png)
 
 ## 建立 Syslog 設定
 
@@ -25,7 +25,7 @@ sidebar_position: 15
 9. 只轉送部分 Policy 的事件時，在 **Policies (comma-separated)** 填入 Policy 名稱，以逗號分隔。留空時欄位顯示 `All policies`，表示所有 Policy。
 10. 按表單右下方的「**Save**」。
 
-![New Syslog Config 表單](/img/features/syslog/new-config.png)
+![New Syslog Config 表單](/img/v0.96/features/syslog/new-config.png)
 
 儲存成功時顯示 `Syslog config created.`，並回到列表。設定被伺服器拒絕時，頁面顯示原因，表單保持開啟。
 

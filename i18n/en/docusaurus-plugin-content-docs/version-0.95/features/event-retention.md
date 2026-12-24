@@ -10,7 +10,7 @@ This page shows how to change, under "**Settings → Event Retention**", how lon
 
 Changing the settings takes Manage on System.
 
-![The Event Retention page with its three cards, Security Events, Admission Events and Network Topology, and Save at the bottom right](/img/features/retention/overview.png)
+![The Event Retention page with its three cards, Security Events, Admission Events and Network Topology, and Save at the bottom right](/img/v0.95/features/retention/overview.png)
 
 ## Changing the Retention Settings
 

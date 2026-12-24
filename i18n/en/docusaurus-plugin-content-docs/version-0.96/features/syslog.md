@@ -10,7 +10,7 @@ This page shows how to create, test, edit, disable and delete syslog configs und
 
 The steps below take Manage on Notifications.
 
-![The Syslog page, configs in a table with Test, Edit, Disable and Delete on each row](/img/features/syslog/overview.png)
+![The Syslog page, configs in a table with Test, Edit, Disable and Delete on each row](/img/v0.96/features/syslog/overview.png)
 
 ## Creating a Syslog Config
 
@@ -25,7 +25,7 @@ The steps below take Manage on Notifications.
 9. To forward the events of some policies only, enter their names in **Policies (comma-separated)**, separated by commas. While empty the field shows `All policies`, which means every policy.
 10. Click "**Save**" at the bottom right of the form.
 
-![The New Syslog Config form](/img/features/syslog/new-config.png)
+![The New Syslog Config form](/img/v0.96/features/syslog/new-config.png)
 
 When the config is saved the page shows `Syslog config created.` and returns to the list. When the server refuses the config, the page shows the reason and the form stays open.
 
