@@ -32,7 +32,7 @@ LDAP 登入可以與 [Active Directory 登入](./active-directory.md) 同時啟�
 
 ## 步驟一：填寫連線設定
 
-進入「**Settings → LDAP**」。頁面最上方的「**Let LDAP accounts sign in**」在步驟三之前保持不勾選。
+進入「**Settings → LDAP**」。頁面最上方的「**Let LDAP accounts sign in**」在步驟四之前保持不勾選。
 
 在 **Connection** 區塊填寫：
 
