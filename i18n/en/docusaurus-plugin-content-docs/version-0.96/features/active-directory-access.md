@@ -28,7 +28,7 @@ The members of the group, members of nested groups included, sign in with the ro
 
 7. Click "**Save**".
 
-![The Active Directory page under Settings, with Connection filled in and two rows under Group access, Platform-Admins and Platform-Viewers](/img/features/active-directory/settings.png)
+![The Active Directory page under Settings, with Connection filled in and two rows under Group access, Platform-Admins and Platform-Viewers](/img/v0.97/features/active-directory/settings.png)
 
 The test result of step 6:
 
@@ -44,7 +44,7 @@ A member of the group appears in the list under "**Settings → Users**" after i
 4. Choose the role in **Role**, and `Whole cluster` or `Selected namespaces` under **Access**.
 5. Click "**Add**".
 
-![The New User form with Active Directory chosen under Account and carol entered as the Active Directory username](/img/features/users/new-user-ad.png)
+![The New User form with Active Directory chosen under Account and carol entered as the Active Directory username](/img/v0.97/features/users/new-user-ad.png)
 
 K8s Sentinel looks the name up in Active Directory first and adds the account only when it is found. It creates and changes nothing in Active Directory, and it does not keep the account's password. When the account is added it shows `Active Directory user "alice" added.`, and the account is in the list with the **AD** badge.
 

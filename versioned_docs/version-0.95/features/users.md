@@ -21,7 +21,7 @@ sidebar_position: 13
 5. 在 **Access** 選擇 `Whole cluster` 或 `Selected namespaces`。選擇後者時勾選該帳號可存取的 Namespace，見 [依 Namespace 限制帳號存取](./namespace-access.md)。
 6. 按「**Create**」。
 
-![New User 表單，Account 選擇 Local，Access 選擇 Selected namespaces](/img/features/users/new-user.png)
+![New User 表單，Account 選擇 Local，Access 選擇 Selected namespaces](/img/v0.97/features/users/new-user.png)
 
 ## 加入 Active Directory 帳號
 

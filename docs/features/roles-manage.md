@@ -13,10 +13,8 @@ title: 管理角色
 
 1. 進入「**Settings → Roles**」，點擊頁面右上角的「**+ New Role**」。
 2. 填寫 **Name**。名稱在建立後不能修改。
-3. 為每一個範圍選擇 **None**、**View** 或 **Manage**。三個選項位於每一列的右側。
+3. 為每一個範圍選擇 **None**、**View** 或 **Manage**。
 4. 按右下方的「**Create**」。
-
-![New Role 表單，每一個範圍一列，右側是 None、View 與 Manage 三個選項](/img/features/roles/new-role.png)
 
 建立成功時顯示 `Role "<名稱>" created.`。
 

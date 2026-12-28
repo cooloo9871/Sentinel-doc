@@ -85,7 +85,7 @@ sidebar_position: 19
 
 `Quarantine pod` 與 `Release pod` 的明細列出 K8s Sentinel 放在 Pod 上的內容。
 
-![展開的 Quarantine pod 紀錄，Field 欄有 label、policy、quarantinedAt 與 quarantinedBy 四列，Before 都是空的](/img/features/audit/quarantine-entry.png)
+![展開的 Quarantine pod 紀錄，Field 欄有 label、policy、quarantinedAt 與 quarantinedBy 四列，Before 都是空的](/img/v0.97/features/audit/quarantine-entry.png)
 
 | Field | 內容 |
 |---|---|

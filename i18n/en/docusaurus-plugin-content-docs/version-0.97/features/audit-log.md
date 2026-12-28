@@ -85,7 +85,7 @@ An entry lists at most 100 changed fields. The rest are given as a number: `N mo
 
 The details of `Quarantine pod` and `Release pod` list what K8s Sentinel put on the pod.
 
-![An expanded Quarantine pod entry with four rows under Field, label, policy, quarantinedAt and quarantinedBy, each empty under Before](/img/features/audit/quarantine-entry.png)
+![An expanded Quarantine pod entry with four rows under Field, label, policy, quarantinedAt and quarantinedBy, each empty under Before](/img/v0.97/features/audit/quarantine-entry.png)
 
 | Field | Content |
 |---|---|

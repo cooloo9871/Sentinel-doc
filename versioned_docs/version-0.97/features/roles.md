@@ -73,7 +73,7 @@ Viewer 看不到 Alerts、Syslog 與 Settings 的頁面，API 也不能直接讀
 
 「**+ New Role**」與「**Edit**」開啟的表單有獨立的網址。
 
-![New Role 表單，每個範圍選擇 None、View 或 Manage](/img/features/roles/new-role.png)
+![New Role 表單，每個範圍選擇 None、View 或 Manage](/img/v0.97/features/roles/new-role.png)
 
 | 項目 | 說明 |
 |---|---|

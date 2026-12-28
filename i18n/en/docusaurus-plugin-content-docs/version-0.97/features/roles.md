@@ -73,7 +73,7 @@ No page shows Alerts, Syslog or Settings to a Viewer, and the API refuses them t
 
 The form opened by "**+ New Role**" and by "**Edit**" has an address of its own.
 
-![The New Role form, with None, View or Manage chosen for each area](/img/features/roles/new-role.png)
+![The New Role form, with None, View or Manage chosen for each area](/img/v0.97/features/roles/new-role.png)
 
 | Item | Description |
 |---|---|

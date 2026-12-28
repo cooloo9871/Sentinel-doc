@@ -73,12 +73,12 @@ Viewer 看不到 Alerts、Syslog 與 Settings 的頁面，API 也不能直接讀
 
 「**+ New Role**」與「**Edit**」開啟的表單有獨立的網址。
 
-![New Role 表單，每個範圍選擇 None、View 或 Manage](/img/features/roles/new-role.png)
+![New Role 表單，每個範圍一列，None、View 與 Manage 三個選項位於每一列的右側](/img/features/roles/new-role.png)
 
 | 項目 | 說明 |
 |---|---|
 | **Name** | 1 到 40 個字元，可使用英文字母、數字、空格、`-` 與 `_`。名稱不分大小寫，不能與既有角色重複（包含 `admin` 與 `viewer`）。建立後不能修改，因為帳號以名稱參照角色 |
-| 各範圍的等級 | 預設全部為 None |
+| 各範圍的等級 | 預設全部為 None。New Role、Edit 與 View 中，每一列的三個選項都位於右側的同一欄，範圍包含的頁面在自己的欄位內換行 |
 
 System 設為 Manage 等同於擁有全部權限：管理 System 包含把任何帳號改成任何角色，擁有這個角色的帳號也包含在內。表單在 System 選擇 Manage 時顯示這段提醒。
 

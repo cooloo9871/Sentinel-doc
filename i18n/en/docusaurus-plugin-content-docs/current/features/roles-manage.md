@@ -13,10 +13,8 @@ The steps below take Manage on System.
 
 1. Open "**Settings → Roles**" and click "**+ New Role**" at the top right.
 2. Fill in **Name**. The name cannot be changed afterwards.
-3. Choose **None**, **View** or **Manage** for each area. The three choices are at the right of each row.
+3. Choose **None**, **View** or **Manage** for each area.
 4. Click "**Create**" at the bottom right.
-
-![The New Role form, one row per area, with the choices None, View and Manage at the right of each row](/img/features/roles/new-role.png)
 
 When the role is created the page shows `Role "<name>" created.`
 

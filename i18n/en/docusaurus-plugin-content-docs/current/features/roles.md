@@ -73,12 +73,12 @@ No page shows Alerts, Syslog or Settings to a Viewer, and the API refuses them t
 
 The form opened by "**+ New Role**" and by "**Edit**" has an address of its own.
 
-![The New Role form, with None, View or Manage chosen for each area](/img/features/roles/new-role.png)
+![The New Role form, one row per area, with the choices None, View and Manage at the right of each row](/img/features/roles/new-role.png)
 
 | Item | Description |
 |---|---|
 | **Name** | 1 to 40 letters, digits, spaces, `-` or `_`. Names are compared without regard to case and must not match an existing role (`admin` and `viewer` included). It cannot be changed afterwards, because accounts refer to a role by name |
-| Level per area | Every area starts at None |
+| Level per area | Every area starts at None. In New Role, Edit and View, the three choices of every row are in one column at the right, and the pages of an area wrap inside their own column |
 
 Manage on System amounts to every permission: managing System includes giving any account any role, the holders of this role included. The form says so when Manage is chosen for System.
 
