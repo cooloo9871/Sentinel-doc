@@ -13,12 +13,12 @@ title: Active Directory 設定參考
 
 | 欄位 | 內容 |
 |---|---|
-| **Let Active Directory accounts sign in** | 勾選後，Active Directory 帳號才能登入。未勾選時其餘欄位可以不完整 |
+| **Let Active Directory accounts sign in** | 勾選並儲存後，Active Directory 帳號才能登入。未勾選時其餘欄位可以不完整 |
 | **Server URL** | 網域控制站的位址，格式為 `ldaps://主機[:Port]`，例如 `ldaps://dc01.example.com:636`。只接受 `ldaps`，只能填一台伺服器 |
 | **Certificate name (optional)** | 驗證伺服器憑證時使用的名稱。Server URL 中的主機是 IP 位址，或與憑證上的名稱不同時填寫 |
 | **CA certificate (PEM)** | 簽發網域控制站憑證的 CA 憑證，PEM 格式。伺服器的憑證一律會被驗證，沒有關閉驗證的選項。留空時以 K8s Sentinel 容器內的系統根憑證驗證 |
 | **Bind account** | K8s Sentinel 用來讀取目錄的帳號，例如 `svc-sentinel@example.com`。一般的網域帳號，不需要特殊權限。在 Active Directory 登入停用的狀態下清空這個欄位並儲存，會一併刪除已儲存的 Bind 密碼；啟用的狀態下不接受空的 Bind 帳號 |
-| **Bind password** | Bind 帳號的密碼。儲存後不會再顯示，欄位改為顯示提示文字 `Saved. Leave empty to keep it.`；Bind account 有值時，留空儲存會沿用已儲存的密碼，輸入另一個值則取代它。已儲存的密碼刪除後，欄位不再顯示這段提示文字，啟用 Active Directory 登入前必須重新輸入密碼 |
+| **Bind password** | Bind 帳號的密碼。儲存後不會再顯示，欄位改為顯示提示文字 `Saved. Leave empty to keep it.`；Bind account 有值時，留空儲存會沿用已儲存的密碼，輸入另一個值則取代它。已儲存的密碼刪除後，欄位不再顯示這段提示文字，啟用 Active Directory 登入前必須重新輸入密碼。已儲存的密碼只會送到儲存時的那一台伺服器，見 [Bind 密碼必須重新輸入的情況](#bind-密碼必須重新輸入的情況) |
 | **Base DN** | 搜尋帳號與群組的起點，例如 `DC=example,DC=com`。搜尋涵蓋它之下的整個子樹 |
 
 連線行為：
@@ -26,10 +26,21 @@ title: Active Directory 設定參考
 | 項目 | 值 |
 |---|---|
 | 通訊協定 | LDAPS，TLS 1.2 以上 |
-| 連線逾時 | 5 秒 |
+| 建立連線的時限 | 10 秒，包含 TLS 交握 |
 | 每個操作的逾時 | 10 秒 |
+| 一次登入或一次 Test 的時限 | 20 秒，包含向網域控制站提出的所有請求 |
 | 伺服器數量 | 一台。連不上時不會改試另一台 |
 | Referral | 不追蹤。伺服器回覆 referral 時當成錯誤 |
+
+### Bind 密碼必須重新輸入的情況
+
+**Bind password** 留空時，下列任何一項與已儲存的設定不同，「**Test**」與「**Save**」都以 `the bind password must be typed again for another server, CA certificate or certificate name` 拒絕：
+
+| 項目 | 視為不同的情況 |
+|---|---|
+| **Server URL** | 主機或 Port 不同。主機的英文字母大小寫不算不同 |
+| **CA certificate (PEM)** | 內容不同 |
+| **Certificate name (optional)** | 內容不同 |
 
 ## Group access
 
@@ -45,18 +56,19 @@ title: Active Directory 設定參考
 
 沒有任何一列時，頁面顯示 `No groups.`，只有在 Users 頁面加入的帳號可以登入。
 
-### 群組名稱的比對
+### 群組的比對
 
-**AD group** 欄位的內容會與帳號所屬的每一個群組比對，符合下列任何一項即為符合，不分大小寫：
+**AD group** 欄位的內容會與帳號所屬的每一個群組比對。欄位的內容是 DN 還是名稱，決定比對的方式：
 
-| 比對的對象 | 範例 |
-|---|---|
-| 群組的 CN，也就是 Active Directory 管理工具顯示的名稱 | `Platform-Admins` |
-| 群組的 `sAMAccountName` | `Platform-Admins` |
-| 群組的 DN | `CN=Platform-Admins,OU=Teams,DC=example,DC=com` |
+| 欄位的內容 | 範例 | 符合的群組 |
+|---|---|---|
+| DN | `CN=Platform-Admins,OU=Teams,DC=example,DC=com` | DN 相同的那一個群組。只與群組的 DN 比對，不與名稱比對 |
+| 名稱 | `Platform-Admins` | CN（Active Directory 管理工具顯示的名稱）或 `sAMAccountName` 為這個名稱的每一個群組，不論它位於 Base DN 之下的哪一個 OU |
 
+- 比對時，`A` 到 `Z` 的大小寫不算不同。比對 DN 時空白也不算不同。ASCII 以外的字母必須與 Active Directory 中的寫法相同，外形相似的字母（`K` 與 Kelvin 符號、`s` 與長 s）是不同的字母
 - 帳號所屬的群組包含巢狀群組：帳號屬於群組 A，群組 A 屬於群組 B，則帳號也算群組 B 的成員
 - 只會找到 Base DN 之下的群組
+- 沒有群組會符合的一列在儲存時被拒絕：不在 Base DN 之下的 DN，以及同時含有 `=` 與 `,` 但不是 DN 的內容
 
 ## Test
 
@@ -81,12 +93,15 @@ title: Active Directory 設定參考
 | `the server URL names one server; several are not tried in turn` | Server URL 含有逗號 |
 | `the CA certificate is not a PEM certificate` | CA certificate 的內容不是 PEM 憑證 |
 | `every mapping needs a group` | Group access 有一列的群組是空的 |
+| `the mapping "<DN>" reads as a DN that is not under <Base DN>, so no group could match it` | Group access 有一列是 DN，但不在 Base DN 之下 |
+| `the mapping "<內容>" is neither a group's name nor a DN, so no group could match it` | Group access 有一列同時含有 `=` 與 `,`，但不是 DN |
 | `there is no role named "<角色>"` | Group access 有一列的角色不存在 |
 | `the server URL is required` | 啟用或測試時 Server URL 是空的 |
 | `the bind account and its password are required` | 啟用或測試時沒有 Bind 帳號或密碼 |
 | `the base DN is required` | 啟用或測試時 Base DN 是空的 |
+| `the bind password must be typed again for another server, CA certificate or certificate name` | Bind password 留空，而伺服器、CA 憑證或憑證名稱與已儲存的不同 |
 
-儲存成功後，所有 Active Directory 帳號的 Session 結束。經由群組取得存取權限的帳號會從 Users 列表移除，下次登入時重新加入。
+儲存成功後，所有 Active Directory 帳號的 Session 結束，儲存之前的 Session 不再有效。經由群組取得存取權限的帳號會從 Users 列表移除，下次登入時重新加入。以名稱授權的帳號保留它的角色。LDAP 帳號不受影響。
 
 ## 登入名稱的寫法
 
@@ -100,7 +115,16 @@ Active Directory 帳號在登入畫面的 **Username** 可以輸入三種寫法�
 
 不論以哪一種寫法登入，帳號在 K8s Sentinel 中的名稱都是它的 `sAMAccountName` 轉為小寫，例如 `alice`。Users 頁面與 Audit Log 顯示的是這個名稱。
 
-Base DN 之下有兩個帳號符合同一個名稱時，視為找不到帳號。
+下列情況視為找不到帳號：
+
+| 情況 |
+|---|
+| Base DN 之下有兩個帳號符合同一個名稱 |
+| 登入名稱轉為小寫後，是 Active Directory 中另一個帳號的名稱 |
+
+兩個帳號是否相同，依 Active Directory 回覆的內容判斷，只有 `A` 到 `Z` 視為與小寫相同。只差一個外形相似字母的登入名稱（`K` 與 Kelvin 符號、`s` 與長 s）是不同的名稱，不會被當成另一個帳號。
+
+LDAP 登入也已啟用時，一個名稱向哪一個目錄檢查，見 [兩個目錄同時啟用時的登入](./ldap-reference.md#兩個目錄同時啟用時的登入)。
 
 ## 帳號狀態與登入結果
 
@@ -118,7 +142,7 @@ Active Directory 拒絕帳號登入時，不論原因為何，登入畫面都顯
 | 不在允許的登入時段 | `Invalid username or password` | `not allowed to sign in at this time` |
 | 有登入工作站的限制 | `Invalid username or password` | `not allowed to sign in from this machine` |
 | 帳號所屬的群組過多，Active Directory 拒絕登入 | `Invalid username or password` | `the account is in too many groups for Active Directory to sign it in` |
-| 輸入的名稱對應到的帳號與一個本機帳號同名 | `Invalid username or password` | `"<名稱>" is a local account` |
+| 輸入的名稱對應到的帳號與一個本機帳號或 LDAP 帳號同名 | `Invalid username or password` | `"<名稱>" is an account from elsewhere (local)` 或 `(LDAP)` |
 
 密碼已到期或須變更的帳號無法在 K8s Sentinel 變更密碼。密碼必須在 Active Directory 變更。
 
@@ -159,7 +183,7 @@ auth: Active Directory sign-in of "alice" refused: invalid credentials: the acco
 
 | 操作 | Audit Log 的 Action |
 |---|---|
-| 儲存本頁的設定 | `Set Active Directory settings` |
+| 儲存本頁的設定 | `Set Active Directory settings`，列出每一個變更的欄位在變更前後的值，不含 Bind 密碼 |
 | 按「Test」 | `Test Active Directory settings` |
 | Active Directory 帳號的登入嘗試 | `Sign in (Active Directory)` |
 

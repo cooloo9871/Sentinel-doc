@@ -7,16 +7,21 @@ title: 授權 Active Directory 帳號與群組
 
 Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，是在 K8s Sentinel 設定的，不是在 Active Directory。本頁說明如何授權一個群組的成員、授權單一帳號，以及變更與移除授權。
 
-開始之前，必須已完成 [連接 Active Directory](./active-directory.md)。操作需要 System 的 Manage 權限，且帳號必須能存取整個叢集。
+操作需要 System 的 Manage 權限，且帳號必須能存取整個叢集。
 
 一個帳號同時有多種授權時由哪一個決定，見 [關於 Active Directory 登入](./active-directory-concepts.md#存取權限如何決定)。
+
+## 開始之前
+
+- 已完成 [連接 Active Directory](./active-directory.md)
+- 「**Settings → Active Directory**」頁面最上方的「**Let Active Directory accounts sign in**」已經勾選並按過「**Save**」。沒有勾選並儲存時，沒有任何 Active Directory 帳號可以登入，以名稱加入帳號會顯示 `Active Directory is not set up; do that under Settings, Active Directory first`
 
 ## 授權一個群組
 
 群組的成員（包含巢狀群組的成員）以這裡指定的角色與 Namespace 登入。
 
 1. 進入「**Settings → Active Directory**」，在 **Group access** 區塊按「**+ Add Group**」。
-2. 在 **AD group (name or DN)** 填入群組的名稱，例如 `Platform-Admins`。
+2. 在 **AD group (name or DN)** 填入群組的 DN，例如 `CN=Platform-Admins,OU=Teams,DC=example,DC=com`。這一列只符合這一個群組。
 3. 在 **Role** 選擇角色。預設為 `viewer`。
 4. 要把成員限制在部分 Namespace 時，在 **Namespaces** 填入 Namespace 名稱，以逗號分隔。留空表示整個叢集，欄位顯示 `Whole cluster`。
 5. 有多列群組時，以每一列右側的上、下箭頭調整順序。同時屬於多個群組的帳號，採用由上而下第一個符合的那一列。
@@ -28,7 +33,9 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 
 7. 按「**Save**」。
 
-![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有 Platform-Admins 與 Platform-Viewers 兩列](/img/features/active-directory/settings.png)
+沒有群組會符合的一列（不在 Base DN 之下的 DN，或打錯的 DN）會使儲存被拒絕，見 [儲存時群組被拒絕](./active-directory-troubleshooting.md#儲存時群組被拒絕)。欄位內容與群組的比對方式見 [群組的比對](./active-directory-reference.md#群組的比對)。
+
+![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有兩列以 DN 表示的群組，Platform-Admins 與 Platform-Viewers](/img/features/active-directory/settings.png)
 
 步驟 6 的測試結果：
 
@@ -52,9 +59,9 @@ K8s Sentinel 會先在 Active Directory 中查詢這個名稱，找到後才加�
 
 | 訊息 | 原因 | 處理方式 |
 |---|---|---|
-| `Active Directory is not set up; do that under Settings, Active Directory first` | Active Directory 登入尚未啟用 | 完成 [連接 Active Directory](./active-directory.md) |
+| `Active Directory is not set up; do that under Settings, Active Directory first` | Active Directory 登入尚未啟用 | 在「**Settings → Active Directory**」勾選「**Let Active Directory accounts sign in**」並按「**Save**」，見 [連接 Active Directory](./active-directory.md#步驟三啟用並儲存) |
 | `Active Directory has no account named "<名稱>"` | Base DN 之下找不到這個名稱的帳號 | 確認登入名稱 |
-| `user "<名稱>" already exists` | 已經有同名的帳號，包含已經由群組登入過、帶有 **By group** 標記的帳號 | 對該帳號使用「**Access**」，見下一節 |
+| `user "<名稱>" already exists` | 已經有同名的帳號：本機帳號、LDAP 帳號，或已經由群組登入過、帶有 **By group** 標記的 Active Directory 帳號 | 同名的是 Active Directory 帳號時，對該帳號使用「**Access**」，見下一節 |
 
 ## 變更帳號的角色與 Namespace
 
@@ -77,3 +84,7 @@ K8s Sentinel 會先在 Active Directory 中查詢這個名稱，找到後才加�
 2. 按「**Save**」。
 
 儲存後所有 Active Directory 帳號都會被登出。只經由這個群組取得存取權限的帳號，再次登入時會被拒絕。
+
+## 授權在兩個目錄中同名的帳號
+
+LDAP 登入也已啟用時，一個在 Active Directory 與 LDAP 目錄中都是帳號的名稱無法經由群組登入。處理方式見 [授權在兩個目錄中同名的帳號](./ldap-access.md#授權在兩個目錄中同名的帳號)。

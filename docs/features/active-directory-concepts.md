@@ -50,7 +50,7 @@ flowchart TD
 
 變更來自哪一邊，決定它多快生效。
 
-**在 K8s Sentinel 做的變更立即生效。** 變更角色、變更 Namespace 或刪除帳號，都會影響該帳號已經開啟的 Session，因為 K8s Sentinel 在每一個請求都重新讀取帳號目前的設定。儲存 Active Directory 設定則會讓所有 Active Directory 帳號重新登入，因為它們的權限是依舊的設定決定的。
+**在 K8s Sentinel 做的變更立即生效。** 變更角色、變更 Namespace 或刪除帳號，都會影響該帳號已經開啟的 Session，因為 K8s Sentinel 在每一個請求都重新讀取帳號目前的設定。儲存 Active Directory 設定則會讓所有 Active Directory 帳號重新登入，因為它們的權限是依舊的設定決定的；儲存之前的 Session 之後不再有效，帳號被刪除之前的 Session 也是，即使之後又建立了同名的帳號。儲存當下正在進行的登入會被拒絕，使用者再登入一次即可。以名稱授權的角色在儲存後保留。
 
 **在 Active Directory 做的變更在下次登入時生效。** K8s Sentinel 只在登入時詢問 Active Directory。帳號被停用、被鎖定或被移出群組後，已經開啟的 Session 會持續到它結束為止，最長是 [Session Timeout](./users-reference.md#session-timeout) 設定的時間。要讓它立即結束，在 Users 頁面刪除該帳號。
 
@@ -61,13 +61,19 @@ flowchart TD
 - **網域控制站連不上時仍然進得去。** 本機帳號的登入不經過 Active Directory。K8s Sentinel 不允許刪除、降級或限制最後一個「角色為 Admin 且存取整個叢集」的本機帳號，Active Directory 帳號不計入這個條件。網域控制站連不上時，Active Directory 帳號的登入會顯示連不上，而不是密碼錯誤
 - **本機帳號的名稱只屬於本機帳號。** 與本機帳號同名的名稱不會拿去問 Active Directory，Active Directory 中同名的帳號也無法登入
 
+## 與 LDAP 同時啟用
+
+Active Directory 登入可以與 [LDAP 登入](./ldap-concepts.md) 同時啟用。這時一個帳號來自其中一個目錄，而且之後一直屬於那個目錄；一個還沒有帳號的名稱，只有在兩個目錄都回應、且只有一個目錄有這個名稱時才能登入。完整的說明見 [兩個目錄同時啟用](./ldap-concepts.md#兩個目錄同時啟用)。
+
 ## 限制
 
 - **不是免輸入密碼的單一登入。** 使用者仍然要在 K8s Sentinel 的登入畫面輸入一次 Active Directory 密碼。不支援 Kerberos、AD FS、SAML 與 OIDC
-- **只有 LDAPS。** 不提供 389 Port 的未加密 LDAP，也不提供 StartTLS
+- **只有 LDAPS。** 連到網域控制站時不提供 389 Port 的未加密 LDAP，也不提供 StartTLS
 - **一個伺服器位址、一個網域。** 第一台網域控制站連不上時，K8s Sentinel 不會改試第二台，也不會追蹤指向其他網域的 referral。有多台網域控制站時，Server URL 必須填入一個會連到存活那一台的名稱
 - **帳號狀態只顯示一般訊息。** 密碼已到期、須變更密碼或被鎖定的帳號，看到的都是 `Invalid username or password`，原因在 K8s Sentinel 的 log，見 [帳號狀態與登入結果](./active-directory-reference.md#帳號狀態與登入結果)。密碼在 Active Directory 變更，不在 K8s Sentinel
 - **Active Directory 本身會拒絕所屬群組超過大約一千個的帳號登入。**
+- **以名稱填寫的群組符合每一個同名的群組。** Group access 中以名稱填寫的一列，符合 Base DN 之下任何 OU 中這個名稱的群組。以 DN 填寫的一列只符合那一個群組，見 [群組的比對](./active-directory-reference.md#群組的比對)
+- **無法連線的網域控制站會被放棄。** 建立連線的時限是 10 秒，一次登入或一次 Test 向網域控制站提出的所有請求合計 20 秒
 - **設定存放在資料目錄的 `directory.json`。** 使用預設的 `emptyDir` 時，Pod 被取代後設定與帳號都會消失，保留它們需要 PersistentVolume，見 [設定永久儲存（PV / PVC）](../installation/persistent-storage.md)
 - **登入嘗試依來源位址限流。** 這與本機帳號相同。許多人從同一個位址（例如共用的 proxy）在同一時間登入時，可能被要求一分鐘後再試
 
@@ -79,6 +85,8 @@ flowchart TD
 - 3000 個使用者、1200 個群組、20 層巢狀群組、一個屬於 1005 個群組的帳號，以及含有空白與非 ASCII 字元的名稱
 - 直接開啟 K8s Sentinel、經由 Rancher 開啟，以及經由 Kubernetes API Server 的 service proxy 開啟
 - 以 `deploy/install.sh` 安裝，以及以離線套件安裝
+
+v0.98.0 的發行版本是以 Samba 的 Active Directory 網域控制站測試的，這項變更較早的版本以 Windows Server 測試過。
 
 下列項目沒有測試過：
 

@@ -11,6 +11,8 @@ title: 連接 Active Directory
 
 連線設定完成後，還沒有任何 Active Directory 帳號可以登入。哪些帳號可以登入、登入後能做什麼，依 [授權 Active Directory 帳號與群組](./active-directory-access.md) 設定。
 
+Active Directory 登入可以與 [LDAP 登入](./ldap.md) 同時啟用。兩者同時啟用時的行為見 [兩個目錄同時啟用](./ldap-concepts.md#兩個目錄同時啟用)。
+
 ## 開始之前
 
 向 Active Directory 管理員取得下列四項：
@@ -29,7 +31,9 @@ title: 連接 Active Directory
 
 ## 步驟一：填寫連線設定
 
-進入「**Settings → Active Directory**」，在 **Connection** 區塊填寫：
+進入「**Settings → Active Directory**」。頁面最上方的「**Let Active Directory accounts sign in**」在步驟三之前保持不勾選。
+
+在 **Connection** 區塊填寫：
 
 1. **Server URL**：`ldaps://` 加上網域控制站的名稱與 Port，例如 `ldaps://dc01.example.com:636`。
 2. **CA certificate (PEM)**：貼上 CA 憑證的內容，包含 `-----BEGIN CERTIFICATE-----` 與 `-----END CERTIFICATE-----` 兩行。
@@ -57,8 +61,10 @@ Connected, and the bind account was accepted.
 
 ## 步驟三：啟用並儲存
 
-1. 勾選「**Let Active Directory accounts sign in**」。
+1. 勾選頁面最上方的「**Let Active Directory accounts sign in**」。
 2. 按「**Save**」。
+
+沒有勾選就儲存時，連線設定會被保存，但沒有任何 Active Directory 帳號可以登入，也無法以名稱加入帳號。
 
 儲存成功時顯示：
 
@@ -74,11 +80,19 @@ Active Directory settings saved. Active Directory accounts sign in again.
 
 修改任何欄位後按「**Save**」。**Bind password** 留空時，沿用已儲存的密碼。
 
-每一次儲存都會讓所有 Active Directory 帳號重新登入。經由群組取得存取權限的帳號會從 Users 列表消失，下次登入時再出現。
+變更下列任何一項時，必須在 **Bind password** 重新輸入 Bind 帳號的密碼，「**Test**」與「**Save**」都是如此：
+
+- **Server URL** 的主機或 Port
+- **CA certificate (PEM)**
+- **Certificate name (optional)**
+
+每一次儲存都會讓所有 Active Directory 帳號重新登入。經由群組取得存取權限的帳號會從 Users 列表消失，下次登入時再出現。LDAP 帳號不受影響。
+
+把設定改為指向另一個網域之後，在「**Settings → Users**」檢查帶有 **AD** 標記的帳號：以名稱授權的角色會保留，而同一個名稱在另一個網域中可能是另一個人。
 
 ## 停用 Active Directory 登入
 
-取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
+取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號與 LDAP 帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
 
 ## 刪除已儲存的 Bind 密碼
 
