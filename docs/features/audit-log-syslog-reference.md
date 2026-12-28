@@ -50,7 +50,7 @@ Security Events 與 Admission Events 的訊息格式是 RFC 3164，tag 為 `sent
 | `id` | 紀錄在 Audit Log 中的識別碼，與 CSV 的 `Entry` 欄相同 |
 | `time` | 請求的時間（UTC） |
 | `user` | 提出請求的帳號。K8s Sentinel 自己寫入的紀錄為 `(Sentinel)` |
-| `source` | Active Directory 帳號為 `ad`。本機帳號沒有這個欄位 |
+| `source` | Active Directory 帳號為 `ad`，LDAP 帳號為 `ldap`。本機帳號沒有這個欄位 |
 | `action` | 操作名稱，與頁面的 **Action** 欄相同 |
 | `target` | 物件，與頁面的 **Target** 欄相同 |
 | `method`、`path` | HTTP 方法與 API 路徑 |

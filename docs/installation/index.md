@@ -29,45 +29,56 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 1. [設定永久儲存（PV / PVC）](./persistent-storage.md)：預設的 `emptyDir` 會在 Pod 重啟時清空所有帳號、規則、事件資料與 Audit Log
 2. [串接 API Server Audit Log](./audit-webhook.md)：Admission Events 要記錄到 `kubectl apply` 當下被拒絕的請求，必須有 API Server 的 audit log。OpenShift 由安裝程式自動處理
 
-## 升級到 v0.97
+## 升級到 v0.98
 
-從 v0.96 升級依序完成下列步驟。Manifest 沒有變更，也不需要新的權限。Audit Log 的保留期限與 Syslog 轉送在升級後都是關閉的：Audit Log 照舊永久保留，也不會轉送，直到你設定它們。
+從 v0.97 升級依序完成下列步驟。Manifest 沒有變更，也不需要新的權限。`directory.json` 與 `users.json` 照原樣讀取。LDAP 登入在升級後是關閉的，直到你設定它。
 
 ### 更新 Image
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.1
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.98.0
 ```
 
-離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.96.1 相同。
+離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.97.1 相同。
 
-升級後，側邊欄下方顯示 `v0.97.1`。
+升級後，側邊欄下方顯示 `v0.98.0`。
 
-### 確認管理 Syslog 設定的角色
+### 通知 Active Directory 帳號重新登入
 
-建立、修改或刪除勾選了 `Audit Log` 的 Syslog 設定，需要 Notifications 的 Manage 與 System 的 View 權限。只有 Notifications 的 Manage 權限的角色無法變更這樣的設定，請求以 HTTP `403` 拒絕。
+升級時，Active Directory 帳號已經開啟的 Session 結束一次，這些使用者必須重新登入。本機帳號的 Session 不受影響。
 
-要由某個角色管理轉送 Audit Log 的設定時，在「**Settings → Roles**」把該角色的 System 設為 View，見 [管理角色](../features/roles-manage.md)。
+### 檢查 Active Directory 的群組授權
+
+使用 Active Directory 登入的安裝，在「**Settings → Active Directory**」的 **Group access** 區塊檢查每一列：
+
+- 以 DN 填寫的一列現在只與群組的 DN 比對，只符合那一個群組
+- 以名稱填寫的一列仍然符合 Base DN 之下任何 OU 中這個名稱（CN 或 `sAMAccountName`）的每一個群組。把這樣的一列改為群組的 DN，見 [授權一個群組](../features/active-directory-access.md#授權一個群組)
+- 沒有群組會符合的一列（不在 Base DN 之下的 DN，或打錯的 DN）在下一次儲存設定時被拒絕。以已儲存的設定登入不受影響。處理方式見 [儲存時群組被拒絕](../features/active-directory-troubleshooting.md#儲存時群組被拒絕)
 
 ### 本版的變更
 
-- **Audit Log 可以轉送到 Syslog**：「Settings → Syslog」的設定可以勾選 `Audit Log`，每一筆紀錄以 RFC 5424 的訊息送出，app-name 為 `sentinel-audit`。只有在 TCP 連線終止於 Syslog 接收端本身時才保證送達，見 [Audit Log 的 Syslog 轉送參考](../features/audit-log-syslog-reference.md)
-- **Audit Log 的保留期限**：「Settings → Event Retention」多了 **Audit Log** 區塊，天數最小為 180，留空時永久保留。設定之後，比期限更舊的日期立即被移除，見 [設定 Audit Log 的保留期限](../features/event-retention.md#設定-audit-log-的保留期限)
-- **Quarantine 的紀錄列出放在 Pod 上的內容**：label、執行的帳號與時間。叢集上的第一次隔離另外記錄它建立的 `sentinel-quarantine` Policy，見 [Quarantine 的紀錄](../features/audit-log.md#quarantine-的紀錄)
-- **同時檢查的登入有上限**：一個位址同時只進行一個登入，所有位址合計同時檢查三個密碼。超過時回應 `429` 或帶有 `Retry-After` 的 `503`，這些登入不計入一分鐘 5 次的登入嘗試，見 [登入](../limits-reference.md#登入)
-- **清單與單一 Policy 經過閘門**：一個帳號同時只進行一個清單請求，忙碌時回應帶有 `Retry-After` 的 `429` 或 `503`，頁面自行重新讀取兩次，見 [清單](../limits-reference.md#清單)
-- **每一條連線的送出緩衝區為 32 KiB**，對方在 30 秒內不接收的寫入會結束連線
-- **變更角色的權限內容會結束事件串流**：擁有該角色的每一個帳號的串流立即結束，頁面在約 3 秒後重新開啟
-- Audit Log 的檔案中不是紀錄的一行不再使轉送停止
-- **Audit Log 的時間範圍以鍵盤輸入**（v0.97.1）：兩個欄位接受 `YYYY/MM/DD HH:mm`，只填日期表示整天，沒有日曆選單，見 [時間範圍](../features/audit-log.md#時間範圍)
-- **日期與時間只有一種格式**（v0.97.1）：`2026/12/28 14:07:08`，24 小時制，台北時間，不隨瀏覽器的語言與時區改變。Users 列表的 **Created** 為 `2026/12/28`
-- **頁面的文字是英文**（v0.97.1），不隨瀏覽器的語言改變。瀏覽器自己畫出的部分仍然是瀏覽器的語言，例如儲存 CSV 的對話框與右鍵選單
-- 資料卷多了兩個檔案：`audit/retention` 與 `audit-forward.json`。兩者與 Audit Log 一樣，只在資料卷是 PersistentVolume 時保留
-- 呼叫 API 的程式：清單、單一 Policy 與登入可能回應帶有 `Retry-After` 的 `429` 或 `503`，等待該秒數後再送出。`PUT /api/audit/retention` 的 body 為 `{"days": <天數>}`，`0` 表示永久保留
+- **以 LDAP 目錄的帳號登入**：在「Settings → LDAP」設定，支援 OpenLDAP、389 Directory Server 與 FreeIPA，加密方式為 LDAPS 或 StartTLS，可以與 Active Directory 同時啟用。角色授予單一帳號或 LDAP 群組，見 [連接 LDAP 目錄](../features/ldap.md)
+- **Active Directory 與 LDAP 同時啟用時，一個帳號來自其中一個目錄**，之後一直屬於那個目錄。在兩個目錄中都是帳號的名稱被拒絕，直到管理員在 Users 頁面以名稱加入其中一個，見 [兩個目錄同時啟用](../features/ldap-concepts.md#兩個目錄同時啟用)
+- **伺服器變更時必須重新輸入 Bind 密碼**：Server URL 的主機、Port 或加密方式、CA 憑證或憑證名稱與已儲存的不同時，「Test」與「Save」都要求重新輸入，Active Directory 與 LDAP 都是如此。這些項目都沒有變更時，留空的欄位照舊沿用已儲存的密碼
+- **儲存目錄的設定會讓該目錄的所有帳號重新登入**，儲存之前的 Session 之後不再有效。帳號被刪除之前的 Session 也是，即使之後建立了同名的帳號
+- **Active Directory 的登入名稱以目錄回覆的內容比對**：只差一個外形相似字母（`K` 與 Kelvin 符號、`s` 與長 s）的登入名稱不再被當成另一個帳號。過去以這種寫法登入成另一個帳號的名稱現在被拒絕
+- **沒有回應的網域控制站會被放棄**：建立連線的時限是 10 秒，一次登入或一次 Test 的所有請求合計 20 秒
+- **因目錄連不上而失敗的登入不計入一分鐘 5 次的登入嘗試**
+- **Users 頁面與 Audit Log 顯示 LDAP 標記**，Audit Log 記錄帳號是從哪一個目錄登入的。LDAP 設定的每一次變更都是一筆紀錄，列出每一個變更的欄位在變更前後的值，不含機密
+- **Roles 的表單**：New Role、Edit 與 View 中，每一列的三個選項都位於右側的同一欄。System 的頁面多了 LDAP
+- **Audit Log 中隔離的時間**以與其他時間相同的格式顯示，`2026/12/28 14:07:08`，台北時間
+- 資料卷多了一個檔案：`ldap.json`，存放 LDAP 的設定
+- 以名稱授權給帳號的角色在儲存目錄設定後保留。把設定改為指向另一個目錄之後，檢查這些帳號：同一個名稱在另一個目錄中可能是另一個人
+
+本版的已知限制見 [關於 LDAP 登入](../features/ldap-concepts.md#限制)。
+
+### 從 v0.96 升級
+
+從 v0.96 升級時，另外完成 v0.97 文件「升級到 v0.97」中的「確認管理 Syslog 設定的角色」。v0.97 的變更也列在該處，請以頁面上方的版本選單切換到 v0.97 的文件。
 
 ### 從 v0.95 以前的版本升級
 
-從 v0.95 升級時，在 [更新 Image](#更新-image) 之前完成 [確認資料卷](#確認資料卷)，之後完成 [關閉 Trivy Operator 掃描的版本檢查](#關閉-trivy-operator-掃描的版本檢查)。v0.96 的變更列在 v0.96 文件的「升級到 v0.96」，請以頁面上方的版本選單切換到 v0.96 的文件。
+從 v0.95 升級時，在 [更新 Image](#更新-image) 之前完成 [確認資料卷](#確認資料卷)，之後完成上一節的項目與 [關閉 Trivy Operator 掃描的版本檢查](#關閉-trivy-operator-掃描的版本檢查)。v0.96 的變更列在 v0.96 文件的「升級到 v0.96」，請以頁面上方的版本選單切換到 v0.96 的文件。
 
 從 v0.95.0 或 v0.95.1 升級，且升級前已經在 Active Directory 登入停用的狀態下清空 Bind account 的安裝，舊的 Bind 密碼仍然存在。升級後在「Settings → Active Directory」再按一次「**Save**」，密碼才會刪除，見 [刪除已儲存的 Bind 密碼](../features/active-directory.md#刪除已儲存的-bind-密碼)。
 

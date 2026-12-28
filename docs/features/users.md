@@ -10,7 +10,7 @@ sidebar_position: 13
 
 建立、刪除帳號、變更角色與重設他人的密碼需要 System 的 Manage 權限。頁面上各欄位與標記的意義見 [Users 頁面參考](./users-reference.md)。
 
-![Users 列表，欄位為 Name、Role、Access、Created 與 Actions，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/features/users/list.png)
+![Users 列表，欄位為 Name、Role、Access、Created 與 Actions，包含本機帳號、帶有 AD 標記的 Active Directory 帳號與帶有 LDAP 標記的 LDAP 帳號](/img/features/users/list.png)
 
 ## 建立本機帳號
 
@@ -27,6 +27,10 @@ sidebar_position: 13
 
 Active Directory 帳號以名稱加入，不需要密碼。步驟見 [授權單一帳號](./active-directory-access.md#授權單一帳號)。
 
+## 加入 LDAP 帳號
+
+LDAP 帳號以名稱加入，不需要密碼。步驟見 [授權單一帳號](./ldap-access.md#授權單一帳號)。
+
 ## 變更自己的密碼
 
 1. 點擊頁面右上角的「**Change password**」。
@@ -37,7 +41,7 @@ Active Directory 帳號以名稱加入，不需要密碼。步驟見 [授權單�
 
 變更後，目前的瀏覽器維持登入，該帳號的其他 Session 立即失效。密碼被拒絕時對話框不會關閉，並顯示原因。
 
-Active Directory 帳號的密碼在 Active Directory 變更，頁面上沒有這個按鈕。
+Active Directory 帳號與 LDAP 帳號的密碼在它們的目錄變更，頁面上沒有這個按鈕。
 
 ## 重設其他帳號的密碼
 

@@ -29,7 +29,7 @@ sidebar_position: 14
 | **Events** | Security Events、Admission Events、Event Sources |
 | **Vulnerabilities** | Workloads、Registries |
 | **Notifications** | Alerts、Syslog。勾選了 `Audit Log` 的 Syslog 設定另外需要 System 的 View，見 [權限](./audit-log-syslog-reference.md#權限) |
-| **System** | Users、Roles、Active Directory、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數與 Audit Log 的保留期限）、Internal Networks、Session Timeout |
+| **System** | Users、Roles、Active Directory、LDAP、Audit Log、Event Retention（包含 Network Topology 歷史的保留天數與 Audit Log 的保留期限）、Internal Networks、Session Timeout |
 
 | 等級 | 說明 |
 |---|---|
@@ -89,7 +89,7 @@ System 設為 Manage 等同於擁有全部權限：管理 System 包含把任何
 - 修改角色授予的權限會立即生效，包含已經開啟的 Session，不需要重新登入
 - 內建角色不能修改或刪除
 - 仍有帳號使用的角色不能刪除，訊息為 `1 account has this role. Give them another role first.`（數量依實際情況）
-- 仍有 Active Directory 群組對應到的角色不能刪除，不論該群組是否已有成員登入。訊息為 `1 Active Directory group has this role. Give it another role first.`，有多個群組時為 `2 Active Directory groups have this role. Give them another role first.`（數量依實際情況）
+- 仍有 Active Directory 群組或 LDAP 群組對應到的角色不能刪除，不論該群組是否已有成員登入。訊息為 `1 Active Directory group has this role. Give it another role first.`，有多個群組時為 `2 Active Directory groups have this role. Give them another role first.`（數量依實際情況）。LDAP 群組的訊息以 `LDAP` 取代 `Active Directory`
 - 角色若已不存在，仍參照它的帳號不會有任何權限
 - 叢集中最後一個「角色為 Admin 且存取整個叢集」的帳號，不能被刪除、不能改成其他角色，也不能被限制在部分 Namespace
 

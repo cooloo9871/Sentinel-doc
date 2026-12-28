@@ -13,8 +13,10 @@ title: 管理角色
 
 1. 進入「**Settings → Roles**」，點擊頁面右上角的「**+ New Role**」。
 2. 填寫 **Name**。名稱在建立後不能修改。
-3. 為每一個範圍選擇 **None**、**View** 或 **Manage**。
+3. 為每一個範圍選擇 **None**、**View** 或 **Manage**。三個選項位於每一列的右側。
 4. 按右下方的「**Create**」。
+
+![New Role 表單，每一個範圍一列，右側是 None、View 與 Manage 三個選項](/img/features/roles/new-role.png)
 
 建立成功時顯示 `Role "<名稱>" created.`。
 
@@ -37,6 +39,7 @@ title: 管理角色
 |---|---|
 | `1 account has this role. Give them another role first.` | 在「**Settings → Users**」把使用這個角色的帳號改成其他角色，見下一節。再刪除角色 |
 | `1 Active Directory group has this role. Give it another role first.` | 在「**Settings → Active Directory**」的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
+| `1 LDAP group has this role. Give it another role first.` | 在「**Settings → LDAP**」的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
 
 ## 指派角色給帳號
 

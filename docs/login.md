@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # 登入 K8s Sentinel
 
-本頁說明如何登入 K8s Sentinel：安裝後以預設帳號首次登入，以及之後以本機帳號或 Active Directory 帳號登入。
+本頁說明如何登入 K8s Sentinel：安裝後以預設帳號首次登入，以及之後以本機帳號、Active Directory 帳號或 LDAP 帳號登入。
 
 登入失敗的訊息、登入的安全機制與經由 Rancher 開啟時的網址，見 [登入參考](./login-reference.md)。
 
@@ -45,6 +45,16 @@ Active Directory 帳號的密碼在 Active Directory 變更。以 Active Directo
 
 登入名稱可以使用的寫法見 [登入名稱的寫法](./features/active-directory-reference.md#登入名稱的寫法)。
 
+## 以 LDAP 帳號登入
+
+管理員完成 [連接 LDAP 目錄](./features/ldap.md) 並 [授權](./features/ldap-access.md) 你的帳號或你所屬的群組之後：
+
+1. 在同一個登入畫面的 **Username** 輸入你在 LDAP 目錄中的帳號名稱，例如 `erin`。
+2. 在 **Password** 輸入該帳號在 LDAP 目錄中的密碼。
+3. 按「**Sign in**」。
+
+LDAP 帳號的密碼在 LDAP 目錄變更。以 LDAP 帳號登入時，頁面右上角沒有「**Change password**」。
+
 ## 經由 Rancher 開啟 K8s Sentinel
 
 K8s Sentinel 所在的叢集由 Rancher 管理時，可以從 Rancher 開啟 K8s Sentinel。Service 維持安裝時的 ClusterIP，不需要任何設定。以下是 Rancher 2.13 的畫面。
@@ -54,7 +64,7 @@ K8s Sentinel 所在的叢集由 Rancher 管理時，可以從 Rancher 開啟 K8s
 3. 進入「**Service Discovery > Services**」。
 4. 在 `sentinel` 這一列的 **Target** 欄，點擊顯示為叢集 IP 與 Port 的連結（例如 `10.43.0.15:80`）。
 
-K8s Sentinel 的登入畫面會在新分頁開啟，網址位於 Rancher 的位址之下。接著依上面的章節以本機帳號或 Active Directory 帳號登入。
+K8s Sentinel 的登入畫面會在新分頁開啟，網址位於 Rancher 的位址之下。接著依上面的章節以本機帳號、Active Directory 帳號或 LDAP 帳號登入。
 
 網址的格式與這種開啟方式的行為，見 [經由 Rancher 開啟](./login-reference.md#經由-rancher-開啟)。
 
@@ -64,3 +74,4 @@ K8s Sentinel 的登入畫面會在新分頁開啟，網址位於 Rancher 的位�
 
 - 忘記本機管理員的密碼時，見 [重置管理員密碼](./troubleshooting.md#重置管理員密碼)
 - Active Directory 帳號無法登入時，見 [排除 Active Directory 登入問題](./features/active-directory-troubleshooting.md)
+- LDAP 帳號無法登入時，見 [排除 LDAP 登入問題](./features/ldap-troubleshooting.md)
