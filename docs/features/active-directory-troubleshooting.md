@@ -49,6 +49,8 @@ Active Directory could not be reached: ... dial tcp 192.0.2.10:636: i/o timeout
 2. K8s Sentinel 的 Pod 可以連到網域控制站的 TCP 636。節點的防火牆、叢集的 Network Policy 與網域控制站前方的防火牆都必須放行。
 3. 網域控制站有 LDAPS 憑證。沒有憑證的網域控制站不會在 636 回應。網域必須有憑證授權單位（AD CS），或在網域控制站上手動安裝伺服器憑證。
 
+網域控制站沒有回應時，建立連線在 10 秒後逾時，一次「**Test**」最多 20 秒。
+
 ## Test 顯示 Bind 帳號被拒絕
 
 錯誤訊息含有 `the bind account was refused:`，後面是原因，例如：
@@ -62,6 +64,18 @@ Active Directory could not be reached: the bind account was refused: wrong passw
 在 Active Directory 修正 Bind 帳號的狀態，或在 **Bind account** 與 **Bind password** 填入正確的帳號與密碼，再按「**Test**」。
 
 Bind 帳號被拒絕時，所有 Active Directory 帳號的登入都會顯示 `Active Directory could not be reached, so this account could not be checked. Local accounts still work.`。
+
+## Test 或 Save 要求重新輸入 Bind 密碼
+
+錯誤訊息：
+
+```text
+the bind password must be typed again for another server, CA certificate or certificate name
+```
+
+**Bind password** 是空的，而 **Server URL** 的主機或 Port、**CA certificate (PEM)** 或 **Certificate name (optional)** 與已儲存的設定不同。已儲存的密碼只會送到儲存時的那一台伺服器。
+
+在 **Bind password** 輸入 Bind 帳號的密碼，再按「**Test**」或「**Save**」。
 
 ## Test 顯示 Referral
 
@@ -87,6 +101,22 @@ the server URL names one server; several are not tried in turn
 
 只填入一個位址。有多台網域控制站時，填入一個會連到存活那一台的名稱。
 
+## 儲存時群組被拒絕
+
+錯誤訊息為下列其中一種：
+
+```text
+the mapping "CN=Platform-Admins,OU=Teams,DC=example,DC=org" reads as a DN that is not under DC=example,DC=com, so no group could match it
+```
+
+```text
+the mapping "CN=Platform-Admins,OU" is neither a group's name nor a DN, so no group could match it
+```
+
+**Group access** 中有一列不會符合任何群組：它是不在 **Base DN** 之下的 DN，或是打錯的 DN。
+
+把該列改為群組正確的 DN，再按「**Save**」。
+
 ## Test 找不到帳號或群組
 
 **Test** 顯示 `No account named "<名稱>" was found under the base DN.`，或 **Groups** 沒有列出預期的群組。
@@ -104,6 +134,8 @@ kubectl -n sentinel-system logs deployment/sentinel | grep 'auth: Active Directo
 ```
 
 依 [帳號狀態與登入結果](./active-directory-reference.md#帳號狀態與登入結果) 對照 log 中的文字，在 Active Directory 修正帳號的狀態。密碼必須在 Active Directory 變更。
+
+log 中沒有這次登入，而 LDAP 登入也已啟用時，在「**Settings → Audit Log**」查看這次登入的紀錄。原因為 `the name is an account in more than one directory` 時，依 [授權在兩個目錄中同名的帳號](./ldap-access.md#授權在兩個目錄中同名的帳號) 處理。
 
 ## 使用者看到帳號沒有被授權
 
@@ -127,9 +159,19 @@ This Active Directory account has not been given access to K8s Sentinel. Ask an 
 Active Directory could not be reached, so this account could not be checked. Local accounts still work.
 ```
 
-K8s Sentinel 連不上網域控制站，或 Bind 帳號被拒絕。
+K8s Sentinel 連不上網域控制站，或 Bind 帳號被拒絕。LDAP 登入也已啟用時，還沒有登入過的 LDAP 帳號在這段期間同樣看到這個訊息，見 [其中一個目錄連不上時](./ldap-concepts.md#其中一個目錄連不上時)。
 
 以本機的 Admin 帳號登入，在「**Settings → Active Directory**」按「**Test**」，依本頁前半對應的章節處理。
+
+## 使用者看到設定剛被變更
+
+登入畫面顯示：
+
+```text
+The sign-in settings were changed just now. Sign in again.
+```
+
+這次登入進行期間，管理員儲存了 Active Directory 設定。再登入一次。
 
 ## 使用者看到 Too many attempts
 
@@ -139,6 +181,6 @@ K8s Sentinel 連不上網域控制站，或 Bind 帳號被拒絕。
 Too many attempts. Try again in a minute.
 ```
 
-同一個來源位址在一分鐘內的登入嘗試達到上限。上述三種失敗都會計入。許多人經由同一個位址（例如共用的 proxy）登入時，會共用這個上限。
+同一個來源位址在一分鐘內的登入嘗試達到上限。密碼錯誤與沒有被授權的登入會計入，因 Active Directory 連不上而失敗的登入不計入。許多人經由同一個位址（例如共用的 proxy）登入時，會共用這個上限。
 
 等待一分鐘後再登入。K8s Sentinel 位於會設定 `X-Forwarded-For` 的 Proxy 或 Ingress 後方時，依 [登入參考](../login-reference.md#來源-ip) 設定 `TRUST_PROXY_HEADERS`。

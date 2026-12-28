@@ -1,0 +1,89 @@
+---
+id: active-directory
+title: 連接 Active Directory
+---
+
+# 連接 Active Directory
+
+本頁說明如何讓 K8s Sentinel 連到 Active Directory 的網域控制站，使用者之後就能在同一個登入畫面輸入 Active Directory 的帳號與密碼登入。
+
+這項功能在完成本頁之前是關閉的。操作需要 System 的 Manage 權限，且帳號必須能存取整個叢集。
+
+連線設定完成後，還沒有任何 Active Directory 帳號可以登入。哪些帳號可以登入、登入後能做什麼，依 [授權 Active Directory 帳號與群組](./active-directory-access.md) 設定。
+
+## 開始之前
+
+向 Active Directory 管理員取得下列四項：
+
+| 項目 | 說明 |
+|---|---|
+| **網域控制站的名稱** | 網域控制站的 DNS 名稱，例如 `dc01.example.com`。網域控制站必須有 LDAPS 憑證：網域有憑證授權單位（AD CS），或已經手動安裝伺服器憑證，否則它不會在 TCP 636 回應 |
+| **CA 憑證** | 簽發網域控制站 LDAPS 憑證的 CA 憑證，PEM 格式 |
+| **Bind 帳號與密碼** | 一個一般的網域帳號，K8s Sentinel 用它讀取目錄。不需要任何特殊權限，密碼必須設為不會到期 |
+| **Base DN** | 搜尋帳號與群組的起點，例如 `DC=example,DC=com` |
+
+另外確認：
+
+- K8s Sentinel 的 Pod 可以連到網域控制站的 **TCP 636**
+- 已完成 [設定永久儲存（PV / PVC）](../installation/persistent-storage.md)。使用預設的 `emptyDir` 時，本頁的設定會在 Pod 被取代時消失
+
+## 步驟一：填寫連線設定
+
+進入「**Settings → Active Directory**」，在 **Connection** 區塊填寫：
+
+1. **Server URL**：`ldaps://` 加上網域控制站的名稱與 Port，例如 `ldaps://dc01.example.com:636`。
+2. **CA certificate (PEM)**：貼上 CA 憑證的內容，包含 `-----BEGIN CERTIFICATE-----` 與 `-----END CERTIFICATE-----` 兩行。
+3. **Bind account**：Bind 帳號，例如 `svc-sentinel@example.com`。
+4. **Bind password**：Bind 帳號的密碼。
+5. **Base DN**：例如 `DC=example,DC=com`。
+
+叢集的 DNS 解析不到網域控制站的名稱時，在 **Server URL** 填入網域控制站的 IP 位址（例如 `ldaps://192.0.2.10:636`），並在 **Certificate name (optional)** 填入憑證上的名稱（例如 `dc01.example.com`）。
+
+每個欄位的完整說明見 [Active Directory 設定參考](./active-directory-reference.md)。
+
+## 步驟二：測試連線
+
+在 **Test** 區塊按「**Test**」。測試使用畫面上目前的內容，不需要先儲存。
+
+連線成功時顯示：
+
+```text
+Connected, and the bind account was accepted.
+```
+
+接著在 **Username (optional)** 填入一個 Active Directory 帳號的名稱（例如 `alice`），再按一次「**Test**」。結果會列出該帳號的 DN 與它所屬的群組，表示 K8s Sentinel 可以在 Base DN 之下找到帳號。測試不會要求任何人的密碼。
+
+測試顯示錯誤時，依 [排除 Active Directory 登入問題](./active-directory-troubleshooting.md) 處理。
+
+## 步驟三：啟用並儲存
+
+1. 勾選「**Let Active Directory accounts sign in**」。
+2. 按「**Save**」。
+
+儲存成功時顯示：
+
+```text
+Active Directory settings saved. Active Directory accounts sign in again.
+```
+
+重新整理頁面後，各欄位的內容仍在，**Bind password** 欄位是空的，並顯示提示文字 `Saved. Leave empty to keep it.`。
+
+接著依 [授權 Active Directory 帳號與群組](./active-directory-access.md) 設定可以登入的帳號。
+
+## 修改設定
+
+修改任何欄位後按「**Save**」。**Bind password** 留空時，沿用已儲存的密碼。
+
+每一次儲存都會讓所有 Active Directory 帳號重新登入。經由群組取得存取權限的帳號會從 Users 列表消失，下次登入時再出現。
+
+## 停用 Active Directory 登入
+
+取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
+
+## 刪除已儲存的 Bind 密碼
+
+1. 取消勾選「**Let Active Directory accounts sign in**」。
+2. 清空 **Bind account**。
+3. 按「**Save**」。
+
+重新整理頁面後，**Bind password** 欄位不再顯示 `Saved. Leave empty to keep it.`。之後要再啟用 Active Directory 登入，必須重新填入 **Bind account** 與 **Bind password**。

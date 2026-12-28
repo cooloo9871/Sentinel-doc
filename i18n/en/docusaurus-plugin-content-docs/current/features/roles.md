@@ -29,7 +29,7 @@ A role gives each of these areas one level:
 | **Events** | Security Events, Admission Events, Event Sources |
 | **Vulnerabilities** | Workloads, Registries |
 | **Notifications** | Alerts, Syslog. A syslog config that has `Audit Log` ticked takes View on System as well, see [Permissions](./audit-log-syslog-reference.md#permissions) |
-| **System** | Users, Roles, Active Directory, Audit Log, Event Retention (the days of Network Topology history and the retention period of the Audit Log included), Internal Networks, Session Timeout |
+| **System** | Users, Roles, Active Directory, LDAP, Audit Log, Event Retention (the days of Network Topology history and the retention period of the Audit Log included), Internal Networks, Session Timeout |
 
 | Level | Meaning |
 |---|---|
@@ -73,12 +73,12 @@ No page shows Alerts, Syslog or Settings to a Viewer, and the API refuses them t
 
 The form opened by "**+ New Role**" and by "**Edit**" has an address of its own.
 
-![The New Role form, with None, View or Manage chosen for each area](/img/features/roles/new-role.png)
+![The New Role form, one row per area, with the choices None, View and Manage at the right of each row](/img/features/roles/new-role.png)
 
 | Item | Description |
 |---|---|
 | **Name** | 1 to 40 letters, digits, spaces, `-` or `_`. Names are compared without regard to case and must not match an existing role (`admin` and `viewer` included). It cannot be changed afterwards, because accounts refer to a role by name |
-| Level per area | Every area starts at None |
+| Level per area | Every area starts at None. In New Role, Edit and View, the three choices of every row are in one column at the right, and the pages of an area wrap inside their own column |
 
 Manage on System amounts to every permission: managing System includes giving any account any role, the holders of this role included. The form says so when Manage is chosen for System.
 
@@ -89,7 +89,7 @@ Manage on System amounts to every permission: managing System includes giving an
 - A change to what a role grants takes effect at once, in sessions already open too, with no need to sign in again
 - A built-in role cannot be edited or deleted
 - A role some account still has cannot be deleted. The message is `1 account has this role. Give them another role first.`, with the count as it is
-- A role that an Active Directory group is mapped to cannot be deleted, whether or not a member of the group has signed in yet. The message is `1 Active Directory group has this role. Give it another role first.`, and for several groups `2 Active Directory groups have this role. Give them another role first.`, with the count as it is
+- A role that an Active Directory group or an LDAP group is mapped to cannot be deleted, whether or not a member of the group has signed in yet. The message is `1 Active Directory group has this role. Give it another role first.`, and for several groups `2 Active Directory groups have this role. Give them another role first.`, with the count as it is. For LDAP groups the message has `LDAP` in place of `Active Directory`
 - A role that no longer exists grants nothing to an account that still refers to it
 - The last account with the Admin role and the whole cluster cannot be deleted, given another role or limited to namespaces
 

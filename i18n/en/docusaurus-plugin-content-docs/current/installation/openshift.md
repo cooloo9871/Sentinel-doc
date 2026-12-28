@@ -61,8 +61,18 @@ OpenShift has no Cilium, and the network features are supplied as follows:
 
 ## Reaching the UI From Outside the Cluster
 
-The `sentinel` Service can be made a NodePort as elsewhere, or given a Route:
+Create a Route:
 
 ```bash
-oc -n sentinel-system create route edge sentinel --service=sentinel
+oc -n sentinel-system create route edge sentinel --service=sentinel --insecure-policy=Redirect
 ```
+
+Get the Route's host name:
+
+```bash
+oc -n sentinel-system get route sentinel -o jsonpath='{.spec.host}'
+```
+
+Open K8s Sentinel with `https://` and that host name, for example `https://sentinel-sentinel-system.apps.example.com`.
+
+An edge Route serves HTTPS only. `--insecure-policy=Redirect` makes the router send a request for `http://` on to `https://`; without it, opening the Route with `http://` is answered with `503`.

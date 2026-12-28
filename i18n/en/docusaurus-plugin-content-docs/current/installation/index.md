@@ -29,45 +29,56 @@ Complete the following in order:
 1. [Persistent Storage (PV / PVC)](./persistent-storage.md): the default `emptyDir` wipes all accounts, rules, event data and the Audit Log whenever the Pod restarts
 2. [Wiring Up the API Server Audit Log](./audit-webhook.md): Admission Events needs the API server's audit log to record requests rejected straight from `kubectl apply`. On OpenShift the installers take care of it
 
-## Upgrading to v0.97
+## Upgrading to v0.98
 
-To upgrade from v0.96, complete the steps below in order. The manifests are unchanged and no new permission is needed. The Audit Log's retention period and its forwarding to syslog are both off after the upgrade: the Audit Log is kept for ever as before and is not forwarded, until you set them.
+To upgrade from v0.97, complete the steps below in order. The manifests are unchanged and no new permission is needed. `directory.json` and `users.json` are read as they are. LDAP sign-in is off after the upgrade, until you set it up.
 
 ### Updating the Image
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.1
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.98.0
 ```
 
-A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.96.1's except for K8s Sentinel's own tag.
+A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). Apart from K8s Sentinel's own tag, the image list is the same as for v0.97.1.
 
-After the upgrade, the bottom of the sidebar shows `v0.97.1`.
+After the upgrade, the bottom of the sidebar shows `v0.98.0`.
 
-### Checking the Roles That Manage Syslog Configs
+### Telling Active Directory Accounts to Sign In Again
 
-Creating, changing or deleting a syslog config that has `Audit Log` ticked takes Manage on Notifications and View on System. A role with Manage on Notifications only cannot change such a config: the request is refused with HTTP `403`.
+At the upgrade, the open sessions of Active Directory accounts end once, and those people have to sign in again. Sessions of local accounts stay.
 
-For a role that is to manage configs that forward the Audit Log, set System to View for that role under "**Settings → Roles**", see [Managing Roles](../features/roles-manage.md).
+### Checking the Active Directory Group Access
+
+On an installation that uses Active Directory sign-in, look at every row of the **Group access** card under "**Settings → Active Directory**":
+
+- A row written as a DN is now compared with groups' DNs only, and matches that one group
+- A row written as a name still matches every group of that name (its CN or its `sAMAccountName`) in any OU under the base DN. Change such a row to the group's DN, see [Giving a Group Access](../features/active-directory-access.md#giving-a-group-access)
+- A row no group could match (a DN that is not under the base DN, or a mistyped DN) is refused at the next save of the settings. Sign-in with the saved settings is not affected. What to do is in [A Group Is Refused on Save](../features/active-directory-troubleshooting.md#a-group-is-refused-on-save)
 
 ### What Changed in This Release
 
-- **The Audit Log can be forwarded to syslog.** A config under "Settings → Syslog" can have `Audit Log` ticked, and every entry is sent as an RFC 5424 message with the app-name `sentinel-audit`. Delivery is guaranteed only when the TCP connection ends at the syslog receiver itself, see the [Audit Log Syslog Forwarding Reference](../features/audit-log-syslog-reference.md)
-- **A retention period for the Audit Log.** "Settings → Event Retention" has an **Audit Log** card. The smallest number of days is 180, and left empty the log is kept for ever. Once it is set, days older than the period are removed at once, see [Setting the Retention Period of the Audit Log](../features/event-retention.md#setting-the-retention-period-of-the-audit-log)
-- **Quarantine entries list what was put on the pod**: the label, the account and the time. The first quarantine on a cluster also records the `sentinel-quarantine` policy it created, see [Quarantine Entries](../features/audit-log.md#quarantine-entries)
-- **Sign-ins checked at once are limited.** An address has one sign-in under way at a time, and three passwords are checked at once for all addresses together. Beyond that the answer is `429`, or `503` with `Retry-After`, and such a sign-in does not count among the 5 attempts a minute, see [Sign-in](../limits-reference.md#sign-in)
-- **Lists and single policies go through a gate.** An account has one list request under way at a time. When K8s Sentinel is busy the answer is `429` or `503` with `Retry-After`, and the page reads again by itself, twice, see [Lists](../limits-reference.md#lists)
-- **Each connection has a send buffer of 32 KiB**, and a write the other side does not take within 30 seconds ends the connection
-- **A change to what a role may do ends event streams.** The streams of every account that has the role end at once, and the page opens them again after about 3 seconds
-- A line in the Audit Log's files that is not an entry no longer stops forwarding
-- **The time range on the Audit Log is typed** (v0.97.1). The two fields take `YYYY/MM/DD HH:mm`, a day alone means the whole day, and there is no calendar popup, see [Time Range](../features/audit-log.md#time-range)
-- **One date and time format** (v0.97.1): `2026/12/28 14:07:08`, 24-hour, Taipei time, whatever the browser's language and time zone are. **Created** on the Users list reads `2026/12/28`
-- **The pages are in English** (v0.97.1), whatever the browser's language is. What the browser draws itself is still in the browser's language, for example the dialog a CSV export is saved with and the right-click menu
-- The data volume has two more files: `audit/retention` and `audit-forward.json`. Like the Audit Log, both are kept only when the data volume is a PersistentVolume
-- For programs that call the API: the lists, a single policy and a sign-in can answer `429` or `503` with `Retry-After`; wait that many seconds and send again. `PUT /api/audit/retention` takes the body `{"days": <days>}`, with `0` for ever
+- **Sign-in with accounts of an LDAP directory**, set up under "Settings → LDAP": OpenLDAP, 389 Directory Server and FreeIPA, over LDAPS or StartTLS, beside Active Directory or without it. A role is given to one account or to an LDAP group, see [Connecting to an LDAP Directory](../features/ldap.md)
+- **With Active Directory and LDAP both switched on, an account is from one of them** and stays so. A name that is an account in both is refused until an administrator adds one of them by name on the Users page, see [Both Directories Switched On](../features/ldap-concepts.md#both-directories-switched-on)
+- **The bind password is typed again when the server changes**: when the host, port or kind of encryption in the Server URL, the CA certificate or the certificate name differs from what is saved, "Test" and "Save" both ask for it, for Active Directory and for LDAP. With none of those changed, an empty field keeps the saved password as before
+- **Saving a directory's settings makes every account of that directory sign in again**, and no session from before the save is good after it. Nor is one from before its account was deleted, also when an account of that name is made again
+- **Active Directory logon names are compared as the directory returns them**: a logon name that differs from another only by a letter that looks the same (`K` and the Kelvin sign, `s` and the long s) is no longer taken for the other account's. A name that used to sign in as another account through such a spelling is refused now
+- **A domain controller that does not answer is given up**: a connection has 10 seconds to be made, and everything asked for one sign-in or one Test has 20
+- **A sign-in that failed because a directory could not be reached does not count** among the 5 attempts a minute
+- **The Users page and the Audit Log show an LDAP badge**, and the Audit Log shows which directory an account signed in from. Every change to the LDAP settings is an entry with each changed field before and after, and no secret
+- **The Roles forms**: in New Role, Edit and View, the three choices of every row are in one column at the right. LDAP is one of the pages of System
+- **The quarantine time in the Audit Log** is shown like every other time, `2026/12/28 14:07:08`, in Taipei time
+- The data volume holds one more file: `ldap.json`, with the LDAP settings
+- A role given to an account by name is kept when a directory's settings are saved. After the settings are pointed at another directory, look those accounts over: the same name can be another person there
+
+The known limits of this release are in [About LDAP Sign-In](../features/ldap-concepts.md#limits).
+
+### Upgrading from v0.96
+
+When upgrading from v0.96, also complete "Checking the Roles That Manage Syslog Configs" under "Upgrading to v0.97" in the v0.97 documentation. What changed in v0.97 is listed there too; switch to it with the version menu at the top of the page.
 
 ### Upgrading from v0.95 or Earlier
 
-To upgrade from v0.95, complete [Checking the Data Volume](#checking-the-data-volume) before [Updating the Image](#updating-the-image), and [Switching Off the Version Check of Trivy Operator's Scans](#switching-off-the-version-check-of-trivy-operators-scans) after it. What changed in v0.96 is listed under "Upgrading to v0.96" in the v0.96 documentation; switch to it with the version menu at the top of the page.
+To upgrade from v0.95, complete [Checking the Data Volume](#checking-the-data-volume) before [Updating the Image](#updating-the-image), and the items of the previous section and [Switching Off the Version Check of Trivy Operator's Scans](#switching-off-the-version-check-of-trivy-operators-scans) after it. What changed in v0.96 is listed under "Upgrading to v0.96" in the v0.96 documentation; switch to it with the version menu at the top of the page.
 
 An installation upgraded from v0.95.0 or v0.95.1 that had already cleared Bind account while Active Directory sign-in was switched off still holds the old bind password. After the upgrade, click "**Save**" once more under "Settings → Active Directory" to delete it, see [Deleting the Saved Bind Password](../features/active-directory.md#deleting-the-saved-bind-password).
 

@@ -11,11 +11,11 @@ title: 登入參考
 
 | 欄位 | 內容 |
 |---|---|
-| **Username** | 本機帳號的名稱，或 Active Directory 帳號的登入名稱（寫法見 [登入名稱的寫法](./features/active-directory-reference.md#登入名稱的寫法)） |
+| **Username** | 本機帳號的名稱、Active Directory 帳號的登入名稱（寫法見 [登入名稱的寫法](./features/active-directory-reference.md#登入名稱的寫法)），或 LDAP 帳號的名稱（見 [登入名稱](./features/ldap-reference.md#登入名稱)） |
 | **Password** | 該帳號的密碼 |
 | **Sign in** | 送出 |
 
-本機帳號與 Active Directory 帳號使用同一個畫面。輸入的名稱先當成本機帳號檢查；不是本機帳號，且 Active Directory 登入已啟用時，才向 Active Directory 檢查。與本機帳號同名的名稱不會向 Active Directory 檢查。
+本機帳號、Active Directory 帳號與 LDAP 帳號使用同一個畫面。輸入的名稱先當成本機帳號檢查；不是本機帳號，且 Active Directory 登入或 LDAP 登入已啟用時，才向目錄檢查。與本機帳號同名的名稱不會向任何目錄檢查。兩個目錄同時啟用時向哪一個檢查，見 [兩個目錄同時啟用時的登入](./features/ldap-reference.md#兩個目錄同時啟用時的登入)。
 
 ## 預設帳號
 
@@ -42,9 +42,13 @@ title: 登入參考
 
 | 訊息 | HTTP 狀態碼 | 原因 |
 |---|---|---|
-| `Invalid username or password` | 401 | 帳號或密碼錯誤。Active Directory 帳號被 Active Directory 拒絕時也顯示這個訊息，包含帳號被停用、被鎖定、密碼已到期等狀態，見 [帳號狀態與登入結果](./features/active-directory-reference.md#帳號狀態與登入結果) |
+| `Invalid username or password` | 401 | 帳號或密碼錯誤。目錄帳號被它的目錄拒絕時也顯示這個訊息，包含帳號被停用、被鎖定、密碼已到期等狀態，見 Active Directory 的 [帳號狀態與登入結果](./features/active-directory-reference.md#帳號狀態與登入結果) 與 LDAP 的 [帳號狀態與登入結果](./features/ldap-reference.md#帳號狀態與登入結果)。在 Active Directory 與 LDAP 目錄中都是帳號、且還沒有被指定屬於哪一個目錄的名稱也顯示這個訊息 |
 | `This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | Active Directory 帳號與密碼正確，但該帳號在 K8s Sentinel 沒有自己的角色，也不屬於任何已授權的群組 |
+| `This LDAP account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | LDAP 帳號與密碼正確，但該帳號在 K8s Sentinel 沒有自己的角色，也不屬於任何已授權的群組 |
 | `Active Directory could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel 連不上網域控制站，或 Bind 帳號被拒絕。本機帳號仍可登入 |
+| `LDAP could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel 連不上 LDAP 伺服器，或 Bind 帳號被拒絕。本機帳號仍可登入 |
+| `LDAP sign-in is set up wrongly: its group base DN was not found. Ask an administrator.` | 503 | 目錄中沒有 LDAP 設定的 Group base DN。所有 LDAP 帳號都無法登入 |
+| `The sign-in settings were changed just now. Sign in again.` | 503 | 這次登入進行期間，管理員儲存了該目錄的設定。再登入一次 |
 | `Too many attempts. Try again in a minute.` | 429 | 同一個來源位址的登入嘗試超過速率限制 |
 | `A sign-in from this address is under way. Try again in a moment.` | 429 | 同一個來源位址已有一個登入正在進行。帳號與密碼沒有被檢查 |
 | `K8s Sentinel is busy with sign-ins. Try again in a moment.` | 503 | 等待檢查的登入已達上限。帳號與密碼沒有被檢查 |
@@ -55,9 +59,11 @@ title: 登入參考
 
 | 機制 | 說明 |
 |---|---|
-| **登入速率限制** | 同一個來源 IP 在一分鐘內最多 5 次登入嘗試，之後的嘗試被拒絕，直到這一分鐘結束。登入成功會清除計數。以來源 IP 而不是帳號計數。Active Directory 帳號的三種失敗（401、403、503）都計入 |
+| **登入速率限制** | 同一個來源 IP 在一分鐘內最多 5 次登入嘗試，之後的嘗試被拒絕，直到這一分鐘結束。登入成功會清除計數。以來源 IP 而不是帳號計數。目錄帳號的 `401` 與 `403` 計入；因目錄連不上或設定剛被變更而失敗的登入（`503`）不計入 |
 | **同時檢查的登入** | 一個來源 IP 同時只進行一個登入，所有來源合計同時檢查三個密碼。超過時登入以 `429` 或 `503` 拒絕，沒有被檢查，不計入上述的 5 次，見 [登入](./limits-reference.md#登入) |
 | **登入稽核** | 每一次登入嘗試（成功與失敗）都記錄在 [Audit Log](./features/audit-log.md)，包含目標帳號與來源 IP。被限流的嘗試與沒有被檢查的嘗試不記錄。密碼不會被記錄 |
+| **目錄的時限** | 一次登入向 Active Directory 與 LDAP 目錄提出的所有請求合計 20 秒，建立一條連線的時限是 10 秒。瀏覽器離開時，進行中的請求隨之結束 |
+| **Session 屬於一個帳號** | 帳號被刪除之前的 Session，以及目錄設定儲存之前的 Session，之後不再有效，即使之後建立了同名的帳號，或同名的帳號來自另一個目錄 |
 | **JWT 認證** | 登入成功後 token 存於 `HttpOnly` cookie，網頁中的程式碼無法讀取，瀏覽器在後續每次 API 請求自動帶入。Token 逾期（Session Timeout 預設為 3600 秒）即登出。[`JWT_SECRET` 環境變數](./installation/persistent-storage.md#jwt_secret-環境變數)固定簽署金鑰後，Pod 重啟不會造成全員登出 |
 
 ## 來源 IP
@@ -87,6 +93,6 @@ https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/sentinel-system/se
 以上是 Rancher 2.13 顯示的內容。
 
 - 以這種方式開啟時，先登入 Rancher，再登入 K8s Sentinel
-- 本機帳號與 Active Directory 帳號都可以這樣登入，不需要額外的設定
+- 本機帳號、Active Directory 帳號與 LDAP 帳號都可以這樣登入，不需要額外的設定
 - 經由同一個 Rancher 位址開啟的兩個 K8s Sentinel 共用同一個登入 cookie：登入其中一個會登出另一個
 - 其他的 reverse proxy 必須讓 K8s Sentinel 位於專屬主機名稱的根路徑

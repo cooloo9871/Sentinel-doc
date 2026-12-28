@@ -16,8 +16,9 @@ K8s Sentinel 的資料目錄 `/data/sentinel` 必須掛載 PersistentVolume。�
 
 `emptyDir` 的生命週期跟著 Pod 走，Pod 重啟、被重新調度或升級時，以下資料會全部歸零：
 
-- 使用者帳號與密碼（回到預設 `admin` / `admin`），包含已授權的 Active Directory 帳號
+- 使用者帳號與密碼（回到預設 `admin` / `admin`），包含已授權的 Active Directory 帳號與 LDAP 帳號
 - [Active Directory](../features/active-directory.md) 的連線設定與群組授權（`directory.json`）
+- [LDAP](../features/ldap.md) 的連線設定與群組授權（`ldap.json`）
 - Alerts 告警規則與 Syslog 轉送設定
 - 自訂 Templates
 - Security Events / Admission Events 歷史事件

@@ -21,7 +21,7 @@ sidebar_position: 19
 | Policy | Tracing Policy、Network Policy、Admission Policy 與 binding 的建立、修改、刪除，Tracing Policy 的模式切換（含 Set all to Monitoring），自訂 Templates |
 | Quarantine | Pod 的隔離與解除，見 [Quarantine 的紀錄](#quarantine-的紀錄) |
 | 帳號 | 使用者與角色的管理、密碼變更 |
-| 設定 | Alerts、Syslog、Event Retention（包含 Audit Log 的保留期限）、Internal Networks、Session Timeout 與 Active Directory 的設定 |
+| 設定 | Alerts、Syslog、Event Retention（包含 Audit Log 的保留期限）、Internal Networks、Session Timeout、Active Directory 與 LDAP 的設定 |
 | 弱點掃描 | Registry 的新增、修改、刪除與掃描，Behavior Discovery 結果的清除 |
 | 登入與登出 | 每一次登入嘗試（成功與失敗）與登出 |
 | Audit Log 本身 | 保留期限移除的日期，以及檔案中被略過的行。**User** 為 `(Sentinel)`，見 [保留期限的紀錄](#保留期限的紀錄) |
@@ -43,7 +43,7 @@ sidebar_position: 19
 | 欄位 | 說明 |
 |---|---|
 | **Time** | 請求的時間，格式為 `2026/12/28 14:07:08`，24 小時制，台北時間 |
-| **User** | 提出請求的帳號。登入嘗試記錄的是嘗試登入的名稱，包含不存在的名稱。Active Directory 帳號的紀錄在名稱旁帶有 **AD** 標記 |
+| **User** | 提出請求的帳號。登入嘗試記錄的是嘗試登入的名稱，包含不存在的名稱。Active Directory 帳號的紀錄在名稱旁帶有 **AD** 標記，LDAP 帳號的紀錄帶有 **LDAP** 標記 |
 | **Action** | 操作名稱，例如 `Create network policy`、`Set user role`、`Sign in` |
 | **Target** | 物件的 Namespace 與名稱，例如 `shop / web-allow-frontend`。沒有名稱的物件顯示 `—` |
 | **From** | 請求的來源位址 |
@@ -91,7 +91,7 @@ sidebar_position: 19
 |---|---|
 | `label` | 隔離的 label，`sentinel.io/quarantine=true` |
 | `quarantinedBy` | 執行隔離的帳號 |
-| `quarantinedAt` | 隔離的時間（UTC） |
+| `quarantinedAt` | 隔離的時間。頁面上的格式與其他時間相同，`2026/12/28 14:07:08`，台北時間 |
 | `policy` | 叢集層級的隔離 Policy 的種類與名稱，例如 `CiliumClusterwideNetworkPolicy sentinel-quarantine`。只在這次隔離建立了該 Policy 時出現，也就是叢集上的第一次隔離 |
 
 | Action | Before | After |
@@ -184,7 +184,7 @@ Policy 的自由文字欄位不可填入機密。
 |---|---|
 | `Time` | 時間 |
 | `User` | 帳號 |
-| `Account` | `Active Directory` 或 `Local` |
+| `Account` | `Active Directory`、`LDAP` 或 `Local` |
 | `From` | 來源位址 |
 | `Action` | 操作名稱 |
 | `Kind` | 物件種類 |
@@ -209,18 +209,19 @@ Policy 的自由文字欄位不可填入機密。
 
 | Action | 何時記錄 |
 |---|---|
-| `Sign in` | 以本機帳號檢查的登入嘗試 |
+| `Sign in` | 以本機帳號檢查的登入嘗試。Active Directory 登入與 LDAP 登入同時啟用時，無法判斷屬於哪一個目錄的登入嘗試也記錄為 `Sign in`，沒有標記，見 [兩個目錄同時啟用時的登入](./ldap-reference.md#兩個目錄同時啟用時的登入) |
 | `Sign in (Active Directory)` | 向 Active Directory 檢查的登入嘗試，帶有 **AD** 標記 |
-| `Sign out` | 登出，包含 Active Directory 帳號的登出 |
+| `Sign in (LDAP)` | 向 LDAP 目錄檢查的登入嘗試，帶有 **LDAP** 標記 |
+| `Sign out` | 登出，包含 Active Directory 帳號與 LDAP 帳號的登出 |
 
-`Sign in (Active Directory)` 的 **Status**：
+`Sign in (Active Directory)` 與 `Sign in (LDAP)` 的 **Status**：
 
 | Status | 意義 |
 |---|---|
 | `Success` | 登入成功 |
-| `Unauthorized` | Active Directory 拒絕了這組帳號與密碼。紀錄不含拒絕的原因，原因在 K8s Sentinel 的 log，見 [帳號狀態與登入結果](./active-directory-reference.md#帳號狀態與登入結果) |
+| `Unauthorized` | 目錄拒絕了這組帳號與密碼。紀錄不含拒絕的原因，原因在 K8s Sentinel 的 log，見 Active Directory 的 [帳號狀態與登入結果](./active-directory-reference.md#帳號狀態與登入結果) 與 LDAP 的 [帳號狀態與登入結果](./ldap-reference.md#帳號狀態與登入結果) |
 | `Denied` | 帳號與密碼正確，但該帳號沒有被授權 |
-| `Error` | K8s Sentinel 連不上 Active Directory |
+| `Error` | K8s Sentinel 連不上該目錄，或目錄中沒有 LDAP 設定的 Group base DN |
 
 被限流的登入（`429`），以及因為 K8s Sentinel 正在檢查其他登入而沒有被檢查的登入（`503` 與 `429`，見 [登入](../limits-reference.md#登入)），不記錄。密碼的內容不會被記錄。
 

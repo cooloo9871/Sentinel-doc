@@ -16,7 +16,7 @@ Every refusal carries its reason. A list or a sign-in refused because K8s Sentin
 | `408` | The request's body was not sent within the time allowed |
 | `413` | The request's body is over the size limit. K8s Sentinel refuses it by its declared length and does not read the body |
 | `429` | The account has reached its limit of changes or requests under way, the account has reached its limit of list requests waiting, a sign-in from the same address is under way, no export place is free, or the amount written to the Audit Log has reached its [limit](./features/audit-log.md#limits-on-what-is-written) |
-| `503` | Eight changes already wait for the same object, the change's turn did not come within 30 seconds, the total of event streams or requests has reached its limit, a list's turn did not come within 20 seconds, or the sign-ins waiting to be checked have reached their limit |
+| `503` | Eight changes already wait for the same object, the change's turn did not come within 30 seconds, the total of event streams or requests has reached its limit, a list's turn did not come within 20 seconds, the sign-ins waiting to be checked have reached their limit, or Active Directory or the LDAP directory could not be asked at a sign-in |
 | `507` | The data volume is full or read-only, see [The Data Volume Is Full](#the-data-volume-is-full) |
 
 ## Limits
@@ -51,6 +51,8 @@ Checking one password takes about 60 ms of a processor, so the number of passwor
 | Passwords checked at once, all addresses together: 3, in the three lines of the table below, each checking one at a time | The sign-in waits in its line |
 | A line is full | `503` at once, with `Retry-After` `2` and the reason `Sentinel is busy with sign-ins, try again shortly`. The sign-in page shows `K8s Sentinel is busy with sign-ins. Try again in a moment.` |
 | Sign-in attempts from one source address in a minute: 5 | `429`, see [Sign-in Protection](./login-reference.md#sign-in-security) |
+| Making one connection to the Active Directory or LDAP server: 10 seconds | `503`; the sign-in page says the directory could not be reached |
+| Everything asked of Active Directory and the LDAP directory for one sign-in: 20 seconds in all | `503`; the sign-in page says the directory could not be reached |
 
 | Line | Addresses that use it | Most that wait |
 |---|---|---|
@@ -58,7 +60,8 @@ Checking one password takes about 60 ms of a processor, so the number of passwor
 | Known addresses | Addresses from which any other account has signed in | 16 |
 | Other addresses | Addresses from which no account has signed in | 128 |
 
-- A sign-in refused with `503`, or with the `429` of the first row, had no password checked, is not written to the Audit Log, and does not count among the address's 5 attempts a minute
+- A sign-in refused with `503` because the line is full, or with the `429` of the first row, had no password checked, is not written to the Audit Log, and does not count among the address's 5 attempts a minute
+- A sign-in refused with `503` because a directory could not be reached, is set up wrongly, or had its settings just changed, does not count among the address's 5 attempts a minute, and is written to the Audit Log
 - The addresses an account has signed in from are kept in memory, the last 8 of each account, for 4096 accounts at most. After a restart of K8s Sentinel every address is one that has not signed in, until it has signed in once
 - Beyond 4096 accounts, room is made by the account that signed in longest ago among those that do not manage the system
 
@@ -123,11 +126,14 @@ Once space is freed K8s Sentinel resumes by itself, without a restart. For the s
 - A list so large that building it once takes most of the Pod's memory is not bounded by the gate, and the Pod can still be OOM-killed. Seen upstream with 126,000 policy rules in one namespace and a memory limit of 256 MiB. This takes a larger memory limit
 - An account's lists are answered one after another, and the others wait behind a list of several megabytes
 - The send buffer is 32 KiB and a large answer goes out a part at a time. The console's script (340 KB) takes more round trips to load over a slow link
+- When a local account's password is changed, another session of that account opened in the same second stays signed in
 
-The limits of forwarding the Audit Log to syslog are in the [Audit Log Syslog Forwarding Reference](./features/audit-log-syslog-reference.md#known-limits).
+The limits of forwarding the Audit Log to syslog are in the [Audit Log Syslog Forwarding Reference](./features/audit-log-syslog-reference.md#known-limits). The limits of LDAP sign-in, and of both directories switched on, are in [About LDAP Sign-In](./features/ldap-concepts.md#limits).
 
 Not verified upstream:
 
 - The hourly removal by the Audit Log's retention period on a cluster. The tests cover it with a set clock, and the removal that runs at start was exercised
 - A flood of sign-ins from real distinct addresses behind a proxy. Upstream made it with `X-Forwarded-For`
 - The effect of the send buffer over a slow link
+- More than one replica of K8s Sentinel. Whether a directory's settings were saved while a sign-in was under way is told from a count kept in memory
+- Firefox and Safari. Upstream drove the pages with Chromium only

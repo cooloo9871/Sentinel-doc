@@ -61,8 +61,18 @@ OpenShift 沒有 Cilium，網路相關功能由以下方式提供：
 
 ## 從叢集外存取 UI
 
-`sentinel` Service 與其他叢集一樣可以改為 NodePort，也可以建立 Route：
+建立 Route：
 
 ```bash
-oc -n sentinel-system create route edge sentinel --service=sentinel
+oc -n sentinel-system create route edge sentinel --service=sentinel --insecure-policy=Redirect
 ```
+
+取得 Route 的主機名稱：
+
+```bash
+oc -n sentinel-system get route sentinel -o jsonpath='{.spec.host}'
+```
+
+以 `https://` 加上這個主機名稱開啟 K8s Sentinel，例如 `https://sentinel-sentinel-system.apps.example.com`。
+
+edge Route 只在 HTTPS 提供服務。`--insecure-policy=Redirect` 讓 Router 把 `http://` 的請求導向 `https://`；沒有這個參數時，以 `http://` 開啟會收到 `503`。

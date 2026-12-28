@@ -38,6 +38,7 @@ flowchart TD
 | UI not loading (connection refused) | `port-forward` not running or interrupted | Re-run `kubectl port-forward -n sentinel-system svc/sentinel 8080:80` |
 | Login failed (wrong credentials) | Default account has been changed or forgotten | Reset `users.json` (see steps below) |
 | An Active Directory account cannot sign in, or Test under "Settings → Active Directory" shows an error | Depends on the message | See [Troubleshooting Active Directory Sign-In](./features/active-directory-troubleshooting.md) |
+| An LDAP account cannot sign in, or Test or Save under "Settings → LDAP" shows an error | Depends on the message | See [Troubleshooting LDAP Sign-In](./features/ldap-troubleshooting.md) |
 | Policy has no effect after applying | Mode is Monitoring (not Protect) | Switch the policy's Mode to Protect on the Tracing Policy list (Protect is turned on one policy at a time, see [Execution Mode](./features/execution-mode.md)) |
 | A policy in the Tracing Policy list is marked **Not active** | Tetragon did not load it, most often because the cluster is past the limit of 127 Tracing Policies | Hover over the mark for the reason. Past the limit, delete the policies you do not need, then **delete that policy and create it again**, see [Not active](./features/tracing-policy.md#not-active) |
 | No data in Behavior Discovery | Tetragon Agent not running normally | Check `tetragon` DaemonSet status (see steps below) |
@@ -137,7 +138,7 @@ kubectl -n sentinel-system run cleanup --rm -it --restart=Never --image=busybox 
 kubectl -n sentinel-system rollout restart deployment sentinel
 ```
 
-Deleting `users.json` removes every account and the Session Timeout setting, the Active Directory accounts given access included. The Active Directory connection settings and group access in `directory.json` are not affected.
+Deleting `users.json` removes every account and the Session Timeout setting, the Active Directory accounts and LDAP accounts given access included. The connection settings and group access in `directory.json` and `ldap.json` are not affected.
 
 After the restart, sign in with the default `admin` / `admin`; the first-login flow will **force you to set a new password** (see [Sign In to K8s Sentinel](./login.md)).
 

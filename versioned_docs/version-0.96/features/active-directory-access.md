@@ -28,7 +28,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 
 7. 按「**Save**」。
 
-![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有 Platform-Admins 與 Platform-Viewers 兩列](/img/features/active-directory/settings.png)
+![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有 Platform-Admins 與 Platform-Viewers 兩列](/img/v0.97/features/active-directory/settings.png)
 
 步驟 6 的測試結果：
 
@@ -44,7 +44,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 4. 在 **Role** 選擇角色，在 **Access** 選擇 `Whole cluster` 或 `Selected namespaces`。
 5. 按「**Add**」。
 
-![New User 表單，Account 選擇 Active Directory，Active Directory username 填入 carol](/img/features/users/new-user-ad.png)
+![New User 表單，Account 選擇 Active Directory，Active Directory username 填入 carol](/img/v0.97/features/users/new-user-ad.png)
 
 K8s Sentinel 會先在 Active Directory 中查詢這個名稱，找到後才加入。它不會在 Active Directory 中建立或修改任何東西，也不會儲存該帳號的密碼。加入成功時顯示 `Active Directory user "alice" added.`，帳號出現在列表中並帶有 **AD** 標記。
 

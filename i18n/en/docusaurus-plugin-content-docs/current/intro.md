@@ -39,6 +39,7 @@ DevSecOps engineers and Platform teams manage the full lifecycle of security pol
 | Event Sources | Live health of the Tetragon per-node streams and Hubble Relay, so "monitoring" never silently means "blind"; also lists whether Trivy Operator keeps producing reports |
 | User Management | User account creation, role assignment, and JWT authentication management, with forced first-login password change and login rate limiting |
 | Active Directory | Sign-in with Active Directory accounts over LDAPS, with a role per account or per Active Directory group |
+| LDAP | Sign-in with accounts of an LDAP directory (OpenLDAP, 389 Directory Server, FreeIPA) over LDAPS or StartTLS, with a role per account or per LDAP group, beside Active Directory or without it |
 | Audit Log | A record of every change requested through K8s Sentinel (who, when, from where, target, outcome, and each field's value before and after), with search, filters and CSV export |
 | Event Retention | Configure max event counts and TTL to control database storage usage |
 

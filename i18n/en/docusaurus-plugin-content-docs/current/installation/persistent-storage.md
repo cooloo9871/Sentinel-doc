@@ -16,8 +16,9 @@ K8s Sentinel's data directory, `/data/sentinel`, must be on a PersistentVolume. 
 
 An `emptyDir` lives and dies with the Pod. A restart, a reschedule or an upgrade wipes all of the following:
 
-- User accounts and passwords (back to the default `admin` / `admin`), the Active Directory accounts given access included
+- User accounts and passwords (back to the default `admin` / `admin`), the Active Directory accounts and LDAP accounts given access included
 - The connection settings and group access of [Active Directory](../features/active-directory.md) (`directory.json`)
+- The connection settings and group access of [LDAP](../features/ldap.md) (`ldap.json`)
 - Alert rules and Syslog forwarding configs
 - Custom Templates
 - Security Events / Admission Events history
