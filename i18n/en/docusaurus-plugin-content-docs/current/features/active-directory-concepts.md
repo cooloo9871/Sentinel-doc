@@ -50,7 +50,7 @@ For an account that signs in through a group, the role and namespaces are decide
 
 Which side a change is made on decides how soon it applies.
 
-**A change made in K8s Sentinel applies at once.** Changing the role, changing the namespaces or deleting the account reaches sessions the account already has open, because K8s Sentinel reads the account's current settings on every request. Saving the Active Directory settings makes every Active Directory account sign in again, because what they may do was decided under the old settings.
+**A change made in K8s Sentinel applies at once.** Changing the role, changing the namespaces or deleting the account reaches sessions the account already has open, because K8s Sentinel reads the account's current settings on every request. Saving the Active Directory settings makes every Active Directory account sign in again, because what they may do was decided under the old settings; no session from before the save is good after it, nor is one from before its account was deleted, also when an account of that name is made again. A sign-in that is under way during the save is refused, and the person signs in again. A role given by name is kept through a save.
 
 **A change made in Active Directory applies at the next sign-in.** K8s Sentinel asks Active Directory only at sign-in. After an account is disabled, locked out or taken out of a group, a session it has open lasts until it ends, at the latest after the [Session Timeout](./users-reference.md#session-timeout). To end it at once, delete the account on the Users page.
 
@@ -61,13 +61,19 @@ Local accounts stay, and they are tried first. Two things follow:
 - **There is a way in when the domain controller cannot be reached.** A local account's sign-in does not pass through Active Directory. K8s Sentinel refuses to delete, re-role or limit the last local account with the Admin role and the whole cluster, and Active Directory accounts do not count towards that. While the domain controller cannot be reached, an Active Directory account's sign-in says so; it is not called a wrong password
 - **A local account's name is that account's alone.** A name that is a local account's is never tried against Active Directory, and an Active Directory account of the same name cannot sign in
 
+## Switched On Beside LDAP
+
+Active Directory sign-in can be switched on together with [LDAP sign-in](./ldap-concepts.md). An account is then from one of the two directories and stays so, and a name that has no account yet can sign in only when both directories have answered and exactly one has it. The whole of it is in [Both Directories Switched On](./ldap-concepts.md#both-directories-switched-on).
+
 ## Limits
 
 - **It is not single sign-on without a password prompt.** The Active Directory password is still typed once on K8s Sentinel's sign-in form. Kerberos, AD FS, SAML and OIDC are not supported
-- **LDAPS only.** Plain LDAP on port 389 and StartTLS are not offered
+- **LDAPS only.** To a domain controller, plain LDAP on port 389 and StartTLS are not offered
 - **One server URL and one domain.** K8s Sentinel does not try a second domain controller when the first is down, and does not follow a referral to another domain. With several domain controllers, the Server URL must hold a name that reaches whichever is up
 - **Account states show only the general message.** An account whose password has expired or must be changed, or that is locked out, sees `Invalid username or password`; the reason is in K8s Sentinel's log, see [Account States and Sign-In Results](./active-directory-reference.md#account-states-and-sign-in-results). Passwords are changed in Active Directory, not in K8s Sentinel
 - **Active Directory itself refuses to sign in an account that is in more than about a thousand groups.**
+- **A group written as a name is every group of that name.** A row under Group access that holds a name matches a group of that name in any OU under the base DN. A row that holds a DN matches that one group, see [How Groups Are Matched](./active-directory-reference.md#how-groups-are-matched)
+- **A domain controller that does not answer is given up.** A connection has 10 seconds to be made, and everything asked of the domain controller for one sign-in or one Test has 20
 - **The settings are kept in `directory.json` in the data directory.** With the default `emptyDir`, the settings and the accounts are lost when the pod is replaced; keeping them takes a PersistentVolume, see [Persistent Storage (PV / PVC)](../installation/persistent-storage.md)
 - **Sign-in attempts are limited per source address.** This is the same as for local accounts. Many people signing in at the same moment from one address (a shared proxy, for example) can be told to try again in a minute
 
@@ -79,6 +85,8 @@ The feature was tested in these conditions:
 - 3000 users, 1200 groups, 20 levels of group nesting, an account in 1005 groups, and names with spaces and non-ASCII characters
 - K8s Sentinel opened directly, through Rancher, and through the Kubernetes API server's service proxy
 - Installed with `deploy/install.sh` and from the offline bundle
+
+The released build of v0.98.0 was tested against a Samba Active Directory domain controller; an earlier build of the change was tested against Windows Server.
 
 These were not tested:
 

@@ -11,11 +11,11 @@ The fields of the sign-in form, the default account, the failure messages and th
 
 | Field | Content |
 |---|---|
-| **Username** | The name of a local account, or the logon name of an Active Directory account (for its forms see [Sign-In Name Forms](./features/active-directory-reference.md#sign-in-name-forms)) |
+| **Username** | The name of a local account, the logon name of an Active Directory account (for its forms see [Sign-In Name Forms](./features/active-directory-reference.md#sign-in-name-forms)), or the name of an LDAP account (see [Sign-In Name](./features/ldap-reference.md#sign-in-name)) |
 | **Password** | The account's password |
 | **Sign in** | Submits the form |
 
-Local accounts and Active Directory accounts use the same form. The name is checked as a local account first; only if it is not a local account, and Active Directory sign-in is on, is it checked against Active Directory. A name that is a local account's is not checked against Active Directory.
+Local accounts, Active Directory accounts and LDAP accounts use the same form. The name is checked as a local account first; only if it is not a local account, and Active Directory sign-in or LDAP sign-in is on, is it checked against a directory. A name that is a local account's is not checked against any directory. Which directory a name is checked against when both are on is in [Sign-In With Both Directories Switched On](./features/ldap-reference.md#sign-in-with-both-directories-switched-on).
 
 ## Default Account
 
@@ -42,9 +42,13 @@ After signing in with the default `admin` / `admin`, a new password has to be se
 
 | Message | HTTP status | Cause |
 |---|---|---|
-| `Invalid username or password` | 401 | The username or the password is wrong. An Active Directory account refused by Active Directory sees this message too, whether it is disabled, locked out, has an expired password or is in another such state, see [Account States and Sign-In Results](./features/active-directory-reference.md#account-states-and-sign-in-results) |
+| `Invalid username or password` | 401 | The username or the password is wrong. A directory account refused by its directory sees this message too, whether it is disabled, locked out, has an expired password or is in another such state, see [Account States and Sign-In Results](./features/active-directory-reference.md#account-states-and-sign-in-results) for Active Directory and [Account States and Sign-In Results](./features/ldap-reference.md#account-states-and-sign-in-results) for LDAP. So does a name that is an account in Active Directory and in the LDAP directory and has not been given to one of them yet |
 | `This Active Directory account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | The Active Directory name and password are right, but the account has no role of its own in K8s Sentinel and is in no group that was given access |
+| `This LDAP account has not been given access to K8s Sentinel. Ask an administrator for it.` | 403 | The LDAP name and password are right, but the account has no role of its own in K8s Sentinel and is in no group that was given access |
 | `Active Directory could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel cannot reach the domain controller, or the bind account was refused. Local accounts can still sign in |
+| `LDAP could not be reached, so this account could not be checked. Local accounts still work.` | 503 | K8s Sentinel cannot reach the LDAP server, or the bind account was refused. Local accounts can still sign in |
+| `LDAP sign-in is set up wrongly: its group base DN was not found. Ask an administrator.` | 503 | The directory has no entry at the group base DN of the LDAP settings. No LDAP account can sign in |
+| `The sign-in settings were changed just now. Sign in again.` | 503 | An administrator saved that directory's settings while the sign-in was under way. Sign in again |
 | `Too many attempts. Try again in a minute.` | 429 | The sign-in attempts from one source address went over the rate limit |
 | `A sign-in from this address is under way. Try again in a moment.` | 429 | A sign-in from the same source address is under way. The username and password were not checked |
 | `K8s Sentinel is busy with sign-ins. Try again in a moment.` | 503 | The sign-ins waiting to be checked have reached their limit. The username and password were not checked |
@@ -55,9 +59,11 @@ After signing in with the default `admin` / `admin`, a new password has to be se
 
 | Mechanism | Description |
 |---|---|
-| **Sign-in rate limit** | One source IP gets at most 5 sign-in attempts within a minute; further attempts are refused until that minute is over. A successful sign-in clears the count. It is counted per source IP, not per account. All three failures of an Active Directory account (401, 403, 503) count |
+| **Sign-in rate limit** | One source IP gets at most 5 sign-in attempts within a minute; further attempts are refused until that minute is over. A successful sign-in clears the count. It is counted per source IP, not per account. The `401` and the `403` of a directory account count; a sign-in that failed because a directory could not be reached, or because its settings were just changed (`503`), does not |
 | **Sign-ins checked at once** | One source IP has one sign-in under way at a time, and three passwords are checked at once for all sources together. Beyond that a sign-in is refused with `429` or `503`, is not checked, and does not count among the 5 above, see [Sign-in](./limits-reference.md#sign-in) |
 | **Sign-in auditing** | Every sign-in attempt, successful or failed, is recorded in the [Audit Log](./features/audit-log.md) with the targeted account and the source IP. Rate-limited attempts and attempts that were not checked are not recorded. The password is never recorded |
+| **Time given to the directories** | Everything asked of Active Directory and the LDAP directory for one sign-in has 20 seconds, and a connection has 10 seconds to be made. When the browser goes away, what is under way ends with it |
+| **A session is one account's** | A session from before its account was deleted, or from before its directory's settings were saved, is not good afterwards, also when an account of that name is made again or an account of that name comes from the other directory |
 | **JWT authentication** | On success a token is stored in an `HttpOnly` cookie, which code in the page cannot read, and the browser sends it with every API request. When it expires (Session Timeout defaults to 3600 seconds) the account is signed out. With the [`JWT_SECRET` environment variable](./installation/persistent-storage.md#the-jwt_secret-environment-variable) pinning the signing key, a Pod restart does not sign everyone out |
 
 ## Source IP
@@ -87,6 +93,6 @@ https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/sentinel-system/se
 This is what Rancher 2.13 shows.
 
 - Opened this way, you sign in to Rancher first and to K8s Sentinel second
-- Local accounts and Active Directory accounts both sign in this way, with no extra setting
+- Local accounts, Active Directory accounts and LDAP accounts all sign in this way, with no extra setting
 - Two K8s Sentinels opened through the same Rancher address share one sign-in cookie: signing in to one signs you out of the other
 - Any other reverse proxy has to serve K8s Sentinel at the root of a host name of its own

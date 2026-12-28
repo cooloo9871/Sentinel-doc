@@ -10,7 +10,7 @@ This page shows how to create a local account, change passwords, change an accou
 
 Creating and deleting accounts, changing roles and resetting someone else's password take Manage on System. What the fields and badges on the page mean is in the [Users Page Reference](./users-reference.md).
 
-![The Users list, with the columns Name, Role, Access, Created and Actions, holding local accounts and Active Directory accounts that carry the AD and By group badges](/img/features/users/list.png)
+![The Users list, with the columns Name, Role, Access, Created and Actions, holding local accounts, Active Directory accounts with the AD badge and LDAP accounts with the LDAP badge](/img/features/users/list.png)
 
 ## Creating a Local Account
 
@@ -27,6 +27,10 @@ Creating and deleting accounts, changing roles and resetting someone else's pass
 
 An Active Directory account is added by name, without a password. The steps are in [Giving One Account Access](./active-directory-access.md#giving-one-account-access).
 
+## Adding an LDAP Account
+
+An LDAP account is added by name, without a password. The steps are in [Giving One Account Access](./ldap-access.md#giving-one-account-access).
+
 ## Changing Your Own Password
 
 1. Click "**Change password**" at the top right of the page.
@@ -37,7 +41,7 @@ An Active Directory account is added by name, without a password. The steps are 
 
 The browser you are using stays signed in, and every other session of the account ends at once. When the change is refused, the dialog stays open and the reason is shown.
 
-An Active Directory account's password is changed in Active Directory; the page does not have this button for it.
+The password of an Active Directory account or an LDAP account is changed in its directory; the page does not have this button for it.
 
 ## Resetting Another Account's Password
 

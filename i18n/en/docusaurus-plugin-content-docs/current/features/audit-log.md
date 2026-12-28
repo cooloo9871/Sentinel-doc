@@ -21,7 +21,7 @@ Every request that changes something is one entry. A change that succeeded is on
 | Policies | Creating, changing and deleting Tracing Policies, Network Policies, Admission Policies and bindings, Tracing Policy mode changes (Set all to Monitoring included), custom Templates |
 | Quarantine | Quarantining and releasing pods, see [Quarantine Entries](#quarantine-entries) |
 | Accounts | Managing users and roles, password changes |
-| Settings | The Alerts, Syslog, Event Retention (the retention period of the Audit Log included), Internal Networks, Session Timeout and Active Directory settings |
+| Settings | The Alerts, Syslog, Event Retention (the retention period of the Audit Log included), Internal Networks, Session Timeout, Active Directory and LDAP settings |
 | Vulnerability scanning | Adding, changing, deleting and scanning registries, clearing Behavior Discovery results |
 | Signing in and out | Every sign-in attempt, successful or failed, and every sign-out |
 | The Audit Log itself | The days the retention period removed, and lines of its files that were passed over. **User** is `(Sentinel)`, see [Retention Entries](#retention-entries) |
@@ -43,7 +43,7 @@ Every request that changes something is one entry. A change that succeeded is on
 | Column | Description |
 |---|---|
 | **Time** | The time of the request, written `2026/12/28 14:07:08`: 24-hour, Taipei time |
-| **User** | The account that made the request. A sign-in attempt records the name that was tried, including names that do not exist. Entries of Active Directory accounts carry an **AD** badge beside the name |
+| **User** | The account that made the request. A sign-in attempt records the name that was tried, including names that do not exist. Entries of Active Directory accounts carry an **AD** badge beside the name, and entries of LDAP accounts an **LDAP** badge |
 | **Action** | The name of the operation, for example `Create network policy`, `Set user role`, `Sign in` |
 | **Target** | The object's namespace and name, for example `shop / web-allow-frontend`. An object without a name shows `—` |
 | **From** | The address the request came from |
@@ -91,7 +91,7 @@ The details of `Quarantine pod` and `Release pod` list what K8s Sentinel put on 
 |---|---|
 | `label` | The quarantine label, `sentinel.io/quarantine=true` |
 | `quarantinedBy` | The account that quarantined the pod |
-| `quarantinedAt` | The time of the quarantine (UTC) |
+| `quarantinedAt` | The time of the quarantine. The page shows it like every other time, `2026/12/28 14:07:08`, in Taipei time |
 | `policy` | The kind and name of the cluster-wide quarantine policy, for example `CiliumClusterwideNetworkPolicy sentinel-quarantine`. Present only when this quarantine created the policy, which is the first quarantine on a cluster |
 
 | Action | Before | After |
@@ -184,7 +184,7 @@ When the first time is later than the second, the list shows no entries and the 
 |---|---|
 | `Time` | The time |
 | `User` | The account |
-| `Account` | `Active Directory` or `Local` |
+| `Account` | `Active Directory`, `LDAP` or `Local` |
 | `From` | The address the request came from |
 | `Action` | The name of the operation |
 | `Kind` | The kind of object |
@@ -211,16 +211,19 @@ One account runs one export at a time, and all accounts together run four. When 
 |---|---|
 | `Sign in` | A sign-in attempt checked against a local account |
 | `Sign in (Active Directory)` | A sign-in attempt checked against Active Directory, with the **AD** badge |
-| `Sign out` | A sign-out, including that of an Active Directory account |
+| `Sign in (LDAP)` | A sign-in attempt checked against the LDAP directory, with the **LDAP** badge |
+| `Sign out` | A sign-out, including that of an Active Directory account or an LDAP account |
 
-The **Status** of `Sign in (Active Directory)`:
+With Active Directory sign-in and LDAP sign-in both switched on, an attempt whose directory could not be settled is recorded as `Sign in`, without a badge, see [Sign-In With Both Directories Switched On](./ldap-reference.md#sign-in-with-both-directories-switched-on).
+
+The **Status** of `Sign in (Active Directory)` and `Sign in (LDAP)`:
 
 | Status | Meaning |
 |---|---|
 | `Success` | Signed in |
-| `Unauthorized` | Active Directory refused the name and password. The entry does not carry the reason; it is in K8s Sentinel's log, see [Account States and Sign-In Results](./active-directory-reference.md#account-states-and-sign-in-results) |
+| `Unauthorized` | The directory refused the name and password. The entry does not carry the reason; it is in K8s Sentinel's log, see [Account States and Sign-In Results](./active-directory-reference.md#account-states-and-sign-in-results) for Active Directory and [Account States and Sign-In Results](./ldap-reference.md#account-states-and-sign-in-results) for LDAP |
 | `Denied` | The name and password are right, but the account has not been given access |
-| `Error` | K8s Sentinel could not reach Active Directory |
+| `Error` | K8s Sentinel could not reach the directory, or the directory has no entry at the group base DN of the LDAP settings |
 
 Rate-limited sign-ins (`429`) are not recorded, and neither are sign-ins that were not checked because K8s Sentinel was checking others (`503` and `429`, see [Sign-in](../limits-reference.md#sign-in)). Passwords are never recorded.
 

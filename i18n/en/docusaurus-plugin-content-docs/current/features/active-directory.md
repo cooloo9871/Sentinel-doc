@@ -11,6 +11,8 @@ The feature is off until this page is completed. It takes Manage on System, with
 
 Once the connection is set up, no Active Directory account can sign in yet. Which accounts may sign in, and what they may do, is set as described in [Giving Active Directory Accounts and Groups Access](./active-directory-access.md).
 
+Active Directory sign-in can be switched on beside [LDAP sign-in](./ldap.md). What happens with both switched on is explained in [Both Directories Switched On](./ldap-concepts.md#both-directories-switched-on).
+
 ## Before You Start
 
 Get these four things from the Active Directory administrator:
@@ -29,7 +31,9 @@ Also make sure that:
 
 ## Step 1: Fill In the Connection Settings
 
-Open "**Settings → Active Directory**" and fill in the **Connection** card:
+Open "**Settings → Active Directory**". "**Let Active Directory accounts sign in**", at the top of the page, stays unticked until step 3.
+
+Fill in the **Connection** card:
 
 1. **Server URL**: `ldaps://` followed by the domain controller's name and port, for example `ldaps://dc01.example.com:636`.
 2. **CA certificate (PEM)**: paste the CA certificate, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines.
@@ -57,8 +61,10 @@ If the test shows an error, see [Troubleshooting Active Directory Sign-In](./act
 
 ## Step 3: Switch It On and Save
 
-1. Tick "**Let Active Directory accounts sign in**".
+1. Tick "**Let Active Directory accounts sign in**" at the top of the page.
 2. Click "**Save**".
+
+Saved without the tick, the connection settings are kept, but no Active Directory account can sign in and none can be added by name.
 
 When the settings are saved, it shows:
 
@@ -74,11 +80,19 @@ Next, set which accounts may sign in as described in [Giving Active Directory Ac
 
 Change any field and click "**Save**". An empty **Bind password** keeps the saved one.
 
-Every save makes all Active Directory accounts sign in again. Accounts that got their access through a group disappear from the Users list and come back at their next sign-in.
+When any of these is changed, the bind account's password must be typed again in **Bind password**, for "**Test**" and for "**Save**":
+
+- The host or the port in **Server URL**
+- **CA certificate (PEM)**
+- **Certificate name (optional)**
+
+Every save makes all Active Directory accounts sign in again. Accounts that got their access through a group disappear from the Users list and come back at their next sign-in. LDAP accounts are not affected.
+
+After the settings are pointed at another domain, look over the accounts with the **AD** badge under "**Settings → Users**": a role given by name is kept, and in another domain the same name can be another person.
 
 ## Switching Active Directory Sign-In Off
 
-Untick "**Let Active Directory accounts sign in**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts are not affected. The fields and the saved bind password are kept.
+Untick "**Let Active Directory accounts sign in**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts and LDAP accounts are not affected. The fields and the saved bind password are kept.
 
 ## Deleting the Saved Bind Password
 

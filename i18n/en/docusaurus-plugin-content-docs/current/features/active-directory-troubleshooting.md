@@ -49,6 +49,8 @@ Check, in this order:
 2. The K8s Sentinel pod reaches the domain controller on TCP 636. Node firewalls, network policies in the cluster and any firewall in front of the domain controller all have to let it through.
 3. The domain controller has an LDAPS certificate. Without one it does not answer on 636. The domain needs a certificate authority (AD CS), or a server certificate installed on the domain controller by hand.
 
+When the domain controller does not answer, making the connection times out after 10 seconds, and one "**Test**" takes 20 seconds at most.
+
 ## Test Shows the Bind Account Was Refused
 
 The error contains `the bind account was refused:` followed by the reason, for example:
@@ -62,6 +64,18 @@ The reason is worded as in the table of [Account States and Sign-In Results](./a
 Correct the bind account's state in Active Directory, or enter the right account and password in **Bind account** and **Bind password**, and click "**Test**" again.
 
 While the bind account is refused, every Active Directory sign-in shows `Active Directory could not be reached, so this account could not be checked. Local accounts still work.`.
+
+## Test or Save Asks for the Bind Password Again
+
+The error is:
+
+```text
+the bind password must be typed again for another server, CA certificate or certificate name
+```
+
+**Bind password** is empty, and the host or port in **Server URL**, **CA certificate (PEM)** or **Certificate name (optional)** differs from the saved settings. The saved password is sent only to the server it was saved for.
+
+Type the bind account's password in **Bind password** and click "**Test**" or "**Save**" again.
 
 ## Test Shows a Referral
 
@@ -87,6 +101,22 @@ the server URL names one server; several are not tried in turn
 
 Enter one address. With several domain controllers, enter a name that reaches whichever is up.
 
+## A Group Is Refused on Save
+
+The error is one of these:
+
+```text
+the mapping "CN=Platform-Admins,OU=Teams,DC=example,DC=org" reads as a DN that is not under DC=example,DC=com, so no group could match it
+```
+
+```text
+the mapping "CN=Platform-Admins,OU" is neither a group's name nor a DN, so no group could match it
+```
+
+A row under **Group access** could match no group: it is a DN that is not under the **Base DN**, or a mistyped DN.
+
+Change the row to the group's correct DN and click "**Save**" again.
+
 ## Test Does Not Find an Account or a Group
 
 **Test** shows `No account named "<name>" was found under the base DN.`, or **Groups** does not list a group you expect.
@@ -104,6 +134,8 @@ kubectl -n sentinel-system logs deployment/sentinel | grep 'auth: Active Directo
 ```
 
 Look the text up in [Account States and Sign-In Results](./active-directory-reference.md#account-states-and-sign-in-results) and correct the account's state in Active Directory. Passwords are changed in Active Directory.
+
+When the log has no line for the sign-in and LDAP sign-in is switched on too, look at the sign-in's entry under "**Settings → Audit Log**". With the reason `the name is an account in more than one directory`, see [Giving Access to a Name That Is in Both Directories](./ldap-access.md#giving-access-to-a-name-that-is-in-both-directories).
 
 ## Someone Sees That the Account Has No Access
 
@@ -127,9 +159,19 @@ The sign-in form shows:
 Active Directory could not be reached, so this account could not be checked. Local accounts still work.
 ```
 
-K8s Sentinel cannot reach the domain controller, or the bind account was refused.
+K8s Sentinel cannot reach the domain controller, or the bind account was refused. With LDAP sign-in switched on too, an LDAP account that has not signed in before sees this message as well during that time, see [While One Directory Cannot Be Reached](./ldap-concepts.md#while-one-directory-cannot-be-reached).
 
 Sign in with a local Admin account, click "**Test**" under "**Settings → Active Directory**", and follow the matching section in the first half of this page.
+
+## Someone Sees That the Settings Were Just Changed
+
+The sign-in form shows:
+
+```text
+The sign-in settings were changed just now. Sign in again.
+```
+
+An administrator saved the Active Directory settings while this sign-in was under way. Sign in again.
 
 ## Someone Sees Too many attempts
 
@@ -139,6 +181,6 @@ The sign-in form shows:
 Too many attempts. Try again in a minute.
 ```
 
-The sign-in attempts from one source address reached the limit within a minute. All three failures above count. Many people signing in through one address (a shared proxy, for example) share the limit.
+The sign-in attempts from one source address reached the limit within a minute. A wrong password and an account without access count; a sign-in that failed because Active Directory could not be reached does not. Many people signing in through one address (a shared proxy, for example) share the limit.
 
 Wait a minute and sign in again. When K8s Sentinel is behind a proxy or Ingress that sets `X-Forwarded-For`, set `TRUST_PROXY_HEADERS` as described in the [Sign-In Reference](../login-reference.md#source-ip).

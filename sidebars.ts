@@ -127,6 +127,18 @@ const sidebars: SidebarsConfig = {
                 'features/active-directory-concepts',
               ],
             },
+            {
+              type: 'category',
+              label: 'LDAP',
+              collapsed: false,
+              items: [
+                'features/ldap',
+                'features/ldap-access',
+                'features/ldap-troubleshooting',
+                'features/ldap-reference',
+                'features/ldap-concepts',
+              ],
+            },
             'features/audit-log',
             'features/audit-log-syslog-reference',
             'features/alerts',

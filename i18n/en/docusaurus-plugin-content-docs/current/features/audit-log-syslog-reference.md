@@ -50,7 +50,7 @@ A field without a value is absent.
 | `id` | The entry's identifier in the Audit Log, the same as the `Entry` column of the CSV |
 | `time` | The time of the request (UTC) |
 | `user` | The account that made the request. `(Sentinel)` for entries K8s Sentinel writes itself |
-| `source` | `ad` for an Active Directory account. Absent for a local account |
+| `source` | `ad` for an Active Directory account, `ldap` for an LDAP account. Absent for a local account |
 | `action` | The name of the action, the same as the **Action** column of the page |
 | `target` | The object, the same as the **Target** column of the page |
 | `method`, `path` | The HTTP method and the API path |
