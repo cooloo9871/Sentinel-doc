@@ -10,7 +10,7 @@ This page shows how to create a local account, change passwords, change an accou
 
 Creating and deleting accounts, changing roles and resetting someone else's password take Manage on System. What the fields and badges on the page mean is in the [Users Page Reference](./users-reference.md).
 
-![The Users list, with the columns Name, Role, Access, Created and Actions, holding local accounts and Active Directory accounts that carry the AD and By group badges](/img/features/users/list.png)
+![The Users list, with the columns Name, Role, Access, Created and Actions, holding local accounts and Active Directory accounts that carry the AD and By group badges](/img/v0.96/features/users/list.png)
 
 ## Creating a Local Account
 

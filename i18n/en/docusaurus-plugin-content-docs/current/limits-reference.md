@@ -91,7 +91,7 @@ The reasons of a `503`:
 
 When an account is deleted, signs out, has its password set, or has its role or its namespaces changed, its open live streams (Security Events, Admission Events, process events and connections) end at once and their connections close. A page that is still signed in opens them again.
 
-A change to what a role may do ends the streams of every account that has that role as well, whatever the change. The page opens its streams again within a second, with what the role allows now.
+A change to what a role may do ends the streams of every account that has that role as well, whatever the change. The page opens its streams again after about 3 seconds, with what the role allows now.
 
 ## The Data Volume Is Full
 

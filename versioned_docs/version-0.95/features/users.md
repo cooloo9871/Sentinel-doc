@@ -10,7 +10,7 @@ sidebar_position: 13
 
 建立、刪除帳號、變更角色與重設他人的密碼需要 System 的 Manage 權限。頁面上各欄位與標記的意義見 [Users 頁面參考](./users-reference.md)。
 
-![Users 列表，欄位為 Name、Role、Access、Created 與 Actions，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/features/users/list.png)
+![Users 列表，欄位為 Name、Role、Access、Created 與 Actions，包含本機帳號與帶有 AD、By group 標記的 Active Directory 帳號](/img/v0.96/features/users/list.png)
 
 ## 建立本機帳號
 

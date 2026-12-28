@@ -36,12 +36,12 @@ To upgrade from v0.96, complete the steps below in order. The manifests are unch
 ### Updating the Image
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.0
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.1
 ```
 
 A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading). The image list is the same as v0.96.1's except for K8s Sentinel's own tag.
 
-After the upgrade, the bottom of the sidebar shows `v0.97.0`.
+After the upgrade, the bottom of the sidebar shows `v0.97.1`.
 
 ### Checking the Roles That Manage Syslog Configs
 
@@ -57,8 +57,11 @@ For a role that is to manage configs that forward the Audit Log, set System to V
 - **Sign-ins checked at once are limited.** An address has one sign-in under way at a time, and three passwords are checked at once for all addresses together. Beyond that the answer is `429`, or `503` with `Retry-After`, and such a sign-in does not count among the 5 attempts a minute, see [Sign-in](../limits-reference.md#sign-in)
 - **Lists and single policies go through a gate.** An account has one list request under way at a time. When K8s Sentinel is busy the answer is `429` or `503` with `Retry-After`, and the page reads again by itself, twice, see [Lists](../limits-reference.md#lists)
 - **Each connection has a send buffer of 32 KiB**, and a write the other side does not take within 30 seconds ends the connection
-- **A change to what a role may do ends event streams.** The streams of every account that has the role end at once, and the page opens them again within a second
+- **A change to what a role may do ends event streams.** The streams of every account that has the role end at once, and the page opens them again after about 3 seconds
 - A line in the Audit Log's files that is not an entry no longer stops forwarding
+- **The time range on the Audit Log is typed** (v0.97.1). The two fields take `YYYY/MM/DD HH:mm`, a day alone means the whole day, and there is no calendar popup, see [Time Range](../features/audit-log.md#time-range)
+- **One date and time format** (v0.97.1): `2026/12/28 14:07:08`, 24-hour, Taipei time, whatever the browser's language and time zone are. **Created** on the Users list reads `2026/12/28`
+- **The pages are in English** (v0.97.1), whatever the browser's language is. What the browser draws itself is still in the browser's language, for example the dialog a CSV export is saved with and the right-click menu
 - The data volume has two more files: `audit/retention` and `audit-forward.json`. Like the Audit Log, both are kept only when the data volume is a PersistentVolume
 - For programs that call the API: the lists, a single policy and a sign-in can answer `429` or `503` with `Retry-After`; wait that many seconds and send again. `PUT /api/audit/retention` takes the body `{"days": <days>}`, with `0` for ever
 

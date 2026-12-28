@@ -10,7 +10,7 @@ sidebar_position: 19
 
 查看這個頁面需要 System 的 View 權限，見 [角色與權限](./roles.md)。有這個權限的帳號可以讀取整份紀錄，包含每一個被變更的 Policy 的內容，不受角色其他權限的限制。內建的 Viewer 與被限制在部分 Namespace 的帳號看不到這個選單項目。
 
-![Audit Log 頁面，上方是搜尋與篩選，右上方是紀錄的大小與資料卷的剩餘空間](/img/features/audit/list.png)
+![Audit Log 頁面，上方是搜尋與篩選，右上方是紀錄的大小與資料卷的剩餘空間](/img/v0.96/features/audit/list.png)
 
 ## 記錄的內容
 
@@ -66,7 +66,7 @@ sidebar_position: 19
 
 點擊列表中的一列，該列下方展開這筆紀錄的明細。
 
-![展開的兩筆紀錄，各有 Field、Before 與 After 三欄，Webhook URL 的那一列標示 secret changed](/img/features/audit/entry.png)
+![展開的兩筆紀錄，各有 Field、Before 與 After 三欄，Webhook URL 的那一列標示 secret changed](/img/v0.96/features/audit/entry.png)
 
 | 項目 | 說明 |
 |---|---|

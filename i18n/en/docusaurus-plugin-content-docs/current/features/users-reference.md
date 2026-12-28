@@ -27,7 +27,7 @@ Each account is a row of the table.
 | **Name** | The account's sign-in name. For an Active Directory account, its logon name in lower case. The badges below may follow the name |
 | **Role** | The account's role: the built-in `Admin` or `Viewer`, or a custom role, see [Roles and Permissions Reference](./roles.md) |
 | **Access** | The scope the account reaches. `Whole cluster` when it is not limited; the namespaces when it is limited to some |
-| **Created** | The date the account was made |
+| **Created** | The date the account was made, written `2026/12/28`, in Taipei time |
 | **Actions** | What can be done to the account, see below |
 
 | Badge | Meaning |
