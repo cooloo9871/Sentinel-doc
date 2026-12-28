@@ -27,7 +27,7 @@ K8s Sentinel 有兩種帳號：
 | **Name** | 登入用的帳號名稱。Active Directory 帳號為它的登入名稱轉為小寫。名稱旁可能帶有下列標記 |
 | **Role** | 帳號的角色：內建的 `Admin`、`Viewer`，或自訂角色，見 [角色與權限參考](./roles.md) |
 | **Access** | 帳號可存取的範圍。沒有限制時為 `Whole cluster`，被限制在指定 Namespace 時列出這些 Namespace |
-| **Created** | 帳號建立的日期 |
+| **Created** | 帳號建立的日期，格式為 `2026/12/28`，台北時間 |
 | **Actions** | 該帳號可以執行的操作，見下方 |
 
 | 標記 | 意義 |

@@ -36,12 +36,12 @@ K8s Sentinel 有三種安裝方式，安裝的內容相同：K8s Sentinel、Tetr
 ### 更新 Image
 
 ```bash
-kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.0
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.97.1
 ```
 
 離線安裝的叢集依 [離線安裝](./offline-install.md#升級) 升級。Image 清單除了 K8s Sentinel 自己的標籤以外，與 v0.96.1 相同。
 
-升級後，側邊欄下方顯示 `v0.97.0`。
+升級後，側邊欄下方顯示 `v0.97.1`。
 
 ### 確認管理 Syslog 設定的角色
 
@@ -57,8 +57,11 @@ kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo
 - **同時檢查的登入有上限**：一個位址同時只進行一個登入，所有位址合計同時檢查三個密碼。超過時回應 `429` 或帶有 `Retry-After` 的 `503`，這些登入不計入一分鐘 5 次的登入嘗試，見 [登入](../limits-reference.md#登入)
 - **清單與單一 Policy 經過閘門**：一個帳號同時只進行一個清單請求，忙碌時回應帶有 `Retry-After` 的 `429` 或 `503`，頁面自行重新讀取兩次，見 [清單](../limits-reference.md#清單)
 - **每一條連線的送出緩衝區為 32 KiB**，對方在 30 秒內不接收的寫入會結束連線
-- **變更角色的權限內容會結束事件串流**：擁有該角色的每一個帳號的串流立即結束，頁面在一秒內重新開啟
+- **變更角色的權限內容會結束事件串流**：擁有該角色的每一個帳號的串流立即結束，頁面在約 3 秒後重新開啟
 - Audit Log 的檔案中不是紀錄的一行不再使轉送停止
+- **Audit Log 的時間範圍以鍵盤輸入**（v0.97.1）：兩個欄位接受 `YYYY/MM/DD HH:mm`，只填日期表示整天，沒有日曆選單，見 [時間範圍](../features/audit-log.md#時間範圍)
+- **日期與時間只有一種格式**（v0.97.1）：`2026/12/28 14:07:08`，24 小時制，台北時間，不隨瀏覽器的語言與時區改變。Users 列表的 **Created** 為 `2026/12/28`
+- **頁面的文字是英文**（v0.97.1），不隨瀏覽器的語言改變。瀏覽器自己畫出的部分仍然是瀏覽器的語言，例如儲存 CSV 的對話框與右鍵選單
 - 資料卷多了兩個檔案：`audit/retention` 與 `audit-forward.json`。兩者與 Audit Log 一樣，只在資料卷是 PersistentVolume 時保留
 - 呼叫 API 的程式：清單、單一 Policy 與登入可能回應帶有 `Retry-After` 的 `429` 或 `503`，等待該秒數後再送出。`PUT /api/audit/retention` 的 body 為 `{"days": <天數>}`，`0` 表示永久保留
 

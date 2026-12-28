@@ -42,7 +42,7 @@ Every request that changes something is one entry. A change that succeeded is on
 
 | Column | Description |
 |---|---|
-| **Time** | When the request was made |
+| **Time** | The time of the request, written `2026/12/28 14:07:08`: 24-hour, Taipei time |
 | **User** | The account that made the request. A sign-in attempt records the name that was tried, including names that do not exist. Entries of Active Directory accounts carry an **AD** badge beside the name |
 | **Action** | The name of the operation, for example `Create network policy`, `Set user role`, `Sign in` |
 | **Target** | The object's namespace and name, for example `shop / web-allow-frontend`. An object without a name shows `—` |
@@ -160,8 +160,21 @@ Search and filters are applied on the server to the whole log, and the list is r
 | **All namespaces** | Shows only entries about objects in the chosen namespace |
 | **Account** | Shows only entries of the ticked accounts |
 | **Filter** | Filters by **Kind** (the kind of object), **Action** (`Change`, `Clear`, `Create`, `Delete`, `Disable`, `Enable`, `Quarantine`, `Release`, `Scan`, `Sign in`, `Sign out`, `Test`) and **Result** (`Success`, `Failed`) |
-| The two date and time fields | Show only entries within that period |
+| The two time range fields (`YYYY/MM/DD HH:mm`) | Show only entries within that period, see [Time Range](#time-range) |
 | **Refresh** | Reads the list again |
+
+### Time Range
+
+The first field is the start of the range and the second is its end. Both are typed, there is no calendar popup, and times are Taipei time. With only one field filled in, the other end is open.
+
+| Typed | Meaning |
+|---|---|
+| `2026/12/28 14:07` | A date and time, 24-hour |
+| `2026/12/28` | The whole day: its first minute in the first field, its last minute in the second |
+| `2026-12-28 14:07` | Dashes are taken for slashes |
+| Anything that is not a date and time | The field is marked in red and is not applied to the list. The list and the export stay as they were until it is a date and time |
+
+When the first time is later than the second, the list shows no entries and the page gives no notice.
 
 ## Export CSV
 

@@ -10,7 +10,7 @@ The "**Settings → Audit Log**" page lists every request made through K8s Senti
 
 Viewing the page takes View on System, see [Roles and Permissions](./roles.md). An account with it reads the whole log, including the content of every policy that was changed, whatever the role's other permissions. The built-in Viewer and accounts limited to namespaces do not see the menu item.
 
-![The Audit Log page, with search and filters at the top and the log's size and the data volume's free space at the top right](/img/features/audit/list.png)
+![The Audit Log page, with search and filters at the top and the log's size and the data volume's free space at the top right](/img/v0.96/features/audit/list.png)
 
 ## What Is Recorded
 
@@ -66,7 +66,7 @@ The **Status** text:
 
 Clicking a row in the list opens that entry's details below the row.
 
-![Two open entries, each with the columns Field, Before and After; the webhook URL row is marked secret changed](/img/features/audit/entry.png)
+![Two open entries, each with the columns Field, Before and After; the webhook URL row is marked secret changed](/img/v0.96/features/audit/entry.png)
 
 | Item | Description |
 |---|---|
