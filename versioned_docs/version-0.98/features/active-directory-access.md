@@ -35,7 +35,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 
 沒有群組會符合的一列（不在 Base DN 之下的 DN，或打錯的 DN）會使儲存被拒絕，見 [儲存時群組被拒絕](./active-directory-troubleshooting.md#儲存時群組被拒絕)。欄位內容與群組的比對方式見 [群組的比對](./active-directory-reference.md#群組的比對)。
 
-![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有兩列以 DN 表示的群組，Platform-Admins 與 Platform-Viewers](/img/features/active-directory/settings.png)
+![Settings 的 Active Directory 頁面，Connection 已填寫，Group access 有兩列以 DN 表示的群組，Platform-Admins 與 Platform-Viewers](/img/v0.98/features/active-directory/settings.png)
 
 步驟 6 的測試結果：
 

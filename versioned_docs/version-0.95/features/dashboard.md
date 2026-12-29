@@ -16,7 +16,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 登入後，Dashboard 頂部會顯示四個統計卡片：
 
-![Dashboard 統計卡片](/img/features/dashboard/overview.png)
+![Dashboard 統計卡片](/img/v0.98/features/dashboard/overview.png)
 
 | 卡片名稱 | 說明 |
 |---|---|

@@ -91,7 +91,7 @@ LDAP settings saved. LDAP accounts sign in again.
 
 After a reload the fields are still filled in, and **Bind password** is empty with the placeholder `Saved. Leave empty to keep it.`.
 
-![The LDAP page under Settings, with Connection and Accounts and groups filled in and two groups, written as DNs, under Group access](/img/features/ldap/settings.png)
+![The LDAP page under Settings, with Connection and Accounts and groups filled in and two groups, written as DNs, under Group access](/img/v0.98/features/ldap/settings.png)
 
 Next, set which accounts may sign in as described in [Giving LDAP Accounts and Groups Access](./ldap-access.md).
 

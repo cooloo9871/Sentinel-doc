@@ -91,7 +91,7 @@ LDAP settings saved. LDAP accounts sign in again.
 
 重新整理頁面後，各欄位的內容仍在，**Bind password** 欄位是空的，並顯示提示文字 `Saved. Leave empty to keep it.`。
 
-![Settings 的 LDAP 頁面，Connection 與 Accounts and groups 已填寫，Group access 有兩列以 DN 表示的群組](/img/features/ldap/settings.png)
+![Settings 的 LDAP 頁面，Connection 與 Accounts and groups 已填寫，Group access 有兩列以 DN 表示的群組](/img/v0.98/features/ldap/settings.png)
 
 接著依 [授權 LDAP 帳號與群組](./ldap-access.md) 設定可以登入的帳號。
 

@@ -29,7 +29,7 @@ Pod-level network access control belongs to Network Policy, and the TracingPolic
 
 Open "**Policies → Network Policy**" to see all existing Network Policies in a table.
 
-![Network Policy list page](/img/features/network-policy/list.png)
+![Network Policy list page](/img/v0.98/features/network-policy/list.png)
 
 **Table columns:**
 
