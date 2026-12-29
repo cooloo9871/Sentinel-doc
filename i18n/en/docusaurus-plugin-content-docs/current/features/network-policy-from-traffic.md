@@ -54,6 +54,12 @@ When **Hours recorded** is less than the hours of the period, the connections ma
    | **Owner unknown**, **Gone**, **Unknown identity** | A peer that cannot be written as a rule |
 
 3. Tick the rows the workload needs and untick the rows it does not.
+
+   :::caution[A row that is not ticked is blocked once the policy is applied]
+   - **First seen**: a peer first seen in the last 24 hours is not ticked. When it is traffic the workload needs, tick the row before clicking "**Preview**"; otherwise the policy blocks it once it is applied.
+   - **Owner unknown**: a Pod made directly, not by a Deployment or another workload, cannot be ticked, and the preview says **Not Known** for it. Once the policy is applied, its traffic is blocked. When the workload needs the traffic of this Pod, add a rule for it in the form in [step 4](#step-4-apply-the-policy), before clicking "**Apply**".
+   :::
+
 4. Click "**Preview**".
 
 Connections that are rarely seen (marked **`n` of `m` hours**) are ticked by default.
@@ -83,8 +89,9 @@ After checking the answers, click "**Open in Form**".
 
 "**Open in Form**" opens [the Network Policy form](./network-policy.md#creating-a-policy-form) with everything filled in. The name is `<workload>-from-traffic`.
 
-1. Check the **Generated YAML** on the right.
-2. Click "**Apply**".
+1. When the Rules step had a Pod marked **Owner unknown** that the workload needs, add a rule for it under [Ingress / Egress rules](./network-policy.md#ingress--egress-rules) in the form, selecting the Pod by its labels. The proposed rules do not include this Pod, and without this rule its traffic is blocked.
+2. Check the **Generated YAML** on the right.
+3. Click "**Apply**".
 
 The numbers of the preview stay above the form. After any rule is changed, this row shows **Edited since preview**: the numbers no longer speak for the present content.
 

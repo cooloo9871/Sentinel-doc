@@ -54,6 +54,12 @@ title: 從流量建立 Network Policy
    | **Owner unknown**、**Gone**、**Unknown identity** | 無法寫成規則的對象 |
 
 3. 勾選工作負載需要的列，取消勾選不需要的列。
+
+   :::caution[沒有勾選的列在 Policy 套用後被阻擋]
+   - **First seen**：最近 24 小時才第一次出現的對象不會被勾選。這是工作負載需要的流量時，在按「**Preview**」之前勾選這一列，否則 Policy 套用後會阻擋它。
+   - **Owner unknown**：直接建立、不屬於 Deployment 等工作負載的 Pod 無法勾選，預覽對它顯示 **Not Known**。Policy 套用後，它的流量會被阻擋。工作負載需要這個 Pod 的流量時，在 [步驟四](#步驟四套用-policy) 按「**Apply**」之前，在表單中為它加入規則。
+   :::
+
 4. 按「**Preview**」。
 
 很少出現的連線（標示為 **`n` of `m` hours**）預設是勾選的。
@@ -83,8 +89,9 @@ title: 從流量建立 Network Policy
 
 「**Open in Form**」開啟 [Network Policy 的表單](./network-policy.md#建立新-policy表單)，內容已經填好。名稱是 `<工作負載>-from-traffic`。
 
-1. 檢查右側的 **Generated YAML**。
-2. 按「**Apply**」。
+1. Rules 步驟中有工作負載需要、而標示為 **Owner unknown** 的 Pod 時，在表單的 [Ingress / Egress 規則](./network-policy.md#ingress--egress-規則) 為它加入一條規則，以該 Pod 的 Label 選擇它。提出的規則不包含這個 Pod，沒有這條規則時它的流量會被阻擋。
+2. 檢查右側的 **Generated YAML**。
+3. 按「**Apply**」。
 
 表單上方保留預覽的數字。修改任何規則後，這一列顯示 **Edited since preview**，表示數字不再代表目前的內容。
 
