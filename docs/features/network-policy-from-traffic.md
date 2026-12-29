@@ -41,7 +41,7 @@ title: 從流量建立 Network Policy
 
 **Proposed Rules** 依方向列出規則，每一個對象與 Port 一列，並顯示次數、出現的日期、第一次與最後一次出現的時間。已勾選的列會寫入 Policy。
 
-![Proposed Rules 步驟，Ingress 三列中勾選一列，Egress 三列全部勾選，未勾選的列帶有 First seen 與 Owner unknown 標示](/img/features/network-policy/from-traffic-rules.png)
+![Proposed Rules 步驟，Ingress 四列中勾選一列，Egress 三列全部勾選，未勾選的列帶有 First seen 與 Owner unknown 標示](/img/features/network-policy/from-traffic-rules.png)
 
 1. 在右上方選擇 Policy 的種類：**Cilium** 或 **Native**。有已勾選的列帶有 **Cilium only** 標示時，無法選擇 Native。
 2. 檢查沒有勾選的列。K8s Sentinel 不勾選下列情況，標示說明原因：

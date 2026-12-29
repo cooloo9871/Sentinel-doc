@@ -80,6 +80,15 @@ Security Events 與 Admission Events 的訊息：
 | **UDP** | 不建立連線，不保證送達。不論成功或失敗都沒有回應，因此不存在的 Syslog 伺服器不會被察覺 |
 | **TCP** | 建立連線後傳送。伺服器拒絕連線時會記錄為沒有送達 |
 
+每一個 Syslog 設定有自己的佇列，最多 4 MiB，Security Events 與 Admission Events 依進入的順序送出：
+
+| 情況 | 行為 |
+|---|---|
+| 接收端緩慢或沒有回應 | 只影響這一個設定，不影響其他設定，也不影響事件列表 |
+| 佇列已滿 | 先放棄等待中最舊的 Warning，再放棄 Critical。放棄的數量記錄在 K8s Sentinel 的 log |
+| 設定在事件等待期間被刪除或停用 | 等待中的事件不再送出 |
+| 設定在事件等待期間被變更 | 輪到送出時，以設定當時的 Severity、Namespaces、Policies 與 Event type 重新判斷每一筆等待中的事件，並送到設定當時的位址 |
+
 Audit Log 的訊息：
 
 | 協定 | 行為 |

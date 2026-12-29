@@ -26,7 +26,7 @@ sidebar_position: 4
 - 可直接在編輯器中輸入或修改 TracingPolicy YAML 內容，支援從外部來源複製貼上完整定義
 - 編輯器提供語法高亮與行號顯示，方便辨識 YAML 結構層次
 - 編輯器（Monaco）已內建於 K8s Sentinel 的 Image 中，由 K8s Sentinel 自行提供，**不需要網際網路連線**，離線叢集也能使用（Tracing Policy、Templates、Admission Policy、Network Policy 的 YAML 編輯器皆同）
-- 頁面右上角的 **Mode** 下拉選單設定此 Policy 的執行模式（`Monitoring` / `Protect`）
+- YAML 編輯器沒有 **Mode** 下拉選單。執行模式由 YAML 中的 `action` 決定：`Sigkill` 是 Protect，`Post` 是 Monitoring
 - 完成後點擊「**Apply**」套用
 
 **執行原理：** K8s Sentinel 後端接收 YAML 後，會先針對 `cilium.io/v1alpha1` Schema 進行結構驗證，確認欄位格式與必要欄位皆正確無誤，驗證通過後才透過 Kubernetes API Server 建立或更新 TracingPolicy 資源。若 YAML 格式有誤，頁面會顯示錯誤訊息指出問題所在。

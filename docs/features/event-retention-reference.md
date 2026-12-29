@@ -25,12 +25,15 @@ Tetragon 安全事件的保留設定。
 
 ### Admission Events
 
-ValidatingAdmissionPolicy 違規事件的保留設定。筆數上限不分嚴重性。
+ValidatingAdmissionPolicy 違規事件的保留設定。被拒絕的請求（`Deny`）為 Critical，在警告下放行的違規（`Audit`）為 Warning。
 
 | 欄位 | 說明 | 預設值 | 範圍 |
 |---|---|---|---|
 | **Keep for (1–365 days)** | 事件的保留天數 | 30 | 1 到 365 |
-| **Max events (1–5000)** | 事件的保留筆數上限 | 500 | 1 到 5000 |
+| **Max warning events (1–5000)** | Warning 等級事件的保留筆數上限 | 500 | 1 到 5000 |
+| **Max critical events (1–5000)** | Critical 等級事件的保留筆數上限 | 500 | 1 到 5000 |
+
+兩個上限都是 5000、訊息為一般長度時，列表在資料卷上約佔 8 MiB，記憶體約數十 MiB。
 
 ### Network Topology
 
@@ -89,7 +92,8 @@ Network Topology 的時間範圍選單只列出保留天數涵蓋的選項。歷
 | `maxWarnings must be 1–5000` | Security Events |
 | `maxCriticals must be 1–2000` | Security Events |
 | `ttlDays must be 1–365` | Admission Events |
-| `maxEvents must be 1–5000` | Admission Events |
+| `maxWarnings must be 1–5000` | Admission Events |
+| `maxCriticals must be 1–5000` | Admission Events |
 | `days must be 1–7` | Network Topology |
 | `The log is kept for 180 days or more, or for ever.` | Audit Log |
 
@@ -99,9 +103,30 @@ Security Events 與 Admission Events 在下列任一條件成立時清除事件�
 
 | 條件 | 清除的事件 |
 |---|---|
-| 超過筆數上限 | 從最舊的事件開始刪除，直到回到上限以內。Security Events 的 Warning 與 Critical 各自計算 |
+| 超過筆數上限 | Warning 與 Critical 各自計算。已滿的嚴重性每收到一筆新事件，就刪除同一種嚴重性中最舊的一筆，不會刪除另一種嚴重性的事件 |
 | 超過保留天數 | 定期掃描時，刪除建立時間超過保留天數的事件 |
 
-調低筆數上限或縮短保留天數後，超出範圍的既有事件不會在儲存時立即刪除，而是在下一次定期清除時刪除。
+調低筆數上限時，該嚴重性中最舊的事件在儲存時立即刪除。每一次變更是 [Audit Log](./audit-log.md) 的一筆紀錄，列出變更前後的每一個數字。
 
 超過保留範圍的事件會被刪除。需要長期保存的事件，必須以 [Syslog](./syslog.md) 轉送至外部日誌系統。
+
+## API
+
+變更需要 System 的 Manage 權限。
+
+| 端點 | 內容 |
+|---|---|
+| `GET /api/security-events/retention` | `{"maxWarnings": 500, "maxCriticals": 300, "ttlDays": 7}` |
+| `PUT /api/security-events/retention` | body 與 `GET` 的格式相同 |
+| `GET /api/admission-events/retention` | `{"maxWarnings": 500, "maxCriticals": 500, "ttlDays": 30}` |
+| `PUT /api/admission-events/retention` | body 與 `GET` 的格式相同。body 只有 `maxEvents` 時，它的值同時作為 `maxWarnings` 與 `maxCriticals` |
+
+## Admission Events 在 v0.98.0 以前的單一上限
+
+v0.98.0 以前，Admission Events 只有一個筆數上限。
+
+| 情況 | 結果 |
+|---|---|
+| 升級到 v0.99.0 | Warning 與 Critical 的上限都是原本設定的數字。已保留的事件不會被移除，兩種嚴重性都滿時，列表的長度是原本的兩倍 |
+| 降回 v0.98.0 以前的版本 | 資料目錄中的檔案仍然帶有一個數字，是兩個上限的總和，因此降版後保留全部的事件 |
+| 降版後再升級 | 兩個上限都是那個總和，最多各 5000 |

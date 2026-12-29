@@ -5,7 +5,7 @@ title: 排除 LDAP 登入問題
 
 # 排除 LDAP 登入問題
 
-本頁依症狀列出 LDAP 連線與登入失敗時的處理方式。前半是「**Settings → LDAP**」的「**Test**」與「**Save**」顯示的錯誤，後半是使用者在登入畫面遇到的問題。
+本頁依症狀列出 LDAP 連線與登入失敗時的處理方式。前半是「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁的「**Test**」與「**Save**」顯示的錯誤，後半是使用者在登入畫面遇到的問題。
 
 ## Test 顯示憑證名稱不符
 
@@ -33,7 +33,29 @@ x509: certificate signed by unknown authority
 
 **CA certificate (PEM)** 的內容不是簽發伺服器憑證的那一個 CA。
 
-向目錄的管理員取得簽發伺服器憑證的 CA 憑證（PEM 格式），貼入 **CA certificate (PEM)**，再按「**Test**」。
+1. 按 **CA certificate (PEM)** 右上方的「**Get from server**」。
+2. 核對面板的 **SHA-256** 與 **CA SHA-256** 和目錄的管理員提供的指紋相同。
+3. 按「**Trust**」。
+4. 在 **Bind password** 重新輸入 Bind 帳號的密碼。
+5. 按「**Test**」，成功後按「**Save**」。
+
+## Test 顯示憑證已經變更
+
+錯誤訊息含有：
+
+```text
+the server's certificate is not the one in the settings, nor issued by it: the certificate has changed, or this is another server.
+```
+
+訊息接著列出伺服器出示的憑證、簽發者與 SHA-256 指紋。伺服器出示的憑證不是設定中信任的那一張，也不是它簽發的。在重新信任之前，經由這個目錄的登入都會失敗。
+
+向目錄的管理員確認訊息中的指紋是伺服器目前的憑證，再執行下列步驟：
+
+1. 按 **CA certificate (PEM)** 右上方的「**Get from server**」。
+2. 核對面板的 **SHA-256** 與 **CA SHA-256** 和目錄的管理員提供的指紋相同。
+3. 按「**Trust**」。
+4. 在 **Bind password** 重新輸入 Bind 帳號的密碼。
+5. 按「**Test**」，成功後按「**Save**」。
 
 ## Test 顯示連不上伺服器
 
@@ -185,7 +207,7 @@ LDAP could not be reached, so this account could not be checked. Local accounts 
 
 K8s Sentinel 連不上 LDAP 伺服器，或 Bind 帳號被拒絕。Active Directory 登入也已啟用時，還沒有登入過的 Active Directory 帳號在這段期間同樣看到這個訊息，見 [其中一個目錄連不上時](./ldap-concepts.md#其中一個目錄連不上時)。
 
-以本機的 Admin 帳號登入，在「**Settings → LDAP**」按「**Test**」，依本頁前半對應的章節處理。
+以本機的 Admin 帳號登入，在「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁按「**Test**」，依本頁前半對應的章節處理。
 
 ## 使用者看到 LDAP 設定錯誤
 
@@ -197,7 +219,7 @@ LDAP sign-in is set up wrongly: its group base DN was not found. Ask an administ
 
 **Group base DN** 的分支在設定儲存之後從目錄中移除了。所有 LDAP 帳號都無法登入。
 
-以本機的 Admin 帳號登入，在「**Settings → LDAP**」把 **Group base DN** 改為群組所在分支的 DN，按「**Save**」。
+以本機的 Admin 帳號登入，在「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁把 **Group base DN** 改為群組所在分支的 DN，按「**Save**」。
 
 ## 使用者看到設定剛被變更
 

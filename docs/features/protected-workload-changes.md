@@ -60,7 +60,7 @@ Network Policy 的新增與修改不需要本頁的步驟：修改期間，已�
 
 5. 點擊暫時 Policy 的「**Delete**」並確認。再次執行步驟 2 的指令，確認它已經不在任何節點的清單中。
 
-Tetragon 位於其他 Namespace 時，把指令中的 `sentinel-system` 換成該 Namespace。列表中標示 **Not active** 的 Policy 沒有被載入，見 [Not active](./tracing-policy.md#not-active)。
+Tetragon 位於其他 Namespace 時，把指令中的 `sentinel-system` 換成該 Namespace。列表中標示 **Not active** 的 Policy 沒有被載入。這個標示在儲存後自行出現，不需要按「**Refresh**」，見 [Not active](./tracing-policy.md#not-active)。
 
 修改的內容在不同的步驟生效：
 

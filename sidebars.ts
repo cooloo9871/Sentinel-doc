@@ -29,6 +29,8 @@ const sidebars: SidebarsConfig = {
         'login-reference',
         'limits-reference',
         'installation/audit-webhook',
+        'installation/audit-webhook-troubleshooting',
+        'installation/audit-webhook-reference',
       ],
     },
     {
@@ -69,6 +71,8 @@ const sidebars: SidebarsConfig = {
           collapsed: false,
           items: [
             'features/network-policy',
+            'features/network-policy-from-traffic',
+            'features/network-policy-from-traffic-reference',
           ],
         },
         'features/templates',

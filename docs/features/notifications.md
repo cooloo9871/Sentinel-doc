@@ -34,9 +34,48 @@ K8s Sentinel 後端透過各節點 Tetragon Agent 的 **gRPC `GetEvents` 串流*
 | **⏸ Pause** | 點擊後暫停事件串流，頁面凍結目前列表方便審閱；再次點擊恢復即時接收 |
 | **Export CSV** | 將目前顯示的事件列表匯出為 CSV 檔案，方便離線分析或存檔 |
 
-**事件統計列：** 顯示目前資料庫中的事件總數、Warning 數量與 Critical 數量。
+**事件統計列：** 顯示目前資料庫中的事件總數、Warning 數量與 Critical 數量。有事件遺失時，同一列的右側顯示一行說明，見 [遺失的事件](#遺失的事件)。
 
 重複發生的事件會**留在列表中原本的位置**，並更新其次數與時間。Tetragon 寫入自身匯出 log（`/var/log/tetragon/`）的動作不會被回報為安全事件。
+
+---
+
+## 遺失的事件
+
+K8s Sentinel 收到的事件都會儲存。事件依收到的順序等待寫入列表，儲存一筆事件的成本不隨列表的大小改變。
+
+等待寫入的事件最多 16 MiB，相當於數萬筆事件。超過時，K8s Sentinel 先放棄等待中最舊的 Warning，只有在等待中的全部是 Critical 時才放棄 Critical。
+
+有事件遺失時，統計列的右側顯示一行：
+
+```text
+Lost since 2026/12/29 10:02:39: 1,922 critical, 12 warning
+```
+
+| 項目 | 內容 |
+|---|---|
+| 計算的內容 | 自 K8s Sentinel 啟動以來遺失的事件數量，依嚴重性分列 |
+| 沒有遺失時 | 不顯示這一行 |
+| 被限制在部分 Namespace 的帳號 | 只顯示這些 Namespace 中遺失的數量，與它看得到的事件範圍相同 |
+| K8s Sentinel 的 log | 一次大量遺失寫入一行，不是每筆事件一行 |
+
+**這一行不會顯示行程被終止時遺失的事件。** 遺失的數量保存在記憶體中，隨行程消失，重啟後從零開始：
+
+| 情況 | 事件 |
+|---|---|
+| K8s Sentinel 以正常方式停止或重啟 | 已經收到的事件在結束之前儲存並寫入資料目錄 |
+| 行程被終止，或記憶體不足（`OOMKilled`） | 仍在等待的事件，以及列表最後最多一秒的變更會遺失。頁面上沒有任何一行說明 |
+
+行程是否被終止，以 Pod 的重啟次數與最後狀態確認：
+
+```bash
+kubectl -n sentinel-system get pod
+kubectl -n sentinel-system describe pod -l app=sentinel
+```
+
+重啟次數增加，而且 `Last State` 的原因是 `OOMKilled` 或 `Error` 時，行程曾經被終止。因記憶體不足而被終止時，依 [K8s Sentinel 的資源](../prerequisites.md#k8s-sentinel-的資源) 調高記憶體限制。
+
+各來源遺失的事件顯示在 [Event Sources](./namespace-view.md#遺失的事件) 頁面。
 
 ---
 
@@ -68,6 +107,8 @@ K8s Sentinel 後端透過各節點 Tetragon Agent 的 **gRPC `GetEvents` 串流*
 ![事件詳細資訊面板](/img/features/notifications/detail.png)
 
 詳細面板包含 **Binary**（完整執行檔路徑與參數）、**Parent**（父行程完整指令）、**User**（執行者與 uid）、**Namespace**、**Pod / Container**、**Policy**、**Function**（觸發的 Kernel 函式，例如 `__x64_sys_execve`）、**Hook**（掛勾類型，例如 kprobe）、**Node**（事件發生的節點）與 **Time** 等原始資料。
+
+執行檔、參數、父行程與檔案路徑各自最多保留 4096 bytes，其他文字最多 1024 bytes。超過的文字會被截斷，結尾為 `… [truncated]`。
 
 LSM 掛勾的事件也會顯示該呼叫實際觸及的對象，例如 `file_open` 顯示 `File (open): /etc/shadow`、`socket_connect` 顯示 `Destination: 10.0.0.5:443`。
 

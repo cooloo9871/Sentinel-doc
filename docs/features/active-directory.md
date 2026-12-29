@@ -20,7 +20,7 @@ Active Directory 登入可以與 [LDAP 登入](./ldap.md) 同時啟用。兩者�
 | 項目 | 說明 |
 |---|---|
 | **網域控制站的名稱** | 網域控制站的 DNS 名稱，例如 `dc01.example.com`。網域控制站必須有 LDAPS 憑證：網域有憑證授權單位（AD CS），或已經手動安裝伺服器憑證，否則它不會在 TCP 636 回應 |
-| **CA 憑證** | 簽發網域控制站 LDAPS 憑證的 CA 憑證，PEM 格式 |
+| **憑證的 SHA-256 指紋** | 網域控制站憑證的 SHA-256 指紋，以及簽發它的 CA 憑證的 SHA-256 指紋。步驟一用它們核對 K8s Sentinel 從網域控制站取得的憑證 |
 | **Bind 帳號與密碼** | 一個一般的網域帳號，K8s Sentinel 用它讀取目錄。不需要任何特殊權限，密碼必須設為不會到期 |
 | **Base DN** | 搜尋帳號與群組的起點，例如 `DC=example,DC=com` |
 
@@ -31,17 +31,23 @@ Active Directory 登入可以與 [LDAP 登入](./ldap.md) 同時啟用。兩者�
 
 ## 步驟一：填寫連線設定
 
-進入「**Settings → Active Directory**」。頁面最上方的「**Let Active Directory accounts sign in**」在步驟三之前保持不勾選。
+進入「**Settings → Active Directory / LDAP**」，選擇頁面上方的 **Active Directory** 分頁。**Connection** 區塊最上方的「**Let Active Directory accounts sign in**」在步驟三之前保持不勾選。
 
 在 **Connection** 區塊填寫：
 
 1. **Server URL**：`ldaps://` 加上網域控制站的名稱與 Port，例如 `ldaps://dc01.example.com:636`。
-2. **CA certificate (PEM)**：貼上 CA 憑證的內容，包含 `-----BEGIN CERTIFICATE-----` 與 `-----END CERTIFICATE-----` 兩行。
-3. **Bind account**：Bind 帳號，例如 `svc-sentinel@example.com`。
-4. **Bind password**：Bind 帳號的密碼。
-5. **Base DN**：例如 `DC=example,DC=com`。
+2. 按 **CA certificate (PEM)** 右上方的「**Get from server**」。K8s Sentinel 連到 **Server URL**，並在欄位下方列出網域控制站出示的憑證。
+3. 核對 **SHA-256** 與管理員提供的網域控制站憑證指紋相同。面板有 **CA SHA-256** 時，另外核對它與管理員提供的 CA 憑證指紋相同。
+4. 按「**Trust**」。**CA certificate (PEM)** 與 **Certificate name (optional)** 會被填入。此時尚未儲存任何設定。
+5. **Bind account**：Bind 帳號，例如 `svc-sentinel@example.com`。
+6. **Bind password**：Bind 帳號的密碼。
+7. **Base DN**：例如 `DC=example,DC=com`。
 
-叢集的 DNS 解析不到網域控制站的名稱時，在 **Server URL** 填入網域控制站的 IP 位址（例如 `ldaps://192.0.2.10:636`），並在 **Certificate name (optional)** 填入憑證上的名稱（例如 `dc01.example.com`）。
+![Active Directory 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/features/active-directory/get-from-server.png)
+
+叢集的 DNS 解析不到網域控制站的名稱時，在 **Server URL** 填入網域控制站的 IP 位址（例如 `ldaps://192.0.2.10:636`）。面板的 **Certificate name** 顯示憑證上的名稱（例如 `dc01.example.com`），並標示 `Server URL has 192.0.2.10`。按「**Trust**」後，這個名稱會填入 **Certificate name (optional)**。
+
+面板顯示錯誤訊息而沒有「**Trust**」時，這張憑證無法使用，見 [無法信任的憑證](./active-directory-reference.md#無法信任的憑證)。
 
 每個欄位的完整說明見 [Active Directory 設定參考](./active-directory-reference.md)。
 
@@ -61,7 +67,7 @@ Connected, and the bind account was accepted.
 
 ## 步驟三：啟用並儲存
 
-1. 勾選頁面最上方的「**Let Active Directory accounts sign in**」。
+1. 勾選 **Connection** 區塊最上方的「**Let Active Directory accounts sign in**」。
 2. 按「**Save**」。
 
 沒有勾選就儲存時，連線設定會被保存，但沒有任何 Active Directory 帳號可以登入，也無法以名稱加入帳號。

@@ -73,7 +73,7 @@ K8s Sentinel 提供兩種自行撰寫規則的建立方式（不需要填寫規�
 
 填寫完成後，點擊「**Apply**」套用。
 
-**建立原理：** K8s Sentinel 根據表單內容自動產生對應的 TracingPolicy YAML，並透過 Kubernetes API Server 將資源建立至叢集，Tetragon Agent 會在數秒內套用新策略。建立動作在資源寫入後就會回應，不會等待 Tetragon 載入；Tetragon 沒有成功載入時，列表會在幾秒後把該 Policy 標示為 **Not active**。
+**建立原理：** K8s Sentinel 根據表單內容自動產生對應的 TracingPolicy YAML，並透過 Kubernetes API Server 將資源建立至叢集，Tetragon Agent 會在數秒內套用新策略。建立動作在資源寫入後就會回應，不會等待 Tetragon 載入。儲存後列表立即顯示這個 Policy，並在約五秒後自行重新讀取；Tetragon 沒有成功載入時，列表自行把該 Policy 標示為 **Not active**，不需要重新整理頁面。
 
 :::note
 - 以已存在的名稱建立 Policy 會被拒絕，不會覆蓋既有的 Policy
@@ -86,9 +86,25 @@ K8s Sentinel 提供兩種自行撰寫規則的建立方式（不需要填寫規�
 
 Policy 存在於叢集中，不代表 Tetragon 已經載入它。任何一個節點的 Tetragon 載入失敗時，列表會在該 Policy 的名稱旁標示紅色的 **Not active**，滑鼠懸停可以看到 Tetragon 回報的原因。這樣的 Policy 雖然存在，但**不會有任何作用**。
 
-- 正常生效的 Policy 不會有任何標示
-- 標示來自 K8s Sentinel 在讀取列表時向各節點的 Tetragon 詢問的結果（結果會沿用 10 秒）。Tetragon 尚未列出或仍在載入的 Policy 不會被標示；沒有任何 Tetragon 回應時也不會標示
-- 剛建立的 Policy 要等 Tetragon 處理到它才會出現標示，通常是幾秒後，請按「**Refresh**」確認
+![Tracing Policy 列表，其中一個 Policy 的名稱旁標示紅色的 Not active](/img/features/policy/not-active.png)
+
+| 狀態 | 列表的顯示 |
+|---|---|
+| Policy 正常生效 | 沒有標示 |
+| 任何一個節點的 Tetragon 載入失敗 | **Not active** |
+| 狀態還不知道：有節點的 Tetragon 仍在載入，或自 Policy 變更後還沒有被詢問 | 沒有標示 |
+
+只有在確認 Tetragon 已經處理目前儲存的這一版 Policy 之後，列表才顯示狀態。
+
+### 列表自行重新讀取
+
+列表不等待 Tetragon。Tetragon 在某些節點上需要數秒才能載入一個 Policy。
+
+| 項目 | 行為 |
+|---|---|
+| 儲存、刪除或切換 Mode 之後 | 列表立即顯示結果，約五秒後自行重新讀取，**Not active** 不需要重新整理頁面或按「**Refresh**」就會出現 |
+| 同時變更多個 Policy | Tetragon 一次載入一個 Policy。列表持續重新讀取，間隔逐漸拉長，最長五分鐘 |
+| `GET /api/policies` | 狀態還不知道的 Policy 帶有 `"pending": true`。載入失敗的 Policy 帶有 `inactive`，內容是 Tetragon 回報的原因 |
 
 ### 一個叢集最多 127 個 Tracing Policy
 

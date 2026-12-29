@@ -139,7 +139,7 @@ kubectl -n sentinel-system rollout status daemonset/sentinel-flow-agent
 - **從流量建立 Network Policy**：Network Policy 列表的「**+ From Traffic**」依 Network Topology 的歷史為一個工作負載提出一個 Policy，只在使用 Cilium 與 Hubble 的叢集提供，見 [從流量建立 Network Policy](../features/network-policy-from-traffic.md)
 - **Audit Webhook 必須有 Token**：沒有 Token 的請求被拒絕，見 [串接 API Server Audit Log](./audit-webhook.md)
 - **Event Sources 顯示 audit log 是否送達**：**Receiving**、**Refused**、**Stopped** 或 **Nothing Received**，見 [排除 Audit Log 沒有送達的問題](./audit-webhook-troubleshooting.md)
-- **K8s Sentinel 忙碌時不再遺失 Security Events**，有事件遺失時，Security Events 與 Admission Events 頁面會顯示一行說明，見 [遺失的事件](../features/namespace-view.md#遺失的事件)
+- **K8s Sentinel 忙碌時不再遺失 Security Events**，有事件遺失時，Security Events 與 Admission Events 頁面會顯示一行說明，見 [Security Events 遺失的事件](../features/notifications.md#遺失的事件) 與 [沒有完整讀取的 audit 請求](../features/admission-events.md#沒有完整讀取的-audit-請求)
 - **Alerts 與 Syslog 收到每一筆被記錄的事件**：每一個 webhook 與每一個 Syslog 目的地有自己的佇列，其中一個變慢或離線不會影響其他的
 - **事件中的長文字會被截斷**：Admission 的訊息為 5,120 bytes，執行檔、參數與檔案路徑為 4,096 bytes，結尾標示 `… [truncated]`
 - **Admission Events 的保留筆數分成兩個數字**：Warning 與 Critical 各自計算，見 [Event Retention 參考](../features/event-retention-reference.md#admission-events)。原本設定的一個數字會成為兩者的值，保留的事件不會被移除

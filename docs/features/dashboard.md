@@ -20,7 +20,7 @@ Dashboard 是登入 K8s Sentinel 後的首頁，以「**Overview**」頁面呈�
 
 | 卡片名稱 | 說明 |
 |---|---|
-| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Trivy Operator，以及有 audit forwarder 的叢集（OpenShift）上的 Audit log。叢集沒有的來源不計入。任一來源沒有送出資料時以紅色顯示；串流（Tetragon 或流量串流）中斷，或 Hubble Relay 連不到某個節點時，Dashboard 另外會出現紅色警示 banner。各來源的詳細狀態在「Cluster → Event Sources」頁面 |
+| **Event Sources** | 正在送出資料的事件來源數量與總數（例如 `3 / 3`），每一種來源計算一次：Tetragon、流量串流（Hubble 或 flow agent）、Audit log 與 Trivy Operator。叢集沒有的流量串流或 Trivy Operator 不計入，Audit log 在每一個叢集上都計入。任一來源沒有送出資料時以紅色顯示，只有 Audit log 最近 24 小時沒有送出任何批次時以灰色顯示 `No audit log`。串流（Tetragon 或流量串流）中斷、Audit log 被拒絕或已停止，或 Hubble Relay 連不到某個節點時，Dashboard 另外會出現紅色警示 banner。各來源的詳細狀態在「Cluster → Event Sources」頁面 |
 | **Security Events** | Tetragon 偵測到的 kprobe 安全事件總數，細分 `Critical: N / Warning: N` |
 | **Admission Events** | ValidatingAdmissionPolicy 違規事件總數，細分 `Critical: N / Warning: N` |
 | **Policies in Protect** | 處於 Protect 模式的 Tracing Policy 數量與總數（例如 `2 / 4`）；有任何 Policy 處於 Protect 時以紅色顯示 |
@@ -31,8 +31,22 @@ Event Sources 卡片判斷各來源是否正在送出資料的方式：
 |---|---|
 | **Tetragon** | 每一個節點的 agent 都已就緒、事件串流已連線，而且最近五分鐘內沒有遺失事件。不符合時，卡片會列出有問題的節點 |
 | **流量串流** | Hubble Relay 或 flow agent 的串流已連線，最近五分鐘內沒有遺失 flow，而且 Hubble Relay 連得到每一個節點。連不到時，卡片會列出節點名稱 |
-| **Audit log** | 每一個節點的 audit forwarder 都在回報，而且最近五分鐘內沒有放棄事件 |
+| **Audit log** | API Server 的批次正在送達。在有 audit forwarder 的叢集（OpenShift）上，條件是每一個節點的 forwarder 都在回報，而且最近五分鐘內沒有放棄事件 |
 | **Trivy Operator** | 報告可以讀取，且最近 7 天內有寫出新的報告 |
+
+Audit log 沒有送出資料時，卡片顯示的內容：
+
+| 卡片顯示 | 顏色 | 意義 |
+|---|---|---|
+| `Audit log refused` | 紅色 | 請求因為 Token 被拒絕，沒有任何批次被收下 |
+| `Audit log stopped` | 紅色 | 批次曾經送達，之後停止了 |
+| `No audit log` | 灰色 | 最近 24 小時沒有送出任何批次。此時 Admission Events 不完整 |
+
+批次仍然送達時，被拒絕的請求不會讓卡片變成紅色。
+
+![Dashboard 顯示紅色警示 banner，Event Sources 卡片顯示 2 / 3 與 Audit log refused](/img/features/dashboard/audit-log-refused.png)
+
+各狀態的處理步驟見 [排除 Audit Log 沒有送達的問題](../installation/audit-webhook-troubleshooting.md)。
 
 各來源遺失的數量與時間顯示在 Event Sources 頁面，見 [遺失的事件](./namespace-view.md#遺失的事件)。
 
