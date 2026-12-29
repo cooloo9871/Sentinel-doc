@@ -5,7 +5,7 @@ title: Troubleshooting Active Directory Sign-In
 
 # Troubleshooting Active Directory Sign-In
 
-This page lists, by symptom, what to do when connecting to Active Directory or signing in with an Active Directory account fails. The first half covers the errors "**Test**" shows under "**Settings → Active Directory**"; the second half covers what people meet on the sign-in form.
+This page lists, by symptom, what to do when connecting to Active Directory or signing in with an Active Directory account fails. The first half covers the errors "**Test**" shows on the **Active Directory** tab of "**Settings → Active Directory / LDAP**"; the second half covers what people meet on the sign-in form.
 
 ## Test Shows a Certificate Name Mismatch
 
@@ -33,7 +33,29 @@ x509: certificate signed by unknown authority
 
 **CA certificate (PEM)** does not hold the CA that issued the domain controller's certificate.
 
-Get the certificate of the CA that issued the domain controller's LDAPS certificate from the Active Directory administrator, as PEM, paste it into **CA certificate (PEM)** and click "**Test**" again.
+1. Click "**Get from server**" at the top right of **CA certificate (PEM)**.
+2. Compare **SHA-256** and **CA SHA-256** in the panel with the fingerprints the Active Directory administrator gave you.
+3. Click "**Trust**".
+4. Type the bind account's password in **Bind password** again.
+5. Click "**Test**", and "**Save**" once it succeeds.
+
+## Test Shows the Certificate Has Changed
+
+The error contains:
+
+```text
+the server's certificate is not the one in the settings, nor issued by it: the certificate has changed, or this is another server.
+```
+
+The message goes on with the certificate the domain controller presented, its issuer and its SHA-256 fingerprint. The domain controller presents a certificate that is not the one trusted in the settings, nor issued by it. Until it is trusted again, every sign-in through this directory fails.
+
+Confirm with the Active Directory administrator that the fingerprint in the message is that of the domain controller's present certificate, then:
+
+1. Click "**Get from server**" at the top right of **CA certificate (PEM)**.
+2. Compare **SHA-256** and **CA SHA-256** in the panel with the fingerprints the Active Directory administrator gave you.
+3. Click "**Trust**".
+4. Type the bind account's password in **Bind password** again.
+5. Click "**Test**", and "**Save**" once it succeeds.
 
 ## Test Shows the Server Cannot Be Reached
 
@@ -161,7 +183,7 @@ Active Directory could not be reached, so this account could not be checked. Loc
 
 K8s Sentinel cannot reach the domain controller, or the bind account was refused. With LDAP sign-in switched on too, an LDAP account that has not signed in before sees this message as well during that time, see [While One Directory Cannot Be Reached](./ldap-concepts.md#while-one-directory-cannot-be-reached).
 
-Sign in with a local Admin account, click "**Test**" under "**Settings → Active Directory**", and follow the matching section in the first half of this page.
+Sign in with a local Admin account, click "**Test**" on the **Active Directory** tab of "**Settings → Active Directory / LDAP**", and follow the matching section in the first half of this page.
 
 ## Someone Sees That the Settings Were Just Changed
 

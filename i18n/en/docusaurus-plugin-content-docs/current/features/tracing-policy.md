@@ -48,6 +48,10 @@ Navigate to the **"TracingPolicy"** page to see all created Policies listed in a
 - **Policies applied with `kubectl`** (Created By is `k8s-apply`): always open directly in the **YAML editor**, showing the YAML as its author wrote it - a save from the form would rewrite field order, quoting and comments, leaving the file in git no longer matching the cluster
 :::
 
+:::tip
+**Mode can be switched inline**: click the dropdown in the Mode column of the list to switch between Monitoring and Protect. The Tetragon Agent applies it within seconds, without opening the edit page.
+:::
+
 A policy in Protect is out of effect for about a second on every node while it is edited or switched. For the steps that leave no gap, see [Changing a Protected Workload Without a Gap](./protected-workload-changes.md).
 
 ---
@@ -69,7 +73,7 @@ Common settings:
 
 Click **"Apply"** when done.
 
-**How it works:** K8s Sentinel automatically generates the corresponding TracingPolicy or TracingPolicyNamespaced YAML from the form data and creates the resource in the cluster via the Kubernetes API Server. The Tetragon Agent applies the new policy within seconds. A create answers as soon as the resource is written and does not wait for Tetragon; a policy Tetragon did not load is marked **Not active** in the list a few seconds later.
+**How it works:** K8s Sentinel automatically generates the corresponding TracingPolicy or TracingPolicyNamespaced YAML from the form data and creates the resource in the cluster via the Kubernetes API Server. The Tetragon Agent applies the new policy within seconds. A create answers as soon as the resource is written and does not wait for Tetragon. After a save the list shows the policy at once and reads again by itself about five seconds later; a policy Tetragon did not load is then marked **Not active** by the list itself, without a reload of the page.
 
 :::note
 - Creating a policy under a name that already exists is refused instead of replacing the existing policy
@@ -82,9 +86,25 @@ Click **"Apply"** when done.
 
 A policy that exists in the cluster is not thereby loaded by Tetragon. When Tetragon fails to load a policy on any node, the list marks it with a red **Not active** beside its name, with Tetragon's reason on hover. Such a policy exists and **does nothing**.
 
-- Nothing is shown for a policy that is in force
-- The mark comes from asking Tetragon on every node when the list is read (an answer is reused for 10 seconds). A policy Tetragon does not list yet, or is still loading, is not marked; nor is anything when no Tetragon answers
-- A policy just created is marked only once Tetragon has reached it, usually a few seconds later: click **Refresh** to check
+![The Tracing Policy list with a red Not active beside the name of one policy](/img/features/policy/not-active.png)
+
+| State | What the list shows |
+|---|---|
+| The policy is in force | No mark |
+| Tetragon failed to load it on any node | **Not active** |
+| The state is not known yet: the Tetragon of a node is still loading it, or has not been asked since the policy changed | No mark |
+
+The list shows a state only once Tetragon is known to have taken the policy as it is stored now.
+
+### The list reads again by itself
+
+The list does not wait for Tetragon, which takes seconds to load a policy on some nodes.
+
+| Item | Behaviour |
+|---|---|
+| After a save, a delete or a mode switch | The list shows the result at once and reads again by itself about five seconds later. **Not active** appears without a reload of the page and without "**Refresh**" |
+| Several policies changed together | Tetragon loads one policy at a time. The list goes on reading, less and less often, for up to five minutes |
+| `GET /api/policies` | A policy whose state is not known yet carries `"pending": true`. A policy that failed to load carries `inactive`, with the reason Tetragon gave |
 
 ### At most 127 Tracing Policies in a cluster
 

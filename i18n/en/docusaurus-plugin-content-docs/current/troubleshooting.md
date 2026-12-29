@@ -37,8 +37,8 @@ flowchart TD
 |----------|----------|----------|
 | UI not loading (connection refused) | `port-forward` not running or interrupted | Re-run `kubectl port-forward -n sentinel-system svc/sentinel 8080:80` |
 | Login failed (wrong credentials) | Default account has been changed or forgotten | Reset `users.json` (see steps below) |
-| An Active Directory account cannot sign in, or Test under "Settings → Active Directory" shows an error | Depends on the message | See [Troubleshooting Active Directory Sign-In](./features/active-directory-troubleshooting.md) |
-| An LDAP account cannot sign in, or Test or Save under "Settings → LDAP" shows an error | Depends on the message | See [Troubleshooting LDAP Sign-In](./features/ldap-troubleshooting.md) |
+| An Active Directory account cannot sign in, or Test on the Active Directory tab of "Settings → Active Directory / LDAP" shows an error | Depends on the message | See [Troubleshooting Active Directory Sign-In](./features/active-directory-troubleshooting.md) |
+| An LDAP account cannot sign in, or Test or Save on the LDAP tab of "Settings → Active Directory / LDAP" shows an error | Depends on the message | See [Troubleshooting LDAP Sign-In](./features/ldap-troubleshooting.md) |
 | Policy has no effect after applying | Mode is Monitoring (not Protect) | Switch the policy's Mode to Protect on the Tracing Policy list (Protect is turned on one policy at a time, see [Execution Mode](./features/execution-mode.md)) |
 | A policy in the Tracing Policy list is marked **Not active** | Tetragon did not load it, most often because the cluster is past the limit of 127 Tracing Policies | Hover over the mark for the reason. Past the limit, delete the policies you do not need, then **delete that policy and create it again**, see [Not active](./features/tracing-policy.md#not-active) |
 | No data in Behavior Discovery | Tetragon Agent not running normally | Check `tetragon` DaemonSet status (see steps below) |
@@ -91,7 +91,7 @@ The lists that grow with the cluster (policies, workloads, the Network Topology,
 2. Wait 20 seconds and reload the page.
 3. If the message keeps coming, check whether a program reads lists in large numbers as the same account. A program that calls the API has to wait the seconds of `Retry-After` after a `429` or `503` before it sends again.
 
-When the K8s Sentinel Pod was restarted for lack of memory (`OOMKilled`), the list itself is larger than the Pod's memory holds and the memory limit of the Deployment has to be raised, see [Known Limits](./limits-reference.md#known-limits):
+When the K8s Sentinel Pod was restarted for lack of memory (`OOMKilled`), first confirm that the memory limit is the 512Mi of `deploy/sentinel.yaml`, see [Resources of K8s Sentinel](./prerequisites.md#resources-of-k8s-sentinel). With the limit at 512Mi already, the list itself is larger than the Pod's memory holds and the memory limit of the Deployment has to be raised, see [Known Limits](./limits-reference.md#known-limits):
 
 ```bash
 kubectl -n sentinel-system get pod -l app=sentinel \

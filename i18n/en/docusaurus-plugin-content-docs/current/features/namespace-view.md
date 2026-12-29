@@ -8,7 +8,7 @@ sidebar_position: 9
 
 ## Overview
 
-The Event Sources page answers the most important question for a security console: **is K8s Sentinel actually receiving events right now?** It shows the live state of the event sources: the Tetragon agent on every node, Hubble Relay, and the audit log of each node on a cluster with audit forwarders (OpenShift). It also lists the status of the vulnerability scanner, **Trivy Operator**.
+The Event Sources page answers the most important question for a security console: **is K8s Sentinel actually receiving events right now?** It shows the live state of the event sources: the Tetragon agent on every node, Hubble Relay, and the audit log of the API server. It also lists the status of the vulnerability scanner, **Trivy Operator**.
 
 A source that is connected can still be dropping events, so the page also shows how many events each source **lost** since K8s Sentinel started, see [Lost Events](#lost-events).
 
@@ -48,7 +48,22 @@ On a cluster without Cilium, this section reads as a muted "Not detected": that 
 
 ### Audit log section
 
-Only on a cluster with [audit forwarders](../installation/audit-webhook.md#openshift-audit-forwarders) (OpenShift), one card per control-plane node:
+Every cluster has an **API server** card, which shows whether the audit log of kube-apiserver reaches the [audit webhook](../installation/audit-webhook.md):
+
+![The Audit log block of the Event Sources page, the API server card showing Receiving and Last batch](/img/features/namespace/audit-log-receiving.png)
+
+| Status | Description |
+|---|---|
+| **Receiving** | Batches with the token are arriving |
+| **Refused** | Requests arrive with a wrong token or without one, and no batch is taken |
+| **Stopped** | Batches were arriving and have stopped |
+| **Nothing Received** | No batch in the last 24 hours, or none ever |
+
+The card also shows `Last batch` (the time of the last batch that was taken) and `Last refused` (the time of the last request that was refused). When the state is **Refused**, the last line gives the reason.
+
+For what to do in each state, see [Troubleshooting an Audit Log That Does Not Arrive](../installation/audit-webhook-troubleshooting.md). For how the states are decided, see [States of the audit log](../installation/audit-webhook-reference.md#states-of-the-audit-log).
+
+A cluster with [audit forwarders](../installation/audit-webhook-reference.md#the-audit-forwarder-on-openshift) (OpenShift) also shows one card per control-plane node:
 
 | Status | Description |
 |---|---|
@@ -56,7 +71,7 @@ Only on a cluster with [audit forwarders](../installation/audit-webhook.md#opens
 | **Losing Events** | Within the last five minutes the forwarder gave up events because it could not reach K8s Sentinel |
 | **Not Reporting** | The forwarder has not reported for 90 seconds |
 
-The card also shows `Last heard` (when the forwarder last reported), and **Events lost** and **Last loss** when events were lost.
+The card of a forwarder also shows `Last heard` (when the forwarder last reported), and **Events lost** and **Last loss** when events were lost.
 
 ### Vulnerability scanner section
 
@@ -83,7 +98,7 @@ A connected source has not necessarily delivered every event. When a source lost
 |---|---|
 | **Tetragon** | Each agent's own drop counters: the kernel buffer or the agent's queue filled, or K8s Sentinel read too slowly. They are read from the agent's metrics port (2112, or the environment variable `TETRAGON_METRICS_PORT`). An agent whose metrics cannot be read shows no count |
 | **Hubble** | The lost-events notices Hubble sends |
-| **K8s Sentinel itself** | Events the Security Events store was too busy to take |
+| **K8s Sentinel itself** | Events given up when more than 16 MiB of events were waiting for the Security Events list. The Security Events page also shows what was lost in one line, see [Lost events](./notifications.md#lost-events) |
 | **Audit log** | Events a forwarder gave up beyond the 5000 it keeps while K8s Sentinel cannot be reached |
 
 A lost event is in no list and cannot be recovered. The count says the lists are incomplete for that node and that time.
@@ -92,7 +107,7 @@ A lost event is in no list and cannot be recovered. The count says the lists are
 
 ## Behavior When a Stream Fails
 
-- **A red banner appears on the Dashboard the moment any stream has failed**, and the Tetragon stat card reflects streams rather than plain Pod readiness
+- **A red banner appears on the Dashboard the moment any stream has failed, or the audit log is Refused or Stopped**, and the Tetragon stat card reflects streams rather than plain Pod readiness
 - One unreachable Tetragon agent **does not interrupt event collection from the other nodes**, and nodes that join later are connected to automatically; scaled-down nodes are pruned automatically
 - A recovered source clears its failure streak
 - Programmatic access: `GET /api/ingestion/health` returns every source's status

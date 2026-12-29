@@ -5,9 +5,21 @@ title: LDAP Settings Reference
 
 # LDAP Settings Reference
 
-The fields, checks and test results of the "**Settings → LDAP**" page, and for the sign-in of an LDAP account: its name, the account states, and what happens with both directories switched on.
+The fields, checks and test results of the **LDAP** tab of "**Settings → Active Directory / LDAP**", and for the sign-in of an LDAP account: its name, the account states, and what happens with both directories switched on.
 
 Viewing the page takes View on System; changing, testing and saving take Manage on System. An account limited to some namespaces does not see the page.
+
+## The Page
+
+The settings of Active Directory and of LDAP are on one page, "**Settings → Active Directory / LDAP**". The **Active Directory** and **LDAP** tabs at the top choose which directory's settings are shown.
+
+| Item | Content |
+|---|---|
+| What the tabs do | Choose which directory's settings are shown, and nothing else. Each directory is switched on, tested and saved by itself, and both can be switched on |
+| Switching tabs | What was typed on one tab and not saved stays while the other is shown |
+| Address | `/settings/directories/ad` is Active Directory, `/settings/directories/ldap` is LDAP |
+| An address without a directory | Opens the directory that is switched on, and Active Directory when both are or neither is |
+| Addresses up to v0.98.0 | `/settings/directory` and `/settings/ldap` lead to the matching tab |
 
 ## Connection
 
@@ -17,7 +29,7 @@ Viewing the page takes View on System; changing, testing and saving take Manage 
 | **Encryption** | `LDAPS` or `StartTLS`. The field is the start of the Server URL: `LDAPS` makes it `ldaps://`, `StartTLS` makes it `ldap://`. The port is not changed |
 | **Server URL** | The server's address. `ldaps://host[:port]` is LDAPS, port 636 when none is given. `ldap://host[:port]` is StartTLS, port 389 when none is given. One server only |
 | **Certificate name (optional)** | The name the server's certificate is checked against. Fill it in when the host in the Server URL is an IP address, or differs from the name on the certificate |
-| **CA certificate (PEM)** | The certificate of the CA that issued the server's certificate, as PEM. The server's certificate is always checked; there is no option to switch the check off. When empty, the system roots in the K8s Sentinel container are used |
+| **CA certificate (PEM)** | The certificate of the CA that issued the server's certificate, as PEM. Filled in with "**Get from server**", see [Get from server](#get-from-server). The server's certificate is always checked; there is no option to switch the check off. When empty, the system roots in the K8s Sentinel container are used |
 | **Bind account** | The account K8s Sentinel reads the directory with, as a DN, for example `cn=sentinel,ou=services,dc=example,dc=com`. Clearing this field and saving while LDAP sign-in is off also deletes the saved bind password; while it is on, an empty bind account is refused |
 | **Bind password** | The bind account's password. It is not shown again after a save; the field shows the placeholder `Saved. Leave empty to keep it.`. With a bind account set, saving with the field empty keeps the saved password, and another value replaces it. The saved password is sent only to the server it was saved for, see [When the Bind Password Must Be Typed Again](#when-the-bind-password-must-be-typed-again) |
 | **Base DN** | Where accounts are searched for, for example `dc=example,dc=com`. The search covers the whole subtree under it. With Group base DN empty, it is also where groups are searched for |
@@ -33,6 +45,53 @@ How the connection behaves:
 | Time for one sign-in or one Test | 20 seconds, for everything asked of the directory |
 | Number of servers | One directory and one server URL. No other server is tried when it cannot be reached |
 | Bind | With the bind account and its password. An anonymous bind and SASL are not supported |
+
+### Get from server
+
+"**Get from server**", at the top right of **CA certificate (PEM)**, connects to **Server URL** and lists the certificate the server presented in a panel below the field. It works over LDAPS and StartTLS alike.
+
+| Field of the panel | Content |
+|---|---|
+| **Names** | The names on the certificate |
+| **Issuer** | The CA that issued the certificate |
+| **Expires** | When the certificate expires |
+| **SHA-256** | The SHA-256 fingerprint of the server's certificate |
+| **Certificate name** | The name every later connection checks the certificate against. When it is not the host of **Server URL**, it is marked `Server URL has <host>` |
+| **Trusts** | The certificate that "**Trust**" would trust: `This certificate`, or the name of a CA certificate followed by `(CA)` |
+| **CA SHA-256** | Only when a CA certificate is trusted: the SHA-256 fingerprint of that CA certificate |
+
+| Button | Behaviour |
+|---|---|
+| **Trust** | Fills in **CA certificate (PEM)** and **Certificate name (optional)**. Nothing is saved before "**Save**" |
+| **Cancel** | Closes the panel and changes no field |
+
+| Item | Behaviour |
+|---|---|
+| What is sent during the fetch | A TLS handshake and nothing else. No bind account and no password |
+| Permission | Manage on System |
+| Audit Log | Each fetch is an entry, `Get the LDAP server's certificate` |
+| What is trusted | The CA furthest up the chain the server sent, so the certificates that CA issues the server later are taken too. When the server sent no CA of its own, the server's own certificate and no other |
+| The server's own certificate is itself a CA (a self-signed one, for example) | Shown as a CA and trusted as a CA: certificates it issues are taken too |
+| A certificate issued by a public CA K8s Sentinel already trusts | No certificate needs to be trusted, and **CA certificate (PEM)** stays empty |
+| The value of **Certificate name** | Empty when the certificate carries the host of **Server URL**. Otherwise a name the certificate has, chosen in this order: a DNS name with a domain, an IP address, a short name, and `localhost` last |
+| The host of **Server URL** is a name and the panel says `Server URL has <host>` | The certificate is for another name than the one that was typed. Make sure it is the right server before trusting it |
+| Connections after the trust | Every sign-in and every Test checks against this certificate, the name and the dates. The check cannot be switched off |
+| The server later presents another certificate that the trusted one did not issue | Sign-in through this directory stops, and "**Test**" says the certificate has changed, with the fingerprint of the new one, see [Test Shows the Certificate Has Changed](./ldap-troubleshooting.md#test-shows-the-certificate-has-changed). With the server's own certificate trusted, that is every time the server gets a new one |
+| The saved bind password | A new CA certificate or certificate name is another server: the password is typed again |
+
+### Certificates That Cannot Be Trusted
+
+The following certificates are shown in the panel with the reason and without "**Trust**", because no connection would be accepted afterwards:
+
+| Certificate | Reason shown in the panel |
+|---|---|
+| Expired | `the certificate expired on <time>, so no connection to this server would be accepted; it needs a new certificate` |
+| Not valid yet | `the certificate is not valid before <time>, so no connection to this server would be accepted` |
+| No subject alternative name | Begins with `the certificate has no subject alternative name`. A common name in the subject is not taken for the server's name |
+| Wildcard names only, while the host of **Server URL** is an IP address | `the certificate is for <names> and the server URL has <address>: put the server's DNS name in the server URL` |
+| Not a certificate for a server | Begins with `Sentinel could not verify this certificate even with it trusted` |
+
+When the server presents no certificate at all, the message ends in `presented no certificate`.
 
 ### When the Bind Password Must Be Typed Again
 
@@ -85,11 +144,35 @@ Each row maps an LDAP group to a role and a set of namespaces.
 |---|---|
 | **LDAP group (name or DN)** | The group's name or DN, required. After a save it shows the group's DN |
 | **Role** | The role the members get: `admin`, `viewer` or a custom role. A new row starts with `viewer` |
-| **Namespaces** | The namespaces the members reach, separated by commas. Empty means the whole cluster, and the field shows `Whole cluster` |
+| **Whole cluster** | The members reach the whole cluster. A new row has this chosen |
+| **Selected namespaces** | The members reach the ticked namespaces only. Once chosen, the namespaces of the cluster are listed with a tick box each, as on the Users page. With none ticked the settings cannot be saved |
+| A namespace the cluster no longer has | A namespace the group was given that the cluster no longer has stays listed and ticked until it is unticked |
 | Up and down arrows | Move the row |
 | Trash | Remove the row |
 
 With no row the page shows `No groups.`, and only accounts added on the Users page can sign in.
+
+### What a Group Reaches, in the API
+
+In `PUT /api/settings/ldap` and `POST /api/settings/ldap/test`, each group row says what it reaches with `namespaces` or with `wholeCluster`, one or the other. This is `mappings` in the body:
+
+```json
+{
+  "mappings": [
+    {"group": "cn=platform-admins,ou=groups,dc=example,dc=com", "role": "admin", "wholeCluster": true},
+    {"group": "cn=platform-viewers,ou=groups,dc=example,dc=com", "role": "viewer", "namespaces": ["payments", "shop"]}
+  ]
+}
+```
+
+| Content | Result |
+|---|---|
+| `"wholeCluster": true`, no `namespaces` | The whole cluster |
+| `namespaces` with values, no `wholeCluster` | Those namespaces |
+| Neither `namespaces` nor `wholeCluster` | `400`, `the mapping "<group>" has no namespace: tick at least one, or give it the whole cluster` |
+| Both | `400`, `the mapping "<group>" is for the whole cluster and for namespaces: it is one or the other` |
+
+`GET /api/settings/ldap` returns `wholeCluster`. Up to v0.98.0, an empty `namespaces` meant the whole cluster. The format of the files in the data directory is unchanged.
 
 ### How Groups Are Saved and Matched
 

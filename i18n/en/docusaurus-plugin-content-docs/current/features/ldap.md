@@ -20,7 +20,7 @@ Get these five things from the directory's administrator:
 | Item | Description |
 |---|---|
 | **The server's name and its encryption** | The DNS name of the LDAP server, for example `ldap.example.com`, and the encryption it offers: LDAPS (TCP 636) or StartTLS (TCP 389) |
-| **The CA certificate** | The certificate of the CA that issued the server's certificate, as PEM |
+| **The SHA-256 fingerprints of the certificates** | The SHA-256 fingerprint of the server's certificate, and that of the certificate of the CA that issued it. Step 1 compares them with the certificate K8s Sentinel gets from the server |
 | **A bind account and its password** | The account K8s Sentinel reads the directory with, by its DN, for example `cn=sentinel,ou=services,dc=example,dc=com`. It must be able to read and search the people and the groups; it does not need to read their passwords |
 | **The base DN** | Where accounts and groups are searched for, for example `dc=example,dc=com` |
 | **The kind of groups and where they are** | The object class of the groups (`groupOfNames`, `groupOfUniqueNames` or `posixGroup`) and the branch they are in, for example `ou=groups,dc=example,dc=com` |
@@ -32,18 +32,24 @@ Also make sure that:
 
 ## Step 1: Fill In the Connection Settings
 
-Open "**Settings → LDAP**". "**Let LDAP accounts sign in**", at the top of the page, stays unticked until step 4.
+Open "**Settings → Active Directory / LDAP**" and choose the **LDAP** tab at the top of the page. "**Let LDAP accounts sign in**", at the top of the **Connection** card, stays unticked until step 4.
 
 Fill in the **Connection** card:
 
 1. **Encryption**: choose the encryption the server offers, `LDAPS` or `StartTLS`. The start of **Server URL** follows the choice: `ldaps://` for `LDAPS`, `ldap://` for `StartTLS`.
 2. **Server URL**: the server's name and port. For LDAPS, for example `ldaps://ldap.example.com:636`; for StartTLS, for example `ldap://ldap.example.com:389`.
-3. **CA certificate (PEM)**: paste the CA certificate, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines.
-4. **Bind account**: the bind account's DN, for example `cn=sentinel,ou=services,dc=example,dc=com`.
-5. **Bind password**: the bind account's password.
-6. **Base DN**: for example `dc=example,dc=com`.
+3. Click "**Get from server**" at the top right of **CA certificate (PEM)**. K8s Sentinel connects to **Server URL** and lists the certificate the server presented below the field.
+4. Compare **SHA-256** with the fingerprint of the server's certificate that the administrator gave you. When the panel has **CA SHA-256**, compare it with the fingerprint of the CA certificate as well.
+5. Click "**Trust**". **CA certificate (PEM)** and **Certificate name (optional)** are filled in. Nothing is saved yet.
+6. **Bind account**: the bind account's DN, for example `cn=sentinel,ou=services,dc=example,dc=com`.
+7. **Bind password**: the bind account's password.
+8. **Base DN**: for example `dc=example,dc=com`.
 
-If the cluster's DNS does not resolve the server's name, put the server's IP address in **Server URL** (for example `ldaps://192.0.2.20:636`) and the name on its certificate in **Certificate name (optional)** (for example `ldap.example.com`).
+![The Connection card of the LDAP tab, the panel below the CA certificate field listing Names, Issuer, Expires, SHA-256, Certificate name and Trusts, with the Trust and Cancel buttons](/img/features/ldap/get-from-server.png)
+
+If the cluster's DNS does not resolve the server's name, put the server's IP address in **Server URL** (for example `ldaps://192.0.2.20:636`). **Certificate name** in the panel shows the name on the certificate (for example `ldap.example.com`), marked `Server URL has 192.0.2.20`. After "**Trust**" this name is in **Certificate name (optional)**.
+
+When the panel shows an error and no "**Trust**", the certificate cannot be used, see [Certificates That Cannot Be Trusted](./ldap-reference.md#certificates-that-cannot-be-trusted).
 
 With either kind of encryption the server's certificate is checked, and nothing is sent before TLS is up.
 
@@ -80,7 +86,7 @@ If the test shows an error, see [Troubleshooting LDAP Sign-In](./ldap-troublesho
 
 ## Step 4: Switch It On and Save
 
-1. Tick "**Let LDAP accounts sign in**" at the top of the page.
+1. Tick "**Let LDAP accounts sign in**" at the top of the **Connection** card.
 2. Click "**Save**".
 
 When the settings are saved, it shows:

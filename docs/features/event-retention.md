@@ -15,7 +15,7 @@ sidebar_position: 16
 ## 變更保留設定
 
 1. 進入「**Settings → Event Retention**」。
-2. 在 **Security Events**、**Admission Events** 或 **Network Topology** 區塊修改欄位。每個欄位的名稱帶有可接受的範圍，例如 `Keep for (1–90 days)`。**Audit Log** 區塊見 [設定 Audit Log 的保留期限](#設定-audit-log-的保留期限)。
+2. 在 **Security Events**、**Admission Events** 或 **Network Topology** 區塊修改欄位。Security Events 與 Admission Events 的 Warning 與 Critical 各有一個筆數上限。每個欄位的名稱帶有可接受的範圍，例如 `Keep for (1–90 days)`。**Audit Log** 區塊見 [設定 Audit Log 的保留期限](#設定-audit-log-的保留期限)。
 3. 按頁面右下方的「**Save**」。
 
 「**Save**」只在有欄位與已儲存的值不同時可以按，並且只送出有變更的區塊。全部儲存成功時顯示：
@@ -23,6 +23,10 @@ sidebar_position: 16
 ```text
 Retention updated.
 ```
+
+:::caution[調低筆數上限時立即刪除]
+調低 **Max warning events** 或 **Max critical events** 並按下「**Save**」時，該嚴重性中超過新上限的最舊事件立即被刪除，無法復原。
+:::
 
 ## 設定 Audit Log 的保留期限
 

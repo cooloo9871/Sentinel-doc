@@ -5,9 +5,21 @@ title: Active Directory 設定參考
 
 # Active Directory 設定參考
 
-「**Settings → Active Directory**」頁面的欄位、檢查、測試結果，以及 Active Directory 帳號登入時的名稱寫法與帳號狀態對照。
+「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁頁面的欄位、檢查、測試結果，以及 Active Directory 帳號登入時的名稱寫法與帳號狀態對照。
 
 查看這個頁面需要 System 的 View 權限，修改、測試與儲存需要 System 的 Manage 權限。被限制在部分 Namespace 的帳號看不到這個頁面。
+
+## 頁面
+
+Active Directory 與 LDAP 的設定在同一個頁面「**Settings → Active Directory / LDAP**」，頁面上方的 **Active Directory** 與 **LDAP** 分頁決定顯示哪一個目錄的設定。
+
+| 項目 | 內容 |
+|---|---|
+| 分頁的作用 | 只決定顯示哪一個目錄的設定。兩個目錄各自啟用、測試與儲存，可以同時啟用 |
+| 切換分頁 | 在一個分頁輸入而尚未儲存的內容，在顯示另一個分頁時保留 |
+| 網址 | `/settings/directories/ad` 是 Active Directory，`/settings/directories/ldap` 是 LDAP |
+| 沒有指定目錄的網址 | 開啟已啟用的那一個目錄。兩個都啟用或都沒有啟用時開啟 Active Directory |
+| v0.98.0 以前的網址 | `/settings/directory` 與 `/settings/ldap` 會轉到對應的分頁 |
 
 ## Connection
 
@@ -16,7 +28,7 @@ title: Active Directory 設定參考
 | **Let Active Directory accounts sign in** | 勾選並儲存後，Active Directory 帳號才能登入。未勾選時其餘欄位可以不完整 |
 | **Server URL** | 網域控制站的位址，格式為 `ldaps://主機[:Port]`，例如 `ldaps://dc01.example.com:636`。只接受 `ldaps`，只能填一台伺服器 |
 | **Certificate name (optional)** | 驗證伺服器憑證時使用的名稱。Server URL 中的主機是 IP 位址，或與憑證上的名稱不同時填寫 |
-| **CA certificate (PEM)** | 簽發網域控制站憑證的 CA 憑證，PEM 格式。伺服器的憑證一律會被驗證，沒有關閉驗證的選項。留空時以 K8s Sentinel 容器內的系統根憑證驗證 |
+| **CA certificate (PEM)** | 簽發網域控制站憑證的 CA 憑證，PEM 格式。以「**Get from server**」填入，見 [Get from server](#get-from-server)。伺服器的憑證一律會被驗證，沒有關閉驗證的選項。留空時以 K8s Sentinel 容器內的系統根憑證驗證 |
 | **Bind account** | K8s Sentinel 用來讀取目錄的帳號，例如 `svc-sentinel@example.com`。一般的網域帳號，不需要特殊權限。在 Active Directory 登入停用的狀態下清空這個欄位並儲存，會一併刪除已儲存的 Bind 密碼；啟用的狀態下不接受空的 Bind 帳號 |
 | **Bind password** | Bind 帳號的密碼。儲存後不會再顯示，欄位改為顯示提示文字 `Saved. Leave empty to keep it.`；Bind account 有值時，留空儲存會沿用已儲存的密碼，輸入另一個值則取代它。已儲存的密碼刪除後，欄位不再顯示這段提示文字，啟用 Active Directory 登入前必須重新輸入密碼。已儲存的密碼只會送到儲存時的那一台伺服器，見 [Bind 密碼必須重新輸入的情況](#bind-密碼必須重新輸入的情況) |
 | **Base DN** | 搜尋帳號與群組的起點，例如 `DC=example,DC=com`。搜尋涵蓋它之下的整個子樹 |
@@ -31,6 +43,53 @@ title: Active Directory 設定參考
 | 一次登入或一次 Test 的時限 | 20 秒，包含向網域控制站提出的所有請求 |
 | 伺服器數量 | 一台。連不上時不會改試另一台 |
 | Referral | 不追蹤。伺服器回覆 referral 時當成錯誤 |
+
+### Get from server
+
+**CA certificate (PEM)** 右上方的「**Get from server**」連到 **Server URL**，並在欄位下方的面板列出網域控制站出示的憑證。
+
+| 面板的欄位 | 內容 |
+|---|---|
+| **Names** | 憑證上的名稱 |
+| **Issuer** | 簽發這張憑證的 CA |
+| **Expires** | 憑證的到期時間 |
+| **SHA-256** | 網域控制站憑證的 SHA-256 指紋 |
+| **Certificate name** | 之後每一次連線用來核對憑證的名稱。與 **Server URL** 的主機不同時，旁邊標示 `Server URL has <主機>` |
+| **Trusts** | 按下「**Trust**」後會被信任的憑證：`This certificate`，或一張 CA 憑證的名稱加上 `(CA)` |
+| **CA SHA-256** | 只在信任的是 CA 憑證時出現：該 CA 憑證的 SHA-256 指紋 |
+
+| 按鈕 | 行為 |
+|---|---|
+| **Trust** | 填入 **CA certificate (PEM)** 與 **Certificate name (optional)**。按「**Save**」之前不會儲存任何設定 |
+| **Cancel** | 關閉面板，不變更任何欄位 |
+
+| 項目 | 行為 |
+|---|---|
+| 取得憑證時送出的內容 | 只有 TLS 交握。不送出 Bind 帳號，也不送出密碼 |
+| 權限 | System 的 Manage |
+| 稽核紀錄 | 每一次取得是一筆 `Get the Active Directory server's certificate` |
+| 信任的憑證 | 網域控制站送出的憑證鏈中最上層的 CA，因此這個 CA 之後簽發給網域控制站的憑證也會被接受。網域控制站沒有送出自己的 CA 時，信任的是網域控制站本身的憑證，而且只有這一張 |
+| 網域控制站本身的憑證就是 CA（例如自簽憑證） | 顯示為 CA，並以 CA 信任：它簽發的憑證也會被接受 |
+| K8s Sentinel 已經信任的公開 CA 簽發的憑證 | 不需要信任任何憑證，**CA certificate (PEM)** 維持空白 |
+| **Certificate name** 的值 | 憑證帶有 **Server URL** 的主機時留空。否則是憑證上的一個名稱，依序選擇：帶有網域的 DNS 名稱、IP 位址、短名稱，最後是 `localhost` |
+| **Server URL** 的主機是名稱，而面板標示 `Server URL has <主機>` | 這張憑證屬於另一個名稱，不是輸入的那一個。信任之前必須確認連到的是正確的伺服器 |
+| 信任之後的連線 | 每一次登入與每一次 Test 都以這張憑證、名稱與有效期間核對，無法關閉 |
+| 網域控制站之後出示另一張憑證，而且不是信任的憑證所簽發 | 經由這個目錄的登入停止，「**Test**」顯示憑證已經變更與新憑證的指紋，見 [Test 顯示憑證已經變更](./active-directory-troubleshooting.md#test-顯示憑證已經變更)。信任的是網域控制站本身的憑證時，網域控制站每一次更換憑證都會如此 |
+| 已儲存的 Bind 密碼 | 新的 CA 憑證或憑證名稱視為另一台伺服器，必須重新輸入密碼 |
+
+### 無法信任的憑證
+
+下列憑證在面板中顯示原因，沒有「**Trust**」，因為信任之後也不會有任何連線被接受：
+
+| 憑證 | 面板顯示的原因 |
+|---|---|
+| 已經過期 | `the certificate expired on <時間>, so no connection to this server would be accepted; it needs a new certificate` |
+| 尚未生效 | `the certificate is not valid before <時間>, so no connection to this server would be accepted` |
+| 沒有 subject alternative name | 以 `the certificate has no subject alternative name` 開頭。subject 中的 common name 不會被當成伺服器的名稱 |
+| 只有萬用字元名稱，而 **Server URL** 的主機是 IP 位址 | `the certificate is for <名稱> and the server URL has <位址>: put the server's DNS name in the server URL` |
+| 不是伺服器用的憑證 | 以 `Sentinel could not verify this certificate even with it trusted` 開頭 |
+
+網域控制站沒有出示任何憑證時，訊息以 `presented no certificate` 結尾。沒有 LDAPS 憑證的網域控制站會在 TCP 636 接受連線後直接結束連線。
 
 ### Bind 密碼必須重新輸入的情況
 
@@ -50,11 +109,35 @@ title: Active Directory 設定參考
 |---|---|
 | **AD group (name or DN)** | 群組的名稱或 DN，必填 |
 | **Role** | 成員取得的角色：`admin`、`viewer` 或自訂角色。新增一列時為 `viewer` |
-| **Namespaces** | 成員可存取的 Namespace，以逗號分隔。留空表示整個叢集，欄位顯示 `Whole cluster` |
+| **Whole cluster** | 成員可以存取整個叢集。新增一列時選擇的是這一項 |
+| **Selected namespaces** | 成員只能存取勾選的 Namespace。選擇後列出叢集的 Namespace，每一個帶有勾選框，與 Users 頁面相同。沒有勾選任何 Namespace 時無法儲存 |
+| 叢集中已經不存在的 Namespace | 群組已經取得、而叢集已經沒有的 Namespace 仍然列出並維持勾選，直到取消勾選 |
 | 上、下箭頭 | 調整該列的順序 |
 | 垃圾桶 | 移除該列 |
 
 沒有任何一列時，頁面顯示 `No groups.`，只有在 Users 頁面加入的帳號可以登入。
+
+### API 中的存取範圍
+
+`PUT /api/settings/directory` 與 `POST /api/settings/directory/test` 的每一列群組以 `namespaces` 或 `wholeCluster` 表示存取範圍，兩者只能有一個。下列是 body 中的 `mappings`：
+
+```json
+{
+  "mappings": [
+    {"group": "CN=Platform-Admins,OU=Teams,DC=example,DC=com", "role": "admin", "wholeCluster": true},
+    {"group": "CN=Platform-Viewers,OU=Teams,DC=example,DC=com", "role": "viewer", "namespaces": ["payments", "shop"]}
+  ]
+}
+```
+
+| 內容 | 結果 |
+|---|---|
+| `"wholeCluster": true`，沒有 `namespaces` | 整個叢集 |
+| `namespaces` 有值，沒有 `wholeCluster` | 這些 Namespace |
+| 沒有 `namespaces`，也沒有 `wholeCluster` | `400`，`the mapping "<群組>" has no namespace: tick at least one, or give it the whole cluster` |
+| 兩者都有 | `400`，`the mapping "<群組>" is for the whole cluster and for namespaces: it is one or the other` |
+
+`GET /api/settings/directory` 回傳 `wholeCluster`。v0.98.0 以前，空的 `namespaces` 代表整個叢集。資料目錄中的檔案格式沒有改變。
 
 ### 群組的比對
 

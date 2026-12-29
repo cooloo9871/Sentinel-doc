@@ -8,7 +8,7 @@ sidebar_position: 9
 
 ## 功能說明
 
-Event Sources 頁面回答一個安全主控台最關鍵的問題：**K8s Sentinel 現在真的收得到事件嗎？** 頁面同時呈現事件來源的即時狀態：每個節點的 Tetragon Agent、Hubble Relay，以及有 audit forwarder 的叢集（OpenShift）上各節點的 Audit log。另外也列出弱點掃描器 **Trivy Operator** 的狀態。
+Event Sources 頁面回答一個安全主控台最關鍵的問題：**K8s Sentinel 現在真的收得到事件嗎？** 頁面同時呈現事件來源的即時狀態：每個節點的 Tetragon Agent、Hubble Relay，以及 API Server 的 Audit log。另外也列出弱點掃描器 **Trivy Operator** 的狀態。
 
 已連線的來源仍然可能丟棄事件，因此頁面也顯示每個來源自 K8s Sentinel 啟動以來**遺失的事件數量**，見 [遺失的事件](#遺失的事件)。
 
@@ -48,7 +48,22 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 
 ### Audit log 區塊
 
-只在有 [audit forwarder](../installation/audit-webhook.md#openshiftaudit-forwarder) 的叢集（OpenShift）出現，每個 control-plane 節點一張卡片：
+每一個叢集都有 **API server** 卡片，顯示 kube-apiserver 的 audit log 是否送達 [Audit Webhook](../installation/audit-webhook.md)：
+
+![Event Sources 頁面的 Audit log 區塊，API server 卡片顯示 Receiving 與 Last batch](/img/features/namespace/audit-log-receiving.png)
+
+| 狀態 | 說明 |
+|---|---|
+| **Receiving** | 帶有 Token 的批次正在送達 |
+| **Refused** | 請求帶著不正確的 Token 或沒有 Token 送達，沒有任何批次被收下 |
+| **Stopped** | 批次曾經送達，之後停止了 |
+| **Nothing Received** | 最近 24 小時沒有任何批次，或從來沒有 |
+
+卡片另外顯示 `Last batch`（最後一個被收下的批次的時間）與 `Last refused`（最後一個被拒絕的請求的時間）。狀態為 **Refused** 時，最後一行顯示原因。
+
+各狀態的處理步驟見 [排除 Audit Log 沒有送達的問題](../installation/audit-webhook-troubleshooting.md)，判斷的規則見 [Audit log 的狀態](../installation/audit-webhook-reference.md#audit-log-的狀態)。
+
+有 [audit forwarder](../installation/audit-webhook-reference.md#openshift-的-audit-forwarder) 的叢集（OpenShift）另外為每個 control-plane 節點顯示一張卡片：
 
 | 狀態 | 說明 |
 |---|---|
@@ -56,7 +71,7 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 | **Losing Events** | 最近五分鐘內，forwarder 因為連不上 K8s Sentinel 而放棄了事件 |
 | **Not Reporting** | forwarder 已經 90 秒沒有回報 |
 
-卡片另外顯示 `Last heard`（最後一次回報的時間），有遺失時顯示 **Events lost** 與 **Last loss**。
+forwarder 的卡片另外顯示 `Last heard`（最後一次回報的時間），有遺失時顯示 **Events lost** 與 **Last loss**。
 
 ### Vulnerability scanner 區塊
 
@@ -83,7 +98,7 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 |---|---|
 | **Tetragon** | 各 agent 自己的丟棄計數：kernel buffer 或 agent 的佇列已滿，或 K8s Sentinel 讀取得太慢。從 agent 的 metrics Port 讀取（2112，可用環境變數 `TETRAGON_METRICS_PORT` 變更）。讀不到 metrics 的 agent 不顯示數量 |
 | **Hubble** | Hubble 送出的遺失事件通知 |
-| **K8s Sentinel 本身** | Security Events 來不及收下的事件 |
+| **K8s Sentinel 本身** | 等待寫入 Security Events 列表的事件超過 16 MiB 時放棄的事件。Security Events 頁面另外以一行顯示遺失的數量，見 [Security Events 遺失的事件](./notifications.md#遺失的事件) |
 | **Audit log** | forwarder 連不上 K8s Sentinel 時，超過保留上限（5000 筆）而放棄的事件 |
 
 遺失的事件不在任何列表中，也無法復原。這個數量代表該節點在該時間的事件列表不完整。
@@ -92,7 +107,7 @@ Pod 的 Kubernetes readiness 只能說明 Agent 活著，**不代表事件串流
 
 ## 串流異常時的行為
 
-- **任一串流中斷時，Dashboard 會立即出現紅色警示 banner**，Tetragon 統計卡片反映的也是串流狀態而非單純的 Pod readiness
+- **任一串流中斷，或 Audit log 的狀態為 Refused 或 Stopped 時，Dashboard 會立即出現紅色警示 banner**，Tetragon 統計卡片反映的也是串流狀態而非單純的 Pod readiness
 - 單一 Tetragon Agent 無法連線**不會中斷其他節點的事件收集**，之後才加入的節點也會自動連上；已下線縮編的節點會自動從清單移除
 - 串流恢復後，該來源的失敗計數自動歸零
 - 程式化存取：`GET /api/ingestion/health` 回傳所有來源的即時狀態

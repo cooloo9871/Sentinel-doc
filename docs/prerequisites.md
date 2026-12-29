@@ -19,6 +19,44 @@ sidebar_position: 3
 | kubectl | 1.32+ | 用於本機操作叢集，需已設定有效的 kubeconfig |
 | 存取權限 | cluster-admin | 安裝程式需要建立 Namespace、ClusterRole 與 CRD |
 
+## K8s Sentinel 的資源
+
+`deploy/sentinel.yaml` 為 K8s Sentinel 的 Pod 設定下列資源：
+
+| | requests | limits |
+|---|---|---|
+| CPU | 200m | 2 |
+| 記憶體 | 128Mi | 512Mi |
+
+requests 是 K8s Sentinel 安裝後實際使用的量：在 1000 個 Pod 的叢集上，閒置時 45 MiB，使用中最多 80 MiB，CPU 為五分之一核心。limits 對應 [Event Retention](./features/event-retention-reference.md) 的筆數上限全部設為最大值的情況。
+
+上游量測的記憶體用量：
+
+| 列表的內容 | 記憶體 |
+|---|---|
+| 每一個列表都存滿一般大小的事件（每筆約 500 bytes） | 180 MiB |
+| 每一個列表都存滿 API Server 與 Tetragon 送出的最大事件（每筆約 5 KiB） | 410 MiB |
+
+512Mi 足以容納 Event Retention 的最大設定。Pod 因記憶體不足而重啟（`OOMKilled`），而且原因是一次讀取的清單超過 Pod 的記憶體時，必須調高記憶體限制，見 [已知限制](./limits-reference.md#已知限制)。
+
+上游量測的 CPU 用量：列表全滿時，每秒 1000 筆新事件約使用三分之一核心，沒有事件遺失。
+
+### 仍然使用 500m 與 256Mi 的安裝
+
+v0.98.0 以前的 limits 是 CPU 500m、記憶體 256Mi。只更新 Image 不會變更 limits。
+
+256Mi 在 Event Retention 的預設值下足夠，在最大值下不足：每一種嚴重性存滿 5000 筆大型事件（8 KB）時，讀取一次事件頁面就讓 Pod 因記憶體不足而被終止。Pod 被終止時遺失的事件不會顯示在事件頁面上，見 [Security Events 遺失的事件](./features/notifications.md#遺失的事件)。
+
+重新套用 `deploy/sentinel.yaml` 以取得 512Mi，步驟見 [升級到 v0.99](./installation/index.md#升級到-v099)。以下列指令確認：
+
+```bash
+kubectl -n sentinel-system get deploy sentinel -o jsonpath='{.spec.template.spec.containers[0].resources.limits}{"\n"}'
+```
+
+```text
+{"cpu":"2","memory":"512Mi"}
+```
+
 ## 已驗證的版本
 
 K8s Sentinel 讀取下列工具產生的資料，而這些資料的格式並不是對 K8s Sentinel 的承諾。下表是 K8s Sentinel 最近一次在實際運作的叢集上驗證過的版本，其他版本沒有驗證過。

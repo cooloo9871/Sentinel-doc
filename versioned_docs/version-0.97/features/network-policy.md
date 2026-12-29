@@ -29,7 +29,7 @@ Pod 的網路存取控制由 Network Policy 負責，TracingPolicy 表單沒有�
 
 進入「**Policies → Network Policy**」頁面後，所有已建立的 Network Policy 會以表格形式列出。
 
-![Network Policy 列表頁](/img/features/network-policy/list.png)
+![Network Policy 列表頁](/img/v0.98/features/network-policy/list.png)
 
 **表格欄位說明：**
 

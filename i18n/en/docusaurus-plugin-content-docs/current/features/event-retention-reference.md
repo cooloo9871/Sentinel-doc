@@ -25,12 +25,15 @@ Retention of Tetragon security events.
 
 ### Admission Events
 
-Retention of ValidatingAdmissionPolicy violation events. One limit covers every severity.
+Retention of ValidatingAdmissionPolicy violation events. A refused request (`Deny`) is Critical, and a violation let through with a warning (`Audit`) is Warning.
 
 | Field | Description | Default | Range |
 |---|---|---|---|
 | **Keep for (1–365 days)** | Days an event is kept | 30 | 1 to 365 |
-| **Max events (1–5000)** | Most events kept | 500 | 1 to 5000 |
+| **Max warning events (1–5000)** | Most Warning events kept | 500 | 1 to 5000 |
+| **Max critical events (1–5000)** | Most Critical events kept | 500 | 1 to 5000 |
+
+With both limits at 5000 and messages of ordinary length, the list takes about 8 MiB on the data volume and some tens of MiB of memory.
 
 ### Network Topology
 
@@ -89,7 +92,8 @@ Reasons the server gives when it refuses:
 | `maxWarnings must be 1–5000` | Security Events |
 | `maxCriticals must be 1–2000` | Security Events |
 | `ttlDays must be 1–365` | Admission Events |
-| `maxEvents must be 1–5000` | Admission Events |
+| `maxWarnings must be 1–5000` | Admission Events |
+| `maxCriticals must be 1–5000` | Admission Events |
 | `days must be 1–7` | Network Topology |
 | `The log is kept for 180 days or more, or for ever.` | Audit Log |
 
@@ -99,9 +103,30 @@ Security Events and Admission Events remove events when either condition holds. 
 
 | Condition | Events removed |
 |---|---|
-| Over the limit | The oldest events, until the number is back within the limit. Warning and Critical are counted separately for Security Events |
+| Over the limit | Warning and Critical are counted separately. A severity that is full removes its own oldest event for each new one, and never an event of the other severity |
 | Older than the days kept | At each periodic scan, events created longer ago than the days kept |
 
-After a limit is lowered or the days are shortened, existing events outside the new setting are not removed at the moment of saving but at the next periodic cleanup.
+When a limit is lowered, the oldest events of that severity are removed at the moment of saving. Every change is an entry in the [Audit Log](./audit-log.md) with each number before and after.
 
 Events outside the retention settings are deleted. Events that have to be kept longer must be forwarded to an external log system with [Syslog](./syslog.md).
+
+## API
+
+Changes require Manage on System.
+
+| Endpoint | Content |
+|---|---|
+| `GET /api/security-events/retention` | `{"maxWarnings": 500, "maxCriticals": 300, "ttlDays": 7}` |
+| `PUT /api/security-events/retention` | The body has the format of `GET` |
+| `GET /api/admission-events/retention` | `{"maxWarnings": 500, "maxCriticals": 500, "ttlDays": 30}` |
+| `PUT /api/admission-events/retention` | The body has the format of `GET`. When the body has `maxEvents` alone, its value is taken as both `maxWarnings` and `maxCriticals` |
+
+## The Single Limit of Admission Events up to v0.98.0
+
+Up to v0.98.0, Admission Events had one limit.
+
+| Case | Result |
+|---|---|
+| Upgrade to v0.99.0 | The limits of Warning and of Critical are both the number that was set. No event that was kept is removed, and with both severities full the list is twice as long as before |
+| Downgrade to v0.98.0 or earlier | The file in the data directory still carries one number, the sum of the two limits, so every event is kept after the downgrade |
+| Upgrade again after a downgrade | Both limits are that sum, at most 5000 each |

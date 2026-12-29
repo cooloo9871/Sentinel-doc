@@ -36,8 +36,8 @@ title: 管理角色
 | 訊息 | 處理方式 |
 |---|---|
 | `1 account has this role. Give them another role first.` | 在「**Settings → Users**」把使用這個角色的帳號改成其他角色，見下一節。再刪除角色 |
-| `1 Active Directory group has this role. Give it another role first.` | 在「**Settings → Active Directory**」的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
-| `1 LDAP group has this role. Give it another role first.` | 在「**Settings → LDAP**」的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
+| `1 Active Directory group has this role. Give it another role first.` | 在「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
+| `1 LDAP group has this role. Give it another role first.` | 在「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁的 **Group access** 區塊，把對應到這個角色的群組改成其他角色，按「**Save**」。再刪除角色 |
 
 ## 指派角色給帳號
 

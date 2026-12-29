@@ -16,7 +16,7 @@ The Dashboard is the home page after logging in to K8s Sentinel. It provides a r
 
 After logging in, the top of the Dashboard displays four statistics cards providing a real-time snapshot of cluster status.
 
-![Dashboard statistics cards](/img/features/dashboard/overview.png)
+![Dashboard statistics cards](/img/v0.98/features/dashboard/overview.png)
 
 | Card | Description |
 |---|---|

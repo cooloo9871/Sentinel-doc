@@ -19,6 +19,44 @@ Before deploying K8s Sentinel, confirm your environment meets all of the followi
 | kubectl | 1.32+ | For local cluster operations; a valid kubeconfig must be configured |
 | Access | cluster-admin | The installers create a Namespace, ClusterRoles and CRDs |
 
+## Resources of K8s Sentinel
+
+`deploy/sentinel.yaml` sets the following resources for the K8s Sentinel Pod:
+
+| | requests | limits |
+|---|---|---|
+| CPU | 200m | 2 |
+| Memory | 128Mi | 512Mi |
+
+The requests are what K8s Sentinel uses as installed: 45 MiB idle and up to 80 MiB in use on a cluster of 1000 Pods, and a fifth of a core. The limits are for the limits of [Event Retention](./features/event-retention-reference.md) all set to their maximum.
+
+Memory measured upstream:
+
+| What the lists hold | Memory |
+|---|---|
+| Every list full of events of ordinary size (about 500 bytes each) | 180 MiB |
+| Every list full of the largest events the API server and Tetragon send (about 5 KiB each) | 410 MiB |
+
+512Mi holds the largest Event Retention settings. When the Pod restarts for its memory (`OOMKilled`) because one read of a list is larger than the memory of the Pod, the memory limit must be raised, see [Known Limits](./limits-reference.md#known-limits).
+
+CPU measured upstream: with the lists full, 1000 new events a second took about a third of a core, and no event was lost.
+
+### Installations Still on 500m and 256Mi
+
+Up to v0.98.0 the limits were CPU 500m and memory 256Mi. Updating the image alone does not change the limits.
+
+256Mi is enough at the default Event Retention and not at the largest: with 5000 large events (8 KB) of each severity, a single read of an events page had the Pod killed for its memory. The events lost when the Pod is killed are not shown on the events pages, see [Lost events](./features/notifications.md#lost-events).
+
+Apply `deploy/sentinel.yaml` again to get 512Mi; the steps are in [Upgrading to v0.99](./installation/index.md#upgrading-to-v099). Confirm it with:
+
+```bash
+kubectl -n sentinel-system get deploy sentinel -o jsonpath='{.spec.template.spec.containers[0].resources.limits}{"\n"}'
+```
+
+```text
+{"cpu":"2","memory":"512Mi"}
+```
+
 ## Tested Versions
 
 K8s Sentinel reads what the following tools produce, and none of those formats is promised to it. The releases in this table are the ones K8s Sentinel was last verified against, on running clusters. Other releases are not verified.

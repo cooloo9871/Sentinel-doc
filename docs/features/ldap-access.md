@@ -14,16 +14,16 @@ LDAP 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，是在 K8s S
 ## 開始之前
 
 - 已完成 [連接 LDAP 目錄](./ldap.md)
-- 「**Settings → LDAP**」頁面最上方的「**Let LDAP accounts sign in**」已經勾選並按過「**Save**」。沒有勾選並儲存時，沒有任何 LDAP 帳號可以登入，以名稱加入帳號會顯示 `LDAP is not set up; do that under Settings, LDAP first`
+- 「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁中，**Connection** 區塊最上方的「**Let LDAP accounts sign in**」已經勾選並按過「**Save**」。沒有勾選並儲存時，沒有任何 LDAP 帳號可以登入，以名稱加入帳號會顯示 `LDAP is not set up; do that under Settings, Active Directory / LDAP first`
 
 ## 授權一個群組
 
 群組的成員以這裡指定的角色與 Namespace 登入。
 
-1. 進入「**Settings → LDAP**」，在 **Group access** 區塊按「**+ Add Group**」。
+1. 進入「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁，在 **Group access** 區塊按「**+ Add Group**」。
 2. 在 **LDAP group (name or DN)** 填入群組的名稱，也就是群組 DN 開頭的 `cn`，例如 `platform-admins`。
 3. 在 **Role** 選擇角色。預設為 `viewer`。
-4. 要把成員限制在部分 Namespace 時，在 **Namespaces** 填入 Namespace 名稱，以逗號分隔。留空表示整個叢集，欄位顯示 `Whole cluster`。
+4. 選擇成員的存取範圍。新增的一列為「**Whole cluster**」，成員可以存取整個叢集。要把成員限制在部分 Namespace 時，選擇「**Selected namespaces**」，並在列出的 Namespace 中勾選。選擇「**Selected namespaces**」而沒有勾選任何 Namespace 時無法儲存。
 5. 有多列群組時，以每一列右側的上、下箭頭調整順序。同時屬於多個群組的帳號，採用由上而下第一個符合的那一列。
 6. 在 **Test** 區塊的 **Username (optional)** 填入該群組一位成員的名稱，按「**Test**」。結果的最後一行顯示該帳號會取得的角色與範圍，例如：
 
@@ -61,7 +61,7 @@ K8s Sentinel 會先在 LDAP 目錄中查詢這個名稱，找到後才加入。�
 
 | 訊息 | 原因 | 處理方式 |
 |---|---|---|
-| `LDAP is not set up; do that under Settings, LDAP first` | LDAP 登入尚未啟用 | 在「**Settings → LDAP**」勾選「**Let LDAP accounts sign in**」並按「**Save**」，見 [連接 LDAP 目錄](./ldap.md#步驟四啟用並儲存) |
+| `LDAP is not set up; do that under Settings, Active Directory / LDAP first` | LDAP 登入尚未啟用 | 在「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁勾選「**Let LDAP accounts sign in**」並按「**Save**」，見 [連接 LDAP 目錄](./ldap.md#步驟四啟用並儲存) |
 | `LDAP has no account named "<名稱>"` | Base DN 之下找不到這個名稱的帳號，或有兩個項目符合這個名稱 | 確認帳號的名稱，以及 **User name attribute** 與 **User filter** |
 | `user "<名稱>" already exists` | 已經有同名的帳號：本機帳號、Active Directory 帳號，或已經由群組登入過、帶有 **By group** 標記的 LDAP 帳號 | 同名的是 LDAP 帳號時，對該帳號使用「**Access**」，見下一節 |
 
@@ -82,7 +82,7 @@ K8s Sentinel 會先在 LDAP 目錄中查詢這個名稱，找到後才加入。�
 
 ## 移除群組的授權
 
-1. 在「**Settings → LDAP**」的 **Group access** 區塊，按該列右側的垃圾桶圖示。
+1. 在「**Settings → Active Directory / LDAP**」的 **LDAP** 分頁的 **Group access** 區塊，按該列右側的垃圾桶圖示。
 2. 按「**Save**」。
 
 儲存後所有 LDAP 帳號都會被登出。只經由這個群組取得存取權限的帳號，再次登入時會被拒絕。

@@ -23,7 +23,7 @@ cd K8s_Sentinel
 git checkout <version>
 ```
 
-`<version>` 填入要安裝的版本標籤，例如 `v0.98.0`。
+`<version>` 填入要安裝的版本標籤，例如 `v0.99.0`。
 
 ---
 
@@ -50,6 +50,8 @@ bash deploy/install.sh
 2. **部署 K8s Sentinel**：以 `kubectl apply` 套用 `deploy/sentinel.yaml`，建立 Namespace、ServiceAccount、ClusterRole、ClusterRoleBinding、Deployment 和 Service。這一步排在 Tetragon 之前，因為 Tetragon 要安裝到它建立的 Namespace
 3. **部署 Tetragon**：叢集任一 Namespace 已有 Tetragon DaemonSet 時跳過；否則以 Cilium 官方 Helm Chart 安裝至 `sentinel-system`，成為 Helm release，設定 `hostNetwork=false` 與 `tetragon.grpc.address=0.0.0.0:54321`。無論 Tetragon 是否為本次安裝，腳本都會套用 `tetragon-grpc-policy.yaml`，讓 gRPC 埠只有 K8s Sentinel 能連（原因見 [安裝 Tetragon](./tetragon-install.md)）
 4. **部署 Trivy Operator**：叢集任一 Namespace 已有 Trivy Operator 的 Deployment 時跳過；否則以 `helm install` 安裝至 `sentinel-system`，套用 `deploy/trivy-operator-values.yaml`（詳見 [安裝 Trivy Operator](./trivy-operator.md)）。既有的 Trivy Operator 位於 `sentinel-system` 且沒有 Trivy 設定檔時，安裝程式只寫入關閉版本檢查與使用資料回報的設定，其他內容不變，見 [Trivy 的對外連線參考](./trivy-network.md)
+
+腳本另外建立 Audit Webhook 的 Token，存放在 Secret `sentinel-audit-webhook`。把 API Server 的 audit log 送到 K8s Sentinel 的步驟見 [串接 API Server Audit Log](./audit-webhook.md)。
 
 沒有 Cilium 的叢集還會多一個步驟：套用 `deploy/flow-agent.yaml` 安裝 flow agent（有 Cilium 時跳過），見 [沒有 Cilium 的叢集](./without-cilium.md)。
 

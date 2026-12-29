@@ -15,7 +15,7 @@ Changing the settings takes Manage on System.
 ## Changing the Retention Settings
 
 1. Open "**Settings → Event Retention**".
-2. Change the fields in the **Security Events**, **Admission Events** or **Network Topology** card. Each label carries the range it accepts, for example `Keep for (1–90 days)`. For the **Audit Log** card, see [Setting the Retention Period of the Audit Log](#setting-the-retention-period-of-the-audit-log).
+2. Change the fields in the **Security Events**, **Admission Events** or **Network Topology** card. Security Events and Admission Events each have one limit for Warning and one for Critical. Each label carries the range it accepts, for example `Keep for (1–90 days)`. For the **Audit Log** card, see [Setting the Retention Period of the Audit Log](#setting-the-retention-period-of-the-audit-log).
 3. Click "**Save**" at the bottom right of the page.
 
 "**Save**" can be clicked only when a field differs from what is stored, and it sends only the cards that changed. When everything is saved, the page shows:
@@ -23,6 +23,10 @@ Changing the settings takes Manage on System.
 ```text
 Retention updated.
 ```
+
+:::caution[Removed at once when a limit is lowered]
+When **Max warning events** or **Max critical events** is lowered and "**Save**" is clicked, the oldest events of that severity beyond the new limit are removed at once and cannot be brought back.
+:::
 
 ## Setting the Retention Period of the Audit Log
 

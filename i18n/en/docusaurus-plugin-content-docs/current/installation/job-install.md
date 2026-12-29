@@ -37,6 +37,8 @@ kubectl apply -f https://raw.githubusercontent.com/cooloo9871/K8s_Sentinel/main/
 
 The Job runs in `sentinel-system`, which is why the namespace is made first. The namespace is deliberately not in the Job's file: `kubectl delete -f deploy/install-job.yaml` is how a failed Job is cleaned up, and with the namespace in the file it would delete K8s Sentinel and Tetragon with it.
 
+The Job also makes the token of the audit webhook and stores it in the Secret `sentinel-audit-webhook`. For the steps that send the API server's audit log to K8s Sentinel, see [Wiring Up the API Server Audit Log](./audit-webhook.md).
+
 The Job's pod runs as a non-root user with every capability dropped, no privilege escalation and the default seccomp profile. It needs nothing of the node: it talks to the API server and downloads charts.
 
 **How it works**: this creates three resources, all in **`sentinel-system`**: the `sentinel-installer` ServiceAccount, a ClusterRoleBinding to `cluster-admin`, and the `sentinel-installer` Job. The Job starts a Pod that installs from inside the cluster, so the network environment is consistent and unaffected by local firewalls or proxies.

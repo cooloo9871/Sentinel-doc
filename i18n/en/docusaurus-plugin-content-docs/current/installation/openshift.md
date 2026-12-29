@@ -53,7 +53,7 @@ OpenShift has no Cilium, and the network features are supplied as follows:
 | **Route** | A pod reached through a Route is marked as exposed in the Network Topology, see [Network Topology](../features/network-topology-reference.md#openshift-route) |
 | **HTTP detail in the topology** | None: that is Cilium's |
 
-**Admission Events** need the API server's audit log, and on OpenShift the API server's settings belong to the platform: it cannot be pointed at K8s Sentinel. The installers add audit forwarders instead, a DaemonSet on the control-plane nodes that reads the audit log the API server writes there and sends K8s Sentinel the requests an admission policy refused or warned about, see [Audit Webhook](./audit-webhook.md#openshift-audit-forwarders).
+**Admission Events** need the API server's audit log, and on OpenShift the API server's settings belong to the platform: it cannot be pointed at K8s Sentinel. The installers add audit forwarders instead, a DaemonSet on the control-plane nodes that reads the audit log the API server writes there and sends K8s Sentinel the requests an admission policy refused or warned about, see [The audit forwarder on OpenShift](./audit-webhook-reference.md#the-audit-forwarder-on-openshift).
 
 **Vulnerabilities** lists every workload, the platform's own included, and those start as Not scanned: their images are pulled with the cluster's pull secret, which the scan jobs do not have. See [Images Only the Nodes Can Pull](./trivy-operator.md#images-only-the-nodes-can-pull) for how to scan them.
 

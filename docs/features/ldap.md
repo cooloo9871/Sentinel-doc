@@ -20,7 +20,7 @@ LDAP 登入可以與 [Active Directory 登入](./active-directory.md) 同時啟�
 | 項目 | 說明 |
 |---|---|
 | **伺服器的名稱與加密方式** | LDAP 伺服器的 DNS 名稱，例如 `ldap.example.com`，以及它提供的加密方式：LDAPS（TCP 636）或 StartTLS（TCP 389） |
-| **CA 憑證** | 簽發伺服器憑證的 CA 憑證，PEM 格式 |
+| **憑證的 SHA-256 指紋** | 伺服器憑證的 SHA-256 指紋，以及簽發它的 CA 憑證的 SHA-256 指紋。步驟一用它們核對 K8s Sentinel 從伺服器取得的憑證 |
 | **Bind 帳號與密碼** | K8s Sentinel 用來讀取目錄的帳號，以它的 DN 表示，例如 `cn=sentinel,ou=services,dc=example,dc=com`。它必須能讀取與搜尋使用者與群組，不需要讀取使用者的密碼 |
 | **Base DN** | 搜尋帳號與群組的起點，例如 `dc=example,dc=com` |
 | **群組的種類與位置** | 群組的 object class（`groupOfNames`、`groupOfUniqueNames` 或 `posixGroup`），以及群組所在的分支，例如 `ou=groups,dc=example,dc=com` |
@@ -32,18 +32,24 @@ LDAP 登入可以與 [Active Directory 登入](./active-directory.md) 同時啟�
 
 ## 步驟一：填寫連線設定
 
-進入「**Settings → LDAP**」。頁面最上方的「**Let LDAP accounts sign in**」在步驟四之前保持不勾選。
+進入「**Settings → Active Directory / LDAP**」，選擇頁面上方的 **LDAP** 分頁。**Connection** 區塊最上方的「**Let LDAP accounts sign in**」在步驟四之前保持不勾選。
 
 在 **Connection** 區塊填寫：
 
 1. **Encryption**：選擇伺服器提供的加密方式，`LDAPS` 或 `StartTLS`。選擇後 **Server URL** 的開頭會跟著改變：`LDAPS` 為 `ldaps://`，`StartTLS` 為 `ldap://`。
 2. **Server URL**：伺服器的名稱與 Port。LDAPS 例如 `ldaps://ldap.example.com:636`，StartTLS 例如 `ldap://ldap.example.com:389`。
-3. **CA certificate (PEM)**：貼上 CA 憑證的內容，包含 `-----BEGIN CERTIFICATE-----` 與 `-----END CERTIFICATE-----` 兩行。
-4. **Bind account**：Bind 帳號的 DN，例如 `cn=sentinel,ou=services,dc=example,dc=com`。
-5. **Bind password**：Bind 帳號的密碼。
-6. **Base DN**：例如 `dc=example,dc=com`。
+3. 按 **CA certificate (PEM)** 右上方的「**Get from server**」。K8s Sentinel 連到 **Server URL**，並在欄位下方列出伺服器出示的憑證。
+4. 核對 **SHA-256** 與管理員提供的伺服器憑證指紋相同。面板有 **CA SHA-256** 時，另外核對它與管理員提供的 CA 憑證指紋相同。
+5. 按「**Trust**」。**CA certificate (PEM)** 與 **Certificate name (optional)** 會被填入。此時尚未儲存任何設定。
+6. **Bind account**：Bind 帳號的 DN，例如 `cn=sentinel,ou=services,dc=example,dc=com`。
+7. **Bind password**：Bind 帳號的密碼。
+8. **Base DN**：例如 `dc=example,dc=com`。
 
-叢集的 DNS 解析不到伺服器的名稱時，在 **Server URL** 填入伺服器的 IP 位址（例如 `ldaps://192.0.2.20:636`），並在 **Certificate name (optional)** 填入憑證上的名稱（例如 `ldap.example.com`）。
+![LDAP 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/features/ldap/get-from-server.png)
+
+叢集的 DNS 解析不到伺服器的名稱時，在 **Server URL** 填入伺服器的 IP 位址（例如 `ldaps://192.0.2.20:636`）。面板的 **Certificate name** 顯示憑證上的名稱（例如 `ldap.example.com`），並標示 `Server URL has 192.0.2.20`。按「**Trust**」後，這個名稱會填入 **Certificate name (optional)**。
+
+面板顯示錯誤訊息而沒有「**Trust**」時，這張憑證無法使用，見 [無法信任的憑證](./ldap-reference.md#無法信任的憑證)。
 
 兩種加密方式都會驗證伺服器的憑證，在 TLS 建立之前不傳送任何資料。
 
@@ -80,7 +86,7 @@ Connected, and the bind account was accepted.
 
 ## 步驟四：啟用並儲存
 
-1. 勾選頁面最上方的「**Let LDAP accounts sign in**」。
+1. 勾選 **Connection** 區塊最上方的「**Let LDAP accounts sign in**」。
 2. 按「**Save**」。
 
 儲存成功時顯示：

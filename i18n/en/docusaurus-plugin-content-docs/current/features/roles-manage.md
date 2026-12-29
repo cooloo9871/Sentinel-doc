@@ -36,8 +36,8 @@ A role that is still in use is refused:
 | Message | What to do |
 |---|---|
 | `1 account has this role. Give them another role first.` | Under "**Settings → Users**", give the accounts that have this role another role, see the next section. Then delete the role |
-| `1 Active Directory group has this role. Give it another role first.` | Under "**Settings → Active Directory**", in the **Group access** card, give the group mapped to this role another role and click "**Save**". Then delete the role |
-| `1 LDAP group has this role. Give it another role first.` | Under "**Settings → LDAP**", in the **Group access** card, give the group mapped to this role another role and click "**Save**". Then delete the role |
+| `1 Active Directory group has this role. Give it another role first.` | On the **Active Directory** tab of "**Settings → Active Directory / LDAP**", in the **Group access** card, give the group mapped to this role another role and click "**Save**". Then delete the role |
+| `1 LDAP group has this role. Give it another role first.` | On the **LDAP** tab of "**Settings → Active Directory / LDAP**", in the **Group access** card, give the group mapped to this role another role and click "**Save**". Then delete the role |
 
 ## Giving an Account a Role
 

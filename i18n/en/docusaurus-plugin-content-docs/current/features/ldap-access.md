@@ -14,16 +14,16 @@ Which setting applies when an account has more than one is explained in [How Acc
 ## Before You Start
 
 - [Connecting to an LDAP Directory](./ldap.md) is completed
-- "**Let LDAP accounts sign in**", at the top of the "**Settings → LDAP**" page, is ticked and "**Save**" was clicked. Until it is ticked and saved, no LDAP account can sign in, and adding an account by name shows `LDAP is not set up; do that under Settings, LDAP first`
+- "**Let LDAP accounts sign in**", at the top of the **Connection** card on the **LDAP** tab of "**Settings → Active Directory / LDAP**", is ticked and "**Save**" was clicked. Until it is ticked and saved, no LDAP account can sign in, and adding an account by name shows `LDAP is not set up; do that under Settings, Active Directory / LDAP first`
 
 ## Giving a Group Access
 
 The members of the group sign in with the role and namespaces given here.
 
-1. Open "**Settings → LDAP**" and click "**+ Add Group**" in the **Group access** card.
+1. Open the **LDAP** tab of "**Settings → Active Directory / LDAP**" and click "**+ Add Group**" in the **Group access** card.
 2. Enter the group's name in **LDAP group (name or DN)**: the `cn` its DN starts with, for example `platform-admins`.
 3. Choose the role in **Role**. The default is `viewer`.
-4. To limit the members to some namespaces, enter the namespace names in **Namespaces**, separated by commas. Empty means the whole cluster, and the field shows `Whole cluster`.
+4. Choose what the members reach. A new row is "**Whole cluster**": the members reach the whole cluster. To limit the members to some namespaces, choose "**Selected namespaces**" and tick them in the list. "**Selected namespaces**" with none ticked cannot be saved.
 5. With several rows, order them with the up and down arrows at the right of each row. For an account in several groups, the first matching row from the top applies.
 6. In the **Test** card, enter the name of a member of the group in **Username (optional)** and click "**Test**". The last line of the result shows the role and scope the account would get, for example:
 
@@ -61,7 +61,7 @@ Messages shown when the account cannot be added:
 
 | Message | Cause | What to do |
 |---|---|---|
-| `LDAP is not set up; do that under Settings, LDAP first` | LDAP sign-in is not switched on | Tick "**Let LDAP accounts sign in**" under "**Settings → LDAP**" and click "**Save**", see [Connecting to an LDAP Directory](./ldap.md#step-4-switch-it-on-and-save) |
+| `LDAP is not set up; do that under Settings, Active Directory / LDAP first` | LDAP sign-in is not switched on | Tick "**Let LDAP accounts sign in**" on the **LDAP** tab of "**Settings → Active Directory / LDAP**" and click "**Save**", see [Connecting to an LDAP Directory](./ldap.md#step-4-switch-it-on-and-save) |
 | `LDAP has no account named "<name>"` | No account of that name is found under the base DN, or two entries have that name | Check the account's name, and **User name attribute** and **User filter** |
 | `user "<name>" already exists` | There is already an account of that name: a local account, an Active Directory account, or an LDAP account that has signed in through a group and carries the **By group** badge | When it is an LDAP account, use "**Access**" on it, see the next section |
 
@@ -82,7 +82,7 @@ If the account is still in a group listed under **Group access**, it comes back 
 
 ## Removing a Group's Access
 
-1. Under "**Settings → LDAP**", in the **Group access** card, click the trash icon at the right of the row.
+1. On the **LDAP** tab of "**Settings → Active Directory / LDAP**", in the **Group access** card, click the trash icon at the right of the row.
 2. Click "**Save**".
 
 Saving signs every LDAP account out. An account that had access only through this group is refused when it signs in again.
