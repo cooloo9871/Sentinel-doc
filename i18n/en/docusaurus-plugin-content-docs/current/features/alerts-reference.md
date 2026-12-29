@@ -63,7 +63,7 @@ When a new event reaches K8s Sentinel, for each enabled rule:
 2. The rule's cooldown is checked. Inside the cooldown nothing is sent.
 3. A message in Slack format is built and sent to the webhook URL with an HTTP POST.
 
-All alerts raised by events pass through one bounded queue and are sent in order by a single sender:
+Each webhook has a queue of its own, at most 4 MiB, sent in the order the events came. A webhook that does not answer holds up only itself, no other webhook and never the event lists:
 
 | Case | Behaviour |
 |---|---|
@@ -71,7 +71,10 @@ All alerts raised by events pass through one bounded queue and are sent in order
 | HTTP 429 received | Waits as `Retry-After` says and retries a few times |
 | HTTP 5xx received | Retries |
 | Another HTTP 4xx received | Does not retry |
-| Queue full | The alert is dropped and logged |
+| Queue full | The oldest waiting Warnings are given up before any Critical. What was given up is counted in the K8s Sentinel log, and on the Alerts page as a failed delivery |
+| A burst of events | Thousands of alerts reach the receiver at the pace above, the last of them later by as many seconds |
+| The rule is deleted or disabled while alerts wait | Nothing more of what waited is sent |
+| The rule is changed while alerts wait | When its turn comes, each waiting alert is judged again by the rule's severities, namespaces, policies and event types as they are then, and goes to the webhook URL the rule has then. An alert that is sent carries the rule name it was made with |
 | "**Test**" | Does not pass through the queue; it is sent synchronously and the page shows success or failure at once |
 
 Slack limits the rate for each app: two rules pointing at different webhook URLs of the same Slack app share one limit.

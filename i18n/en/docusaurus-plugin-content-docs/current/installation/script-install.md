@@ -23,7 +23,7 @@ cd K8s_Sentinel
 git checkout <version>
 ```
 
-`<version>` is the release tag to install, for example `v0.98.0`.
+`<version>` is the release tag to install, for example `v0.99.0`.
 
 ---
 
@@ -50,6 +50,8 @@ The script runs the following flow:
 2. **kubectl apply the K8s Sentinel manifest** - Creates the required Namespace, ServiceAccount, ClusterRole, ClusterRoleBinding, Deployment, and Service resources. It comes before Tetragon, which is installed into the namespace it makes
 3. **Deploy Tetragon** - Skipped when a Tetragon DaemonSet already exists in any namespace; otherwise installed from the official Cilium Helm Chart into `sentinel-system` as a Helm release with `hostNetwork=false` and `tetragon.grpc.address=0.0.0.0:54321`. Whether or not Tetragon was installed just now, the script applies `tetragon-grpc-policy.yaml` so that only K8s Sentinel can reach the gRPC port (see [Installing Tetragon](./tetragon-install.md) for the reason)
 4. **Deploy Trivy Operator** - Skipped when a Trivy Operator Deployment already exists in any namespace of the cluster; otherwise installed into `sentinel-system` with `helm install`, using `deploy/trivy-operator-values.yaml` (see [Installing Trivy Operator](./trivy-operator.md)). When the existing Trivy Operator is in `sentinel-system` and has no Trivy config file, the installer writes only the setting that switches off the version check and usage data and leaves everything else as it is, see [What Trivy Contacts Reference](./trivy-network.md)
+
+The script also makes the token of the audit webhook and stores it in the Secret `sentinel-audit-webhook`. For the steps that send the API server's audit log to K8s Sentinel, see [Wiring Up the API Server Audit Log](./audit-webhook.md).
 
 On a cluster without Cilium there is one more step: `deploy/flow-agent.yaml` is applied to install the flow agents (skipped where Cilium is found), see [Clusters Without Cilium](./without-cilium.md).
 

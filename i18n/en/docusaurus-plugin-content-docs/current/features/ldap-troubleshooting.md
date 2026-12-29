@@ -5,7 +5,7 @@ title: Troubleshooting LDAP Sign-In
 
 # Troubleshooting LDAP Sign-In
 
-This page lists, by symptom, what to do when connecting to LDAP or signing in with an LDAP account fails. The first half covers errors shown by "**Test**" and "**Save**" under "**Settings → LDAP**"; the second half covers what people meet on the sign-in form.
+This page lists, by symptom, what to do when connecting to LDAP or signing in with an LDAP account fails. The first half covers errors shown by "**Test**" and "**Save**" on the **LDAP** tab of "**Settings → Active Directory / LDAP**"; the second half covers what people meet on the sign-in form.
 
 ## Test Shows a Certificate Name Mismatch
 
@@ -33,7 +33,29 @@ x509: certificate signed by unknown authority
 
 What is in **CA certificate (PEM)** is not the CA that issued the server's certificate.
 
-Get the certificate of the CA that issued the server's certificate (as PEM) from the directory's administrator, paste it into **CA certificate (PEM)** and click "**Test**" again.
+1. Click "**Get from server**" at the top right of **CA certificate (PEM)**.
+2. Compare **SHA-256** and **CA SHA-256** in the panel with the fingerprints the directory's administrator gave you.
+3. Click "**Trust**".
+4. Type the bind account's password in **Bind password** again.
+5. Click "**Test**", and "**Save**" once it succeeds.
+
+## Test Shows the Certificate Has Changed
+
+The error contains:
+
+```text
+the server's certificate is not the one in the settings, nor issued by it: the certificate has changed, or this is another server.
+```
+
+The message goes on with the certificate the server presented, its issuer and its SHA-256 fingerprint. The server presents a certificate that is not the one trusted in the settings, nor issued by it. Until it is trusted again, every sign-in through this directory fails.
+
+Confirm with the directory's administrator that the fingerprint in the message is that of the server's present certificate, then:
+
+1. Click "**Get from server**" at the top right of **CA certificate (PEM)**.
+2. Compare **SHA-256** and **CA SHA-256** in the panel with the fingerprints the directory's administrator gave you.
+3. Click "**Trust**".
+4. Type the bind account's password in **Bind password** again.
+5. Click "**Test**", and "**Save**" once it succeeds.
 
 ## Test Shows the Server Cannot Be Reached
 
@@ -185,7 +207,7 @@ LDAP could not be reached, so this account could not be checked. Local accounts 
 
 K8s Sentinel cannot reach the LDAP server, or the bind account is refused. With Active Directory sign-in switched on too, an Active Directory account that has not signed in before sees this message as well during that time, see [While One Directory Cannot Be Reached](./ldap-concepts.md#while-one-directory-cannot-be-reached).
 
-Sign in with the local Admin account, click "**Test**" under "**Settings → LDAP**", and follow the matching section in the first half of this page.
+Sign in with the local Admin account, click "**Test**" on the **LDAP** tab of "**Settings → Active Directory / LDAP**", and follow the matching section in the first half of this page.
 
 ## Someone Sees That LDAP Is Set Up Wrongly
 
@@ -197,7 +219,7 @@ LDAP sign-in is set up wrongly: its group base DN was not found. Ask an administ
 
 The branch at **Group base DN** was removed from the directory after the settings were saved. No LDAP account can sign in.
 
-Sign in with the local Admin account, change **Group base DN** under "**Settings → LDAP**" to the DN of the branch the groups are in, and click "**Save**".
+Sign in with the local Admin account, change **Group base DN** on the **LDAP** tab of "**Settings → Active Directory / LDAP**" to the DN of the branch the groups are in, and click "**Save**".
 
 ## Someone Sees That the Settings Were Just Changed
 

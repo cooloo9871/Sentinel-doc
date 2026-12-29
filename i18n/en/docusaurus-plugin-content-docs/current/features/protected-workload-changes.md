@@ -60,7 +60,7 @@ To change the rules (Process Rules, File Rules) or to switch the Mode, first cre
 
 5. Click "**Delete**" on the temporary policy and confirm. Run the command of step 2 once more and check that no node lists it.
 
-Where Tetragon is in another namespace, put that namespace in place of `sentinel-system` in the command. A policy the list marks **Not active** has not been loaded, see [Not active](./tracing-policy.md#not-active).
+Where Tetragon is in another namespace, put that namespace in place of `sentinel-system` in the command. A policy the list marks **Not active** has not been loaded. The mark appears by itself after a save, without "**Refresh**", see [Not active](./tracing-policy.md#not-active).
 
 The parts of a change take effect at different steps:
 

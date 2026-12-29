@@ -20,7 +20,7 @@ After logging in, the top of the Dashboard displays four statistics cards provid
 
 | Card | Description |
 |---|---|
-| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), Trivy Operator, and the audit log on a cluster with audit forwarders (OpenShift). A source the cluster does not have is not counted. Shown in red when any source is not delivering; a red banner appears as well when a stream (Tetragon or the flow stream) has failed or Hubble Relay cannot reach a node. The state of each source is on the "Cluster → Event Sources" page |
+| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), the audit log and Trivy Operator. A flow stream or a Trivy Operator the cluster does not have is not counted; the audit log is counted on every cluster. Shown in red when any source is not delivering, and in grey with `No audit log` only when the audit log sent no batch in the last 24 hours. A red banner appears as well when a stream (Tetragon or the flow stream) has failed, the audit log is refused or has stopped, or Hubble Relay cannot reach a node. The state of each source is on the "Cluster → Event Sources" page |
 | **Security Events** | Total number of security events (kprobe violations) recorded so far; includes both Warning and Critical events |
 | **Admission Events** | Total number of Kubernetes admission control violations recorded by ValidatingAdmissionPolicy (VAP) |
 | **Policies in Protect** | How many Tracing Policies are in Protect, out of how many (for example `2 / 4`); shown in red while any policy is in Protect |
@@ -31,8 +31,22 @@ How the Event Sources card decides that a source is delivering:
 |---|---|
 | **Tetragon** | Every node's agent is ready, its event stream is connected, and it lost no events within the last five minutes. Otherwise the card names the nodes where it is not |
 | **Flow stream** | The stream from Hubble Relay or the flow agents is connected, lost no flows within the last five minutes, and Hubble Relay reaches every node. When it does not, the card names the nodes |
-| **Audit log** | Every node's audit forwarder is reporting and gave up no events within the last five minutes |
+| **Audit log** | The batches of the API server are arriving. On a cluster with audit forwarders (OpenShift), every node's forwarder is reporting and gave up no events within the last five minutes |
 | **Trivy Operator** | Its reports can be read and a new one has been written within the last 7 days |
+
+What the card shows when the audit log is not delivering:
+
+| The card shows | Colour | Meaning |
+|---|---|---|
+| `Audit log refused` | Red | Requests are refused for their token and no batch is taken |
+| `Audit log stopped` | Red | Batches were arriving and have stopped |
+| `No audit log` | Grey | No batch was sent in the last 24 hours. Admission Events is then incomplete |
+
+A request that is refused while batches arrive does not turn the card red.
+
+![The Dashboard with the red banner, the Event Sources card showing 2 / 3 and Audit log refused](/img/features/dashboard/audit-log-refused.png)
+
+For what to do in each state, see [Troubleshooting an Audit Log That Does Not Arrive](../installation/audit-webhook-troubleshooting.md).
 
 How many events each source lost, and when, is on the Event Sources page, see [Lost Events](./namespace-view.md#lost-events).
 

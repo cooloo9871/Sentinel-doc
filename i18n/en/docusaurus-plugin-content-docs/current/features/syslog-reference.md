@@ -80,6 +80,15 @@ Messages for Security Events and Admission Events:
 | **UDP** | No connection is made and delivery is not guaranteed. Nothing is answered on success or on failure, so a syslog server that does not exist goes unnoticed |
 | **TCP** | A connection is made before sending. A server that refuses the connection is recorded as not delivered |
 
+Each syslog config has a queue of its own, at most 4 MiB, and Security Events and Admission Events are sent in the order they came:
+
+| Case | Behaviour |
+|---|---|
+| The receiver is slow or does not answer | Holds up this config only, no other config and never the event lists |
+| Queue full | The oldest waiting Warnings are given up before any Critical. What was given up is counted in the K8s Sentinel log |
+| The config is deleted or disabled while events wait | Nothing more of what waited is sent |
+| The config is changed while events wait | When its turn comes, each waiting event is judged again by the config's Severity, Namespaces, Policies and Event type as they are then, and goes to the address the config has then |
+
 Messages for the Audit Log:
 
 | Protocol | Behaviour |

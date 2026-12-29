@@ -56,8 +56,8 @@ Persistent data is stored at the following paths:
 | Path | Purpose |
 |---|---|
 | `/data/sentinel/users.json` | User accounts and password hashes |
-| `/data/sentinel/directory.json` | The Settings → Active Directory settings, with the bind account's password |
-| `/data/sentinel/ldap.json` | The Settings → LDAP settings, with the bind account's password |
+| `/data/sentinel/directory.json` | The settings of the Active Directory tab of Settings → Active Directory / LDAP, with the bind account's password |
+| `/data/sentinel/ldap.json` | The settings of the LDAP tab of Settings → Active Directory / LDAP, with the bind account's password |
 | `/data/sentinel/.jwt-secret` | The JWT token signing key, auto-generated on first startup; can be overridden by the `JWT_SECRET` environment variable |
 | `/data/sentinel/` (rest) | Alert / syslog configs, custom templates, Security / Admission event history and the Audit Log |
 | `/data/sentinel/internal-networks.json` | The internal networks of Settings → Internal Networks |
