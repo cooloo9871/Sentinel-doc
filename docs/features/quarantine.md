@@ -23,7 +23,7 @@ Quarantine 的運作方式如下：
 - **隔離狀態記錄在 Pod 的 `sentinel.io/quarantine=true` Label 上**，因此即使 K8s Sentinel 重啟，隔離狀態依然存在。
 - 隔離由一條叢集層級的 Cilium Policy **`sentinel-quarantine`** 實現，它以上述 Label 選取目標 Pod。此 Policy 會在第一次執行隔離時自動建立。它在 Network Policy 列表中為唯讀，不能從那裡編輯。
 - **沒有 Cilium 的叢集**：改用同名的 `AdminNetworkPolicy`（叢集需提供這個 API，例如 OpenShift 的 OVN-Kubernetes），見下方 [沒有 Cilium 時的隔離](#沒有-cilium-時的隔離)。兩者都沒有時，Quarantine 會被拒絕並說明原因。
-- **若 Pod 被刪除重建，新 Pod 不會帶有隔離 Label**，也就不再受隔離限制。若威脅可能隨工作負載重建復發，請搭配其他 Policy 進行防護。
+- **若 Pod 被刪除重建，新 Pod 不會帶有隔離 Label**，也就不再受隔離限制。若威脅可能隨工作負載重建復發，請搭配其他 Policy 進行防護。Deployment 的 rollout 也會刪除被隔離的 Pod，rollout 之前先依 [Rollout 之前保留被隔離的 Pod](./protected-workload-changes.md#rollout-之前保留被隔離的-pod) 進行。
 
 ### 所在節點仍然連得到被隔離的 Pod
 

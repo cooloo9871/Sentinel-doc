@@ -48,6 +48,8 @@ Navigate to the **"TracingPolicy"** page to see all created Policies listed in a
 - **Policies applied with `kubectl`** (Created By is `k8s-apply`): always open directly in the **YAML editor**, showing the YAML as its author wrote it - a save from the form would rewrite field order, quoting and comments, leaving the file in git no longer matching the cluster
 :::
 
+A policy in Protect is out of effect for about a second on every node while it is edited or switched. For the steps that leave no gap, see [Changing a Protected Workload Without a Gap](./protected-workload-changes.md).
+
 ---
 
 ## Creating a New Policy
