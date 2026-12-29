@@ -76,7 +76,7 @@ While the policy is in Protect, nobody can run a command in the container with `
 
 - **Everything the image has may run, by path**: a shell or `curl` that ships in the image can still be run by whoever gets into the application; only what was added afterwards is stopped
 - **The list is paths, not contents**: a listed file overwritten in place still runs; a script handed to an interpreter the image has (`sh x.sh`, `python x.py`) is the interpreter running; so is a new binary run through the image's own loader. A read-only root filesystem closes the first; nothing here closes the other two
-- **Rolling out a new image**: a new image's files can only be read once a container of it runs, which K8s Sentinel checks every 15 seconds. Until then a file that is new in that image is treated as not belonging. Between versions of one image most paths are the same and nothing happens; but when the new image starts with a file the old one did not have, a lock in Protect keeps the new container from starting at all, see [New Image Blocked](#new-image-blocked) below. Roll out in Monitoring when the image changes that much
+- **Rolling out a new image**: a new image's files can only be read once a container of it runs, which K8s Sentinel checks every 15 seconds. Until then a file that is new in that image is treated as not belonging. Between versions of one image most paths are the same and nothing happens; but when the new image starts with a file the old one did not have, a lock in Protect keeps the new container from starting at all, see [New Image Blocked](#new-image-blocked) below. When the new image runs files the old one did not have, follow [Moving an Image Lockdown Workload to an Image With New Files](./protected-workload-changes.md#moving-an-image-lockdown-workload-to-an-image-with-new-files) before the rollout. With the lock only set to Monitoring for the rollout, the workload is not protected until it is back in Protect
 - **A container's first seconds are not covered**: Tetragon puts a new container under a policy a moment after it starts, so a file written and run in that time runs
 - **Executables on volumes are not listed**: only the image's own filesystem is, so a script mounted from a ConfigMap and run directly is stopped
 - **Init containers that run once and exit are left alone**. A sidecar written as an init container with `restartPolicy: Always` stays running and is locked like any other container, and so is a container a webhook adds to the pod
@@ -97,6 +97,8 @@ The Tracing Policy list then marks that policy with a red **New image blocked, s
 1. Set the policy's Mode to `Monitoring`
 2. Let the new container start and K8s Sentinel read the new image's list (within 15 seconds)
 3. Set the Mode back to `Protect`
+
+From step 1 until step 3 is done, this lock does not protect the workload. Following [Moving an Image Lockdown Workload to an Image With New Files](./protected-workload-changes.md#moving-an-image-lockdown-workload-to-an-image-with-new-files) before the rollout keeps the workload out of this state.
 
 :::note[K8s Sentinel does not take a lock out of Protect on its own]
 Doing so would let anyone allowed to create a pod with the workload's labels switch a lock off, so lowering protection is left to the administrator.

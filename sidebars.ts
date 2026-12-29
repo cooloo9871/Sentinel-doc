@@ -51,6 +51,7 @@ const sidebars: SidebarsConfig = {
             'features/execution-mode',
             'features/image-lockdown',
             'features/behavior-discovery',
+            'features/protected-workload-changes',
           ],
         },
         {

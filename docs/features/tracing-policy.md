@@ -52,6 +52,8 @@ TracingPolicy 是 Cilium/Tetragon 定義的 Custom Resource Definition（CRD）�
 **Mode 支援 inline 切換**：直接點擊列表中 Mode 欄位的下拉選單即可切換 Monitoring / Protect，Tetragon Agent 會在數秒內套用，無需進入編輯頁面。
 :::
 
+修改或切換一個處於 Protect 的 Policy 時，它在每個節點上約有一秒不生效。不中斷保護的步驟見 [變更受保護的工作負載而不中斷保護](./protected-workload-changes.md)。
+
 ---
 
 ## 建立新 Policy

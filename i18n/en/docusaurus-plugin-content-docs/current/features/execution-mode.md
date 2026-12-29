@@ -25,6 +25,8 @@ The quickest way to switch modes: on the **Tracing Policy list page**, click the
 
 The Tetragon Agent applies the new mode within seconds - no need to open the edit page or restart any service.
 
+While the mode switches, the policy neither blocks nor records for about a second on every node. For the steps that leave no gap, see [Editing a Policy That Is in Protect](./protected-workload-changes.md#editing-a-policy-that-is-in-protect).
+
 ---
 
 ## Method 2: In the Create / Edit Page

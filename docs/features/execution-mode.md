@@ -25,6 +25,8 @@ K8s Sentinel 的每條 TracingPolicy 皆支援兩種執行模式，可依照部�
 
 Tetragon Agent 會在數秒內套用新模式，無需進入編輯頁面或重啟任何服務。
 
+切換模式時，該 Policy 在每個節點上約有一秒既不阻擋也不記錄。不中斷的切換步驟見 [修改 Protect 中的 Policy](./protected-workload-changes.md#修改-protect-中的-policy)。
+
 ---
 
 ## 方法二：在建立/編輯頁面設定

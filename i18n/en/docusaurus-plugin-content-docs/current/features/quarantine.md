@@ -23,7 +23,7 @@ Quarantine behaves as follows:
 - **The state is the Pod's `sentinel.io/quarantine=true` label**, so it survives a K8s Sentinel restart.
 - Isolation is enforced by one cluster-wide Cilium policy, **`sentinel-quarantine`**, which selects that label. It is created the first time it is needed. It is read-only in the Network Policy list and cannot be edited from there.
 - **On a cluster without Cilium** the policy is an `AdminNetworkPolicy` of the same name, where the cluster serves that API (OVN-Kubernetes on OpenShift does), see [Quarantine Without Cilium](#quarantine-without-cilium) below. With neither, Quarantine is refused and says why.
-- **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine. If the threat may return with the recreated workload, combine quarantine with other policies.
+- **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine. If the threat may return with the recreated workload, combine quarantine with other policies. The rollout of a Deployment deletes a quarantined pod as well; before a rollout, follow [Keeping a Quarantined Pod Before a Rollout](./protected-workload-changes.md#keeping-a-quarantined-pod-before-a-rollout).
 
 ### The Pod's Own Node Still Reaches It
 
