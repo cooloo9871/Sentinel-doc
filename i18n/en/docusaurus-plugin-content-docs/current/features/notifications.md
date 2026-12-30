@@ -117,7 +117,7 @@ The rows are not events:
 |---|---|
 | An agent's stream ends (the agent restarts, is replaced, or the connection breaks) | From the last message of that stream, or from its end when it carried none, to the opening of the next stream |
 | An agent runs and K8s Sentinel has never read it | From when K8s Sentinel found the agent. For the agents that are there when K8s Sentinel starts, from when their Pod was made and no earlier than K8s Sentinel last ran |
-| K8s Sentinel itself restarts or is upgraded, with its data on [persistent storage](../installation/persistent-storage.md) | One period on every node, from the time K8s Sentinel last wrote before it stopped |
+| K8s Sentinel itself restarts or is upgraded, with its data on [persistent storage](../installation/persistent-storage.md) | One period on every node, from the time K8s Sentinel last wrote before it stopped. An ordinary update leaves less than a second, and a period of under a second is not a row, so there is no `not recorded` row after an update |
 | A node leaves the cluster | The node's period ends then |
 | A node is in the cluster without an agent | The node's period stays open |
 | A stream opens and ends within 10 seconds without a message | The period stays open |

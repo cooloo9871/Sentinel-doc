@@ -70,9 +70,9 @@ kubectl -n sentinel-system set image daemonset/sentinel-audit-forwarder forwarde
 
 1. 側邊欄下方顯示 `v0.100.0`。
 2. 進入「**Cluster → Event Sources**」：
-   - **Tetragon agents** 區塊的每一張卡片顯示 `Healthy`，**Not recorded** 顯示升級期間沒有被記錄的時間。這一列只在資料存放在 [永久儲存](./persistent-storage.md) 時出現
+   - **Tetragon agents** 區塊的每一張卡片顯示 `Healthy`
    - **API Server** 區塊的每一張卡片顯示 **Receiving**。K8s Sentinel 啟動後 2 分鐘內，各台 API Server 的卡片可能是灰色的 **Nothing Received**。2 分鐘後有卡片為紅色時，那一台 control plane 節點沒有送出 audit log，依 [排除 Audit Log 沒有送達的問題](./audit-webhook-troubleshooting.md#某一台-api-server-顯示-stopped-或紅色的-nothing-received) 處理
-3. 「**Events → Security Events**」的列表中有一列 `not recorded`，是升級期間每一個節點沒有被記錄的時間，見 [沒有被記錄的時間](../features/notifications.md#沒有被記錄的時間)。
+3. 「**Events → Security Events**」的列表不會因為這次更新而多出 `not recorded` 列。資料存放在 [永久儲存](./persistent-storage.md) 時，K8s Sentinel 的一次更新在每一個節點留下不到一秒沒有被記錄的時間，而不到一秒的一段不列出。見 [沒有被記錄的時間](../features/notifications.md#沒有被記錄的時間)。
 
 升級後第一次列出各台 API Server 時，先前沒有設定 Audit Webhook 的 control plane 節點會以紅色顯示。這不是升級造成的：v0.99 在這種叢集上顯示 **Receiving**，而那一台 API Server 拒絕的請求一直沒有出現在 Admission Events。
 

@@ -70,9 +70,9 @@ kubectl -n sentinel-system set image daemonset/sentinel-audit-forwarder forwarde
 
 1. The bottom of the sidebar shows `v0.100.0`.
 2. Open "**Cluster → Event Sources**":
-   - Every card in the **Tetragon agents** block shows `Healthy`, and **Not recorded** shows the time that was not recorded during the upgrade. The row is there only when the data is on [persistent storage](./persistent-storage.md)
+   - Every card in the **Tetragon agents** block shows `Healthy`
    - Every card in the **API Server** block shows **Receiving**. For 2 minutes after K8s Sentinel starts, the cards of single API servers may be a grey **Nothing Received**. When a card is red after those 2 minutes, that control plane node is not sending its audit log: follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md#one-api-server-shows-stopped-or-a-red-nothing-received)
-3. The list under "**Events → Security Events**" has a row `not recorded`, which is the time every node was not recorded during the upgrade, see [Time that was not recorded](../features/notifications.md#time-that-was-not-recorded).
+3. The list under "**Events → Security Events**" gets no `not recorded` row from this update. With the data on [persistent storage](./persistent-storage.md), an update of K8s Sentinel leaves less than a second not recorded on every node, and a period of under a second is not a row. See [Time that was not recorded](../features/notifications.md#time-that-was-not-recorded).
 
 When the API servers are listed one by one for the first time after the upgrade, a control plane node on which the audit webhook was never set up is shown in red. The upgrade did not cause that: v0.99 showed **Receiving** on such a cluster, and the requests that API server refused have been missing from Admission Events all along.
 

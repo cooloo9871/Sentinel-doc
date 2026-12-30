@@ -117,7 +117,7 @@ demo-worker · not recorded · 2026/12/30 08:36:02 – 08:36:07 · 5 s
 |---|---|
 | Agent 的串流結束（Agent 重啟、被取代、連線中斷） | 從該串流最後一則訊息的時間開始，串流沒有送過訊息時從它結束的時間開始，到下一個串流建立為止 |
 | Agent 正在執行，但 K8s Sentinel 從未讀取過它 | 從 K8s Sentinel 發現這個 Agent 時開始。K8s Sentinel 啟動時已經存在的 Agent，從 Pod 建立的時間開始，但不早於 K8s Sentinel 上一次執行的時間 |
-| K8s Sentinel 自己重啟或升級，資料存放在 [永久儲存](../installation/persistent-storage.md) | 每一個節點各有一段，從 K8s Sentinel 停止前最後寫入的時間開始 |
+| K8s Sentinel 自己重啟或升級，資料存放在 [永久儲存](../installation/persistent-storage.md) | 每一個節點各有一段，從 K8s Sentinel 停止前最後寫入的時間開始。一次一般的更新留下不到一秒，不到一秒的一段不列出，因此更新後沒有 `not recorded` 列 |
 | 節點離開叢集 | 該節點的一段在此結束 |
 | 節點仍在叢集中，但沒有 Agent | 該節點的一段持續不結束 |
 | 串流建立後 10 秒內結束，而且沒有送過訊息 | 這一段不結束 |
