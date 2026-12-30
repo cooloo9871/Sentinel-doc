@@ -14,7 +14,7 @@ Which setting applies when an account has more than one is explained in [About A
 ## Before You Start
 
 - [Connecting to Active Directory](./active-directory.md) is completed
-- "**Let Active Directory accounts sign in**", at the top of the **Connection** card on the **Active Directory** tab of "**Settings → Active Directory / LDAP**", is ticked and "**Save**" was clicked. Until it is ticked and saved, no Active Directory account can sign in, and adding an account by name shows `Active Directory is not set up; do that under Settings, Active Directory / LDAP first`
+- "**Enable**", at the top of the **Connection** card on the **Active Directory** tab of "**Settings → Active Directory / LDAP**", is ticked and "**Save**" was clicked. Until it is ticked and saved, no Active Directory account can sign in, and adding an account by name shows `Active Directory is not set up; do that under Settings, Active Directory / LDAP first`
 
 ## Giving a Group Access
 
@@ -59,7 +59,7 @@ Messages shown when the account cannot be added:
 
 | Message | Cause | What to do |
 |---|---|---|
-| `Active Directory is not set up; do that under Settings, Active Directory / LDAP first` | Active Directory sign-in is not switched on | Tick "**Let Active Directory accounts sign in**" on the **Active Directory** tab of "**Settings → Active Directory / LDAP**" and click "**Save**", see [Connecting to Active Directory](./active-directory.md#step-3-switch-it-on-and-save) |
+| `Active Directory is not set up; do that under Settings, Active Directory / LDAP first` | Active Directory sign-in is not switched on | Tick "**Enable**" on the **Active Directory** tab of "**Settings → Active Directory / LDAP**" and click "**Save**", see [Connecting to Active Directory](./active-directory.md#step-3-switch-it-on-and-save) |
 | `Active Directory has no account named "<name>"` | No account of that name is found under the base DN | Check the logon name |
 | `user "<name>" already exists` | There is already an account of that name: a local account, an LDAP account, or an Active Directory account that has signed in through a group and carries the **By group** badge | When it is an Active Directory account, use "**Access**" on it, see the next section |
 

@@ -47,7 +47,7 @@ Up to v0.98.0 the limits were CPU 500m and memory 256Mi. Updating the image alon
 
 256Mi is enough at the default Event Retention and not at the largest: with 5000 large events (8 KB) of each severity, a single read of an events page had the Pod killed for its memory. The events lost when the Pod is killed are not shown on the events pages, see [Lost events](./features/notifications.md#lost-events).
 
-Apply `deploy/sentinel.yaml` again to get 512Mi; the steps are in [Upgrading to v0.99](./installation/index.md#upgrading-to-v099). Confirm it with:
+Apply `deploy/sentinel.yaml` again to get 512Mi; before applying, read [When Applying deploy/sentinel.yaml Again](./installation/index.md#when-applying-deploysentinelyaml-again). Confirm it with:
 
 ```bash
 kubectl -n sentinel-system get deploy sentinel -o jsonpath='{.spec.template.spec.containers[0].resources.limits}{"\n"}'

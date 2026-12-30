@@ -14,7 +14,7 @@ Quarantine 提供事件應變（Incident Response）時的一鍵 Pod 網路隔�
 
 ## 隔離機制
 
-![Quarantine 頁面](/img/features/quarantine/page.png)
+![Quarantine 頁面，列表有 Status 與 Kept 欄位，Kept 為 No 的列有 Keep](/img/features/quarantine/list-kept.png)
 
 Quarantine 的運作方式如下：
 
@@ -159,8 +159,6 @@ kubectl -n kube-system rollout status daemonset/cilium
 
 1. 進入「**Policies → Quarantine**」。**Kept** 欄位為 `No` 的 Pod 可以保留。
 2. 點擊該列的「**Keep**」。頁面顯示 `<pod> kept`，**Kept** 欄位變為 `Yes`。
-
-![Quarantine 列表，Kept 欄位顯示 Yes、No 與 -，Kept 為 No 的列有 Keep](/img/features/quarantine/list-kept.png)
 
 被保留的 Pod 在下列情況仍然會消失：節點被 drain、節點遺失、Pod 被驅逐。Service 與 PodDisruptionBudget 仍然計入被保留的 Pod。完整的內容見 [Quarantine 參考](./quarantine-reference.md)。
 

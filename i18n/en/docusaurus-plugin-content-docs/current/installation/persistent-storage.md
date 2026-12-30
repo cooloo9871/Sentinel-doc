@@ -100,7 +100,7 @@ spec:
 The Deployment rolls out a new Pod with the volume mounted. The `tmp` volume holds temporary files only and stays an `emptyDir`.
 
 :::caution[When upgrading]
-Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#upgrading-from-v095-or-earlier):
+Re-applying an unmodified `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`. Before an upgrade, change `emptyDir: {}` in `deploy/sentinel.yaml` to the following and then apply it, see [Installation Overview](./index.md#when-applying-deploysentinelyaml-again):
 
 ```yaml
       volumes:

@@ -29,152 +29,96 @@ Complete the following in order:
 1. [Persistent Storage (PV / PVC)](./persistent-storage.md): the default `emptyDir` wipes all accounts, rules, event data and the Audit Log whenever the Pod restarts
 2. [Wiring Up the API Server Audit Log](./audit-webhook.md): Admission Events needs the API server's audit log to record requests rejected straight from `kubectl apply`. On OpenShift the installers take care of it. A K8s Sentinel installed with `kubectl apply -f deploy/sentinel.yaml` alone has no token for the audit webhook; create it in step 1 of that page
 
-## Upgrading to v0.99
+## Upgrading to v0.100
 
-To upgrade from v0.98, complete the steps below in order. The order is: the token first, then K8s Sentinel, then the flow agent.
+From v0.99.0, changing the image is enough. `deploy/sentinel.yaml` and the other manifests are the same as in v0.99.0: no new permission, no new setting, nothing to apply again.
 
-This release requires applying `deploy/sentinel.yaml` again; updating the image alone is not enough. The new manifest carries the new resource limits (2 CPU, 512Mi) and the mount of the token Secret. Without that mount K8s Sentinel has no token and refuses all of the audit log.
+From v0.98.0 or earlier, first complete every step of "Upgrading to v0.99" in the v0.99 documentation (the token of the audit webhook, and `deploy/sentinel.yaml` applied again), then the steps of this section. Switch to the v0.99 documentation with the version menu at the top of the page.
 
-No data has to be converted. The format of the event files is unchanged.
-
-### Step 1: Set the Token of the Audit Webhook
-
-In this release the audit webhook takes only requests that carry the token. What to do depends on the cluster:
-
-| The cluster | What to do before the upgrade |
-|---|---|
-| The audit webhook was never set up | Nothing |
-| OpenShift | Nothing. The audit forwarder uses a certificate, not the token |
-| The API server already sends a token, and the token is in the Secret `sentinel-audit-webhook`, read through the environment variable `AUDIT_WEBHOOK_TOKEN` (the setup of the v0.98 documentation) | Nothing. The new manifest mounts the same Secret |
-| The API server already sends a token, and the token is a value written in your `deploy/sentinel.yaml` or comes from a Secret of another name | Put the token in the Secret `sentinel-audit-webhook`, see below |
-| The API server sends its audit log to K8s Sentinel without a token | Complete the steps under "a cluster without a token" below |
-
-**On a cluster whose token is written in the manifest or comes from another Secret**, put the same value in the Secret before the upgrade. Otherwise the variable is removed when the new manifest is applied, and the audit log is refused:
+### Step 1: Change the Image of K8s Sentinel
 
 ```bash
-kubectl -n sentinel-system create secret generic sentinel-audit-webhook \
-  --from-literal=token='<value of AUDIT_WEBHOOK_TOKEN>'
+kubectl -n sentinel-system set image deployment/sentinel sentinel=ghcr.io/cooloo9871/sentinel:v0.100.0
+kubectl -n sentinel-system rollout status deployment/sentinel
 ```
 
-**On a cluster without a token**, complete the following steps before the upgrade, and no audit log is missed before or after it. The earlier version also takes a URL that ends in the token:
+An offline installation is upgraded as in [Offline Installation](./offline-install.md#upgrading) instead: the `install.sh` of this release's bundle does every step of this section.
 
-1. Create the Secret while the earlier version is still running. When the command answers `already exists`, the Secret is there; go on to the next step:
-
-   ```bash
-   kubectl -n sentinel-system create secret generic sentinel-audit-webhook \
-     --from-literal=token="$(openssl rand -hex 24)"
-   ```
-
-2. Read the token:
-
-   ```bash
-   kubectl -n sentinel-system get secret sentinel-audit-webhook \
-     -o jsonpath='{.data.token}' | base64 -d
-   ```
-
-3. On every control plane node, add the token at the end of the `server` URL in `/etc/kubernetes/audit-webhook.yaml`, making it `…/api/admission-events/webhook/<token>`, and [restart the API server](./audit-webhook.md#restart-the-api-server).
-
-On a cluster where K8s Sentinel was upgraded first, complete these three steps now. Until then the audit log the API server sends is not recorded, Admission Events has only the violations that produce a Warning Event, and the API server writes every audit event it could not send to its own log.
-
-### Step 2: Apply deploy/sentinel.yaml Again
-
-A cluster installed offline is upgraded as described in [Offline Installation](./offline-install.md#upgrading); its `install.sh` applies the manifests in the right order and keeps the existing token. On other clusters, perform the following steps.
-
-1. Get the manifest of v0.99.0 and pin the image to this version:
-
-   ```bash
-   git clone https://github.com/cooloo9871/K8s_Sentinel.git
-   cd K8s_Sentinel
-   git checkout v0.99.0
-   sed -i 's|ghcr.io/cooloo9871/sentinel:latest|ghcr.io/cooloo9871/sentinel:v0.99.0|' deploy/sentinel.yaml
-   ```
-
-2. Carry your changes to the Deployment and the Service into this file. Applying the file unmodified puts those settings back to what the file says:
-
-   - The PersistentVolumeClaim of the `data` volume, see [the caution below](#when-applying-deploysentinelyaml-again). Without it, K8s Sentinel is back to an empty state with only the `admin` / `admin` account
-   - Changes to the Service such as a `NodePort`
-
-3. Apply it:
-
-   ```bash
-   kubectl apply -f deploy/sentinel.yaml
-   kubectl -n sentinel-system rollout status deployment/sentinel
-   ```
-
-### Step 3: Upgrade the Flow Agent
-
-Only [clusters without Cilium](./without-cilium.md) need this step. Apply it after the upgrade of K8s Sentinel has finished:
+An installation whose manifests name the image tag `latest` ([Kubernetes Job Install](./job-install.md)) changes when `latest` points at this version and its Pods are restarted. Running `deploy/install.sh` or the installer Job again does not restart them, because the manifests have not changed:
 
 ```bash
-kubectl apply -f deploy/flow-agent.yaml
-kubectl -n sentinel-system rollout status daemonset/sentinel-flow-agent
-```
-
-The order cannot be reversed. When the new flow agent sends its data to the earlier K8s Sentinel, some connections that went through address translation are recorded as allowed traffic.
-
-### Step 4: Confirm the Upgrade
-
-1. The bottom of the sidebar shows `v0.99.0`.
-2. The resource limits are the new values:
-
-   ```bash
-   kubectl -n sentinel-system get deployment sentinel \
-     -o jsonpath='{.spec.template.spec.containers[0].resources.limits}'
-   ```
-
-   The output is `{"cpu":"2","memory":"512Mi"}`.
-
-3. On a cluster with the audit webhook set up, open "**Cluster → Event Sources**": the **API server** card in the **Audit log** block shows **Receiving**. When it shows **Refused**, follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md#refused).
-
-### Updating Programs That Call the API
-
-| API | Change |
-|---|---|
-| `PUT /api/settings/directory`, `PUT /api/settings/ldap` and the `/test` of both | A group that is given the whole cluster must carry `"wholeCluster": true`. An empty or omitted `namespaces` alone is refused with `400`. `GET` returns the field. Saved settings need no change by hand |
-| `PUT /api/admission-events/retention` | Takes `maxWarnings` and `maxCriticals`. The old `maxEvents` is still taken, as the value of both. `GET` returns the two numbers and no longer returns `maxEvents` |
-| `GET /api/policies` | A policy whose state on the Tetragon of each node is not known yet carries `pending: true` |
-
-### What Changed in This Release
-
-- **A Network Policy from traffic**: "**+ From Traffic**" on the Network Policy list proposes a policy for one workload from the history of Network Topology, on clusters with Cilium and Hubble only, see [Making a Network Policy from Traffic](../features/network-policy-from-traffic.md)
-- **The audit webhook requires a token**: a request without it is refused, see [Wiring Up the API Server Audit Log](./audit-webhook.md)
-- **Event Sources shows whether the audit log arrives**: **Receiving**, **Refused**, **Stopped** or **Nothing Received**, see [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md)
-- **Security Events are no longer lost while K8s Sentinel is busy**, and when events were lost the Security Events and Admission Events pages say so in one line, see [Lost events](../features/notifications.md#lost-events) and [Audit requests not read in full](../features/admission-events.md#audit-requests-not-read-in-full)
-- **Alerts and Syslog get every event that is recorded**: each webhook and each syslog destination has a queue of its own, and one that is slow or away does not affect the others
-- **Long texts in events are cut**: 5,120 bytes for an admission message and 4,096 bytes for a binary, its arguments and a file path, ending in `… [truncated]`
-- **The number of Admission Events kept is two numbers**: Warning and Critical are counted separately, see [Event Retention Reference](../features/event-retention-reference.md#admission-events). The one number that was set becomes the value of both, and no event that was kept is removed
-- **The resource limits of K8s Sentinel are 2 CPU and 512Mi**, with the requests still 200m and 128Mi, see [Prerequisites](../prerequisites.md#resources-of-k8s-sentinel)
-- **The Active Directory and LDAP settings are one page**, "Settings → Active Directory / LDAP", with a tab for each. **Get from server** fetches the certificate the server presents, and the namespaces of **Group access** are ticked, see [Connecting to Active Directory](../features/active-directory.md) and [Connecting to an LDAP Directory](../features/ldap.md)
-- **Clusters without Cilium**: the flow agent records connections through a Service to Pods on other nodes (Calico IP-in-IP) and connections to the Service of the API server and of host network Pods, and each node handles about 1000 new connections a second. Connections a policy dropped or rejected are no longer recorded as allowed, see [Clusters Without Cilium](./without-cilium.md)
-- **The Tracing Policy list is shown at once after a save**, the page reads again by itself, and the **Not active** mark appears without a reload, see [Not active](../features/tracing-policy.md#not-active)
-- **When K8s Sentinel is stopped or restarted in the ordinary way, it keeps the Security Events it had received**
-
-### The Admission Events Numbers After a Downgrade to v0.98 and Back
-
-v0.98 stores one number and this release stores two. After a downgrade to v0.98, it reads the two numbers added together. On the way back up, that sum becomes the value of both, at most 5000 each. For example, 800 is 800 and 800 after the upgrade, 1600 after the downgrade to v0.98, and 1600 and 1600 after the next upgrade. No event is lost through this; the numbers are larger than what was set.
-
-### Upgrading from v0.97
-
-When upgrading from v0.97, also complete "Telling Active Directory Accounts to Sign In Again" and "Checking the Active Directory Group Access" under "Upgrading to v0.98" in the v0.98 documentation. What changed in v0.98 is listed there too; switch to it with the version menu at the top of the page.
-
-### Upgrading from v0.96
-
-When upgrading from v0.96, also complete the items of the previous section and "Checking the Roles That Manage Syslog Configs" under "Upgrading to v0.97" in the v0.97 documentation. What changed in v0.97 is listed there too; switch to it with the version menu at the top of the page.
-
-### Upgrading from v0.95 or Earlier
-
-To upgrade from v0.95, complete [Checking the Data Volume](#checking-the-data-volume) before [step 2](#step-2-apply-deploysentinelyaml-again), and the items of the two previous sections and [Switching Off the Version Check of Trivy Operator's Scans](#switching-off-the-version-check-of-trivy-operators-scans) after it. What changed in v0.96 is listed under "Upgrading to v0.96" in the v0.96 documentation; switch to it with the version menu at the top of the page.
-
-An installation upgraded from v0.95.0 or v0.95.1 that had already cleared Bind account while Active Directory sign-in was switched off still holds the old bind password. After the upgrade, click "**Save**" once more on the Active Directory tab of "Settings → Active Directory / LDAP" to delete it, see [Deleting the Saved Bind Password](../features/active-directory.md#deleting-the-saved-bind-password).
-
-Upgrading from v0.94.23 takes the same steps as upgrading from v0.95. Upgrading from v0.94.22 or earlier also requires re-applying `deploy/sentinel.yaml`, restarting K8s Sentinel, and completing the items listed under "Upgrading to v0.94" in the v0.94 docs. Switch to the v0.94 docs with the version menu at the top of the page.
-
-```bash
-kubectl apply -f deploy/sentinel.yaml
 kubectl -n sentinel-system rollout restart deployment/sentinel
 ```
 
-#### When Applying deploy/sentinel.yaml Again
+### Step 2: Change the Image of the Flow Agents and the Audit Forwarders
+
+The flow agents of a [cluster without Cilium](./without-cilium.md) and the audit forwarders of OpenShift run the K8s Sentinel image too. Change them after K8s Sentinel has been upgraded. Skip this step on a cluster without these DaemonSets.
+
+A cluster without Cilium:
+
+```bash
+kubectl -n sentinel-system set image daemonset/sentinel-flow-agent drop-causes=ghcr.io/cooloo9871/sentinel:v0.100.0
+```
+
+OpenShift:
+
+```bash
+kubectl -n sentinel-system set image daemonset/sentinel-audit-forwarder forwarder=ghcr.io/cooloo9871/sentinel:v0.100.0
+```
+
+### Step 3: Confirm the Upgrade
+
+1. The bottom of the sidebar shows `v0.100.0`.
+2. Open "**Cluster → Event Sources**":
+   - Every card in the **Tetragon agents** block shows `Healthy`, and **Not recorded** shows the time that was not recorded during the upgrade. The row is there only when the data is on [persistent storage](./persistent-storage.md)
+   - Every card in the **API Server** block shows **Receiving**. For 2 minutes after K8s Sentinel starts, the cards of single API servers may be a grey **Nothing Received**. When a card is red after those 2 minutes, that control plane node is not sending its audit log: follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md#one-api-server-shows-stopped-or-a-red-nothing-received)
+3. The list under "**Events → Security Events**" has a row `not recorded`, which is the time every node was not recorded during the upgrade, see [Time that was not recorded](../features/notifications.md#time-that-was-not-recorded).
+
+When the API servers are listed one by one for the first time after the upgrade, a control plane node on which the audit webhook was never set up is shown in red. The upgrade did not cause that: v0.99 showed **Receiving** on such a cluster, and the requests that API server refused have been missing from Admission Events all along.
+
+### Data and Going Back
+
+| Item | Detail |
+|---|---|
+| Migration | None. The formats of the existing files have not changed |
+| New file | `unrecorded.json` in the data directory, which holds the periods that were not recorded |
+| Going back to v0.99.0 | Is a change of the image as well. v0.99.0 reads everything this version writes and ignores `unrecorded.json` |
+| Kept Pods after going back | Stay quarantined, and can be released in v0.99.0 |
+| Periods after going back | The restart of v0.99.0 itself is in no period, and a period that was open stays open until this version runs again |
+
+### Updating Programs That Call the API
+
+Existing calls need no change. What is new or changed:
+
+| API | Change |
+|---|---|
+| `POST /api/quarantine` | Takes `"keep": true` and then answers `200` with `{"kept": true}` or `{"kept": false, "notKept": "<reason>"}`. Without the field nothing is kept and the answer is `204`, as before. With `"only": "keep"` it keeps a Pod that is quarantined already and never quarantines one |
+| `GET /api/quarantine` | Has `kept` and `deployment` for each Pod |
+| `GET /api/quarantine/{namespace}/{pod}` | New. Says whether the Pod can be kept |
+| `GET /api/security-events/unrecorded` | New. The periods that were not recorded |
+| `GET /api/ingestion/health` | Where the API servers are listed one by one, each is a source of kind `audit-apiserver`, in place of the single `audit-webhook` source |
+
+For the details, see [Quarantine Reference](../features/quarantine-reference.md#api). Stored values and the source in the API still say `audit`.
+
+### What Changed in This Release
+
+- **Tetragon agents are read again at once after a restart**: K8s Sentinel watches the agent Pods and connects to a new, replaced or restarted agent as soon as it runs, and a stream that ends is connected again at once. v0.99.0 took 2 to 27 seconds
+- **The time that was not recorded is shown**: Security Events has a row for each period in which a node's agent was not read, the agent cards on Event Sources have **Not recorded**, and an agent whose stream is down reads **Reconnecting** (it read Stream Down), see [Time that was not recorded](../features/notifications.md#time-that-was-not-recorded)
+- **Quarantine can keep the Pod through rollouts**: "**Keep through rollouts**" in the confirmation dialog takes a Pod of a Deployment out of its Deployment. The Quarantine list has the **Kept** column and "**Keep**", see [Keeping a Quarantined Pod](../features/quarantine.md#keeping-a-quarantined-pod)
+- **Event Sources lists each API server**: on a cluster with several control plane nodes, each API server that sends its audit log has its own card. One that has sent nothing for 2 minutes is red, and the Dashboard's card and banner name its node, see [A card for each API server](./audit-webhook-reference.md#a-card-for-each-api-server)
+- **Where admission events come from is called API Server**: it read Audit log, like "Settings → Audit Log". This is the source filter and the source of each row on Admission Events, the heading of the block on Event Sources, and the Dashboard's card and banner. Audit Log now only means K8s Sentinel's own record of what was done in it
+- **The switches under "Settings → Active Directory / LDAP" read Enable**
+- **An Admission Events page with no events reads `No admission events yet`** and no longer carries setup instructions or a webhook address. While the audit log is not arriving it links to Event Sources, see [When there are no events](../features/admission-events.md#when-there-are-no-events)
+
+Fixes:
+
+- With the audit webhook set up on one control plane node of three, what the other two API servers refused was missing from Admission Events while Event Sources read **Receiving**. Each API server now has its own card
+- A connection to an agent that died without being closed (a node that lost power, a network that drops the packets) read Connected. It is now found within about 25 seconds and connected again. An agent whose process is stopped while its node still answers is found after about 6 minutes
+- The Admission Events page with no events gave a webhook address that v0.99.0 refuses
+
+### When Applying deploy/sentinel.yaml Again
+
+The upgrade to this version does not need `deploy/sentinel.yaml` applied again. Applying it does no harm, and puts back what the file says.
 
 :::caution[Re-applying deploy/sentinel.yaml puts the data volume back]
 Applied unmodified, `deploy/sentinel.yaml` puts the `data` volume back to `emptyDir`, which is an empty K8s Sentinel with only the `admin` / `admin` account. That holds even when the PVC was mounted with `kubectl patch`. Before applying, change `emptyDir: {}` of the `data` volume in the file to your PVC:
@@ -186,48 +130,5 @@ Applied unmodified, `deploy/sentinel.yaml` puts the `data` volume back to `empty
             claimName: sentinel-data
 ```
 
-Other settings you added **by editing that file** (a pinned image tag, a `NodePort`) have to be carried into the new file as well. Environment variables added with `kubectl patch` (`AUDIT_WEBHOOK_TOKEN`, for example) and a `clusterIP` you chose are kept.
+Other settings you added **by editing that file** (a pinned image tag, a `NodePort`) have to be carried into the new file as well. Environment variables added with `kubectl patch` or `kubectl set env` and a `clusterIP` you chose are kept.
 :::
-
-#### Checking the Data Volume
-
-The Audit Log is kept on the data volume and has no entry limit. It is only kept if that volume is a PersistentVolume.
-
-- An install on the default `emptyDir`: the Audit Log is lost whenever the pod is replaced, this upgrade included. Mount a PersistentVolume before upgrading, as [Persistent Storage](./persistent-storage.md) shows
-- An install that already has a PersistentVolume: nothing has to be moved, and the entries in `audit.json` are copied into the new files on the first start. Check the volume's free space before upgrading: changes are refused (HTTP `507`) below 64 MiB free
-
-When the PVC is smaller than `10Gi`, expand it to `10Gi`. The StorageClass has to allow expansion (`allowVolumeExpansion: true`):
-
-```bash
-kubectl -n sentinel-system patch pvc sentinel-data \
-  -p '{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}'
-```
-
-#### Switching Off the Version Check of Trivy Operator's Scans
-
-Once the new K8s Sentinel image runs, registry scans no longer contact `check.trivy.dev`. Trivy Operator's scans still contact `check.trivy.dev` and send usage data at every scan until the commands below are run, see [What Trivy Contacts Reference](./trivy-network.md).
-
-1. Confirm that Trivy Operator has no Trivy config file yet. When the command below prints nothing, go on to the next step:
-
-   ```bash
-   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
-   ```
-
-   When it prints something, step 2 must not be run: it would replace the existing config file. Add `skip-version-check: true` and `disable-telemetry: true` under `scan:` in the existing file instead.
-
-2. Write the setting:
-
-   ```bash
-   kubectl -n sentinel-system patch configmap trivy-operator-trivy-config --type merge \
-     -p '{"data":{"trivy.configFile":"scan:\n  skip-version-check: true\n  disable-telemetry: true\n"}}'
-   ```
-
-3. Confirm that it is in effect:
-
-   ```bash
-   kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
-   ```
-
-   It prints the two settings, both `true`. The next scan runs without the call, and nothing needs a restart.
-
-For a Trivy Operator in another namespace, replace `sentinel-system` in the commands with its namespace.

@@ -11,9 +11,9 @@ sidebar_position: 12
 The Admission Events page records and displays violation events from Kubernetes **ValidatingAdmissionPolicy**. Events come from two sources:
 
 - **Kubernetes Warning Events** (default): works without any setup, but only covers violations that raise a Warning Event
-- **Audit Webhook**: pointing the kube-apiserver audit webhook at K8s Sentinel covers every violation, including requests rejected straight from `kubectl apply`. It is required for a complete record of violations. The audit webhook takes only requests that carry its token; a request without it is refused and nothing of it is stored. On OpenShift, the audit forwarders the installers add read the audit log
+- **API Server**: pointing the kube-apiserver audit webhook at K8s Sentinel covers every violation, including requests rejected straight from `kubectl apply`. It is required for a complete record of violations. The audit webhook takes only requests that carry its token; a request without it is refused and nothing of it is stored. On OpenShift, the audit forwarders the installers add read the audit log
 
-The **Source** filter on the page shows which pipeline each event came from.
+The **Source** filter and the source on each row show which pipeline an event came from: `API Server` is an event from the audit log of the API server, `K8s event` one from a Kubernetes Warning Event. `API Server` alone is the default view. "Settings → Audit Log" is K8s Sentinel's own record of what was done in it and has nothing to do with this source.
 
 ---
 
@@ -21,7 +21,7 @@ The **Source** filter on the page shows which pipeline each event came from.
 
 Navigate to **"Admission Events"** to see the list of captured admission violation events.
 
-![Admission Events page](/img/features/admission-events/list.png)
+![The Admission Events page, each row with the source API Server](/img/features/admission-events/events.png)
 
 **Page elements:**
 
@@ -31,7 +31,23 @@ Navigate to **"Admission Events"** to see the list of captured admission violati
 | **Search box** | Filter by resource name or policy name keyword |
 | **Namespace dropdown** | Filter events by a specific Namespace |
 | **Event type dropdown** | Show all events or a specific event type |
-| **Source dropdown** | Toggle between event sources (Audit Log) |
+| **Filter panel** | Tick **Severity** and **Source** (`API Server`, `K8s event`) |
+
+---
+
+## When there are no events
+
+![An Admission Events page with no events, showing No admission events yet and the link Event Sources](/img/features/admission-events/empty.png)
+
+| Case | What the page shows |
+|---|---|
+| There are no events at all | `No admission events yet` |
+| There are no events, the audit log is not arriving, and the account may open the Event Sources page | The link **Event Sources** below that line as well |
+| There are events, and none matches the filters | `No events match the current filters.` |
+
+- "The audit log is not arriving" means that the **API server** card on Event Sources is **Refused**, **Stopped** or **Nothing Received**, that the card of one API server is red, or that an audit forwarder is not reporting
+- An account limited to some namespaces sees the first line only
+- With events from Kubernetes Warning Events only and none from the `API Server` source, the default view shows `No events match the current filters.`, without the link
 
 ---
 
@@ -75,7 +91,7 @@ For the limits on what is taken, see [Audit Webhook Reference](../installation/a
 
 Complete violation coverage (including requests rejected straight from `kubectl apply`) requires configuring the kube-apiserver's Audit Policy and Webhook on every control plane node, with the token in the URL of the webhook. For the steps, see [Wiring Up the API Server Audit Log](../installation/audit-webhook.md).
 
-Whether the audit log arrives is shown in the **Audit log** block under "**Cluster → Event Sources**": **Receiving**, **Refused**, **Stopped** or **Nothing Received**. When this page keeps showing no events from the `audit log` source, follow [Troubleshooting an Audit Log That Does Not Arrive](../installation/audit-webhook-troubleshooting.md).
+Whether the audit log arrives is shown in the **API Server** block under "**Cluster → Event Sources**": **Receiving**, **Refused**, **Stopped** or **Nothing Received**. On a cluster with several control plane nodes, Event Sources lists each API server by itself and shows in red the one that is not sending. When this page keeps showing no events from the `API Server` source, follow [Troubleshooting an Audit Log That Does Not Arrive](../installation/audit-webhook-troubleshooting.md).
 
 ---
 

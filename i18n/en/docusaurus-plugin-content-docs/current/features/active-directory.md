@@ -31,7 +31,7 @@ Also make sure that:
 
 ## Step 1: Fill In the Connection Settings
 
-Open "**Settings → Active Directory / LDAP**" and choose the **Active Directory** tab at the top of the page. "**Let Active Directory accounts sign in**", at the top of the **Connection** card, stays unticked until step 3.
+Open "**Settings → Active Directory / LDAP**" and choose the **Active Directory** tab at the top of the page. "**Enable**", at the top of the **Connection** card, stays unticked until step 3.
 
 Fill in the **Connection** card:
 
@@ -67,7 +67,7 @@ If the test shows an error, see [Troubleshooting Active Directory Sign-In](./act
 
 ## Step 3: Switch It On and Save
 
-1. Tick "**Let Active Directory accounts sign in**" at the top of the **Connection** card.
+1. Tick "**Enable**" at the top of the **Connection** card.
 2. Click "**Save**".
 
 Saved without the tick, the connection settings are kept, but no Active Directory account can sign in and none can be added by name.
@@ -98,11 +98,11 @@ After the settings are pointed at another domain, look over the accounts with th
 
 ## Switching Active Directory Sign-In Off
 
-Untick "**Let Active Directory accounts sign in**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts and LDAP accounts are not affected. The fields and the saved bind password are kept.
+Untick "**Enable**" and click "**Save**". Active Directory accounts that are signed in are signed out and can no longer sign in. Local accounts and LDAP accounts are not affected. The fields and the saved bind password are kept.
 
 ## Deleting the Saved Bind Password
 
-1. Untick "**Let Active Directory accounts sign in**".
+1. Untick "**Enable**".
 2. Clear **Bind account**.
 3. Click "**Save**".
 

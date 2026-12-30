@@ -47,12 +47,12 @@ Without Trivy's two databases in the registry, K8s Sentinel still installs and r
 
 ## Step 1: Download and Save the Images (Online Machine)
 
-Download the bundle from the release page (v0.99.0 is used below; replace it with the version you are installing):
+Download the bundle from the release page (v0.100.0 is used below; replace it with the version you are installing):
 
 ```bash
-curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.99.0/sentinel-offline-v0.99.0.tar.gz
-tar xzf sentinel-offline-v0.99.0.tar.gz
-cd sentinel-offline-v0.99.0
+curl -LO https://github.com/cooloo9871/K8s_Sentinel/releases/download/v0.100.0/sentinel-offline-v0.100.0.tar.gz
+tar xzf sentinel-offline-v0.100.0.tar.gz
+cd sentinel-offline-v0.100.0
 bash mirror-images.sh save        # about 2 GB, into ./images
 ```
 
@@ -67,10 +67,10 @@ What the bundle contains:
 | `manifests/` | `sentinel.yaml`, `tetragon.yaml`, `tetragon-openshift.yaml` (for OpenShift, see [Installing on OpenShift](./openshift.md)), `tetragon-grpc-policy.yaml`, `flow-agent.yaml`, `audit-forwarder.yaml` (for OpenShift), `trivy-operator.yaml`, `trivy-operator-crds.yaml` |
 | `VERSION` | The bundle's version |
 
-For v0.99.0, `images.txt` lists:
+For v0.100.0, `images.txt` lists:
 
 ```text
-ghcr.io/cooloo9871/sentinel:v0.99.0
+ghcr.io/cooloo9871/sentinel:v0.100.0
 mirror.gcr.io/aquasec/trivy:0.76.1
 mirror.gcr.io/aquasec/trivy-operator:0.36.1
 quay.io/cilium/tetragon-operator:v1.8.0
@@ -110,7 +110,7 @@ It only affects the pushing machine and **does not change what the cluster trust
 | Original location | Location after the push |
 |---|---|
 | `quay.io/cilium/tetragon:v1.8.0` | `harbor.example.com/sentinel/cilium/tetragon:v1.8.0` |
-| `ghcr.io/cooloo9871/sentinel:v0.99.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.99.0` |
+| `ghcr.io/cooloo9871/sentinel:v0.100.0` | `harbor.example.com/sentinel/cooloo9871/sentinel:v0.100.0` |
 | `mirror.gcr.io/aquasec/trivy-db:2` | `harbor.example.com/sentinel/aquasec/trivy-db:2` |
 
 A machine that reaches both the internet and the registry can do it in one go:
@@ -201,9 +201,13 @@ The databases are mirrored into the private registry by the bundle's `mirror-ima
 
 ## Upgrading
 
-Upgrading is the same as installing: download the new release's bundle and repeat the three steps. Before upgrading, read "Upgrading to v0.99" in the [Installation Overview](./index.md#upgrading-to-v099). When upgrading from v0.95 or earlier, first complete the items under "Checking the Data Volume" there.
+Upgrading is the same as installing: download the new release's bundle and repeat the three steps. Before upgrading, read "Upgrading to v0.100" in the [Installation Overview](./index.md#upgrading-to-v0100). When upgrading from v0.98.0 or earlier, first complete the items of "Upgrading to v0.99" in the v0.99 documentation; switch to it with the version menu at the top of the page.
 
-`install.sh` writes the setting that switches off the version check for a Trivy Operator in `sentinel-system` that has no Trivy config file. After the upgrade, confirm that it is in effect with step 3 in the [Installation Overview](./index.md#switching-off-the-version-check-of-trivy-operators-scans).
+`install.sh` writes the setting that switches off the version check for a Trivy Operator in `sentinel-system` that has no Trivy config file. Confirm that it is in effect with the command below, which prints the two settings `skip-version-check` and `disable-telemetry`, both `true`:
+
+```bash
+kubectl -n sentinel-system get configmap trivy-operator-trivy-config -o jsonpath='{.data.trivy\.configFile}'
+```
 
 `install.sh` re-applies K8s Sentinel's manifest, so the note in the [Installation Overview](./index.md) about re-applying `deploy/sentinel.yaml` holds here too: if you changed the Deployment or the Service (a PVC, a NodePort), render the manifests with `--render-only` first, carry your changes into them, and apply those.
 
@@ -225,7 +229,7 @@ bash uninstall.sh
 To produce a bundle yourself (for an unreleased version, say), run this from the K8s Sentinel source directory on a machine with internet access and Helm:
 
 ```bash
-bash deploy/offline/build.sh v0.99.0
+bash deploy/offline/build.sh v0.100.0
 ```
 
 The two files are written to `dist/`. The Tetragon and Trivy Operator chart versions are defined in `deploy/offline/versions.env`.
