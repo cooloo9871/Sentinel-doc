@@ -31,6 +31,8 @@ When the block has the single **API server** card:
 
 ![The API Server block with two API servers showing Receiving and one showing a red Stopped](/img/features/namespace/api-server-not-sending.png)
 
+![The API Server block with two API servers showing Receiving and one showing a red Nothing Received, its Last batch None yet](/img/features/namespace/api-server-nothing-received-red.png)
+
 The audit log of the other API servers arrives and that of this one does not. Requests refused through this API server are missing from Admission Events. The Event Sources card and the red banner on the Dashboard name the node:
 
 ![The Dashboard with the red banner and the Event Sources card naming the node whose API server is not sending its audit log](/img/features/dashboard/api-server-not-sending.png)
@@ -129,6 +131,8 @@ The audit log the API server gave up while it was refused is not sent again afte
 
 ## Stopped
 
+![The API server card showing Stopped, the time of Last batch and The API server has stopped sending its audit log](/img/features/namespace/api-server-stopped.png)
+
 The audit log was arriving and has been stopped for longer than this API server is usually quiet. Admission Events lacks the refused requests from the time of **Last batch** on.
 
 Check in this order:
@@ -155,6 +159,8 @@ Check in this order:
 The card returns to **Receiving** when the next batch of the audit log arrives.
 
 ## Nothing Received
+
+![The API server card showing Nothing Received, with Last batch None yet](/img/features/namespace/api-server-nothing-received.png)
 
 No batch of the audit log arrived in the last 24 hours, or none ever did. The audit webhook is not set up. Admission Events has only the violations that produce a Kubernetes Warning Event, and requests refused at the moment of `kubectl apply` do not appear.
 

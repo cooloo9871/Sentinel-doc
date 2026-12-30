@@ -74,7 +74,7 @@ Fields of the card:
 |---|---|
 | **Last batch** | The time of the last batch that was taken |
 | **Last refused** | The time of the last request that was refused, kept for a day |
-| Last line | The reason when the state is Refused, for example `Every post is refused: the token is wrong or missing` |
+| Last line | The reason when the state is Refused, for example `Every post is refused: the token is wrong or missing`. When the state is Stopped, `The API server has stopped sending its audit log` |
 
 ### How Stopped is decided
 

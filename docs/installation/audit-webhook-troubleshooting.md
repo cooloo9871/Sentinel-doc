@@ -31,6 +31,8 @@ title: 排除 Audit Log 沒有送達的問題
 
 ![API Server 區塊中兩台 API Server 顯示 Receiving，一台顯示紅色的 Stopped](/img/features/namespace/api-server-not-sending.png)
 
+![API Server 區塊中兩台 API Server 顯示 Receiving，一台顯示紅色的 Nothing Received，Last batch 為 None yet](/img/features/namespace/api-server-nothing-received-red.png)
+
 其他 API Server 的 audit log 正在送達，這一台的沒有。經由這一台 API Server 被拒絕的請求不會出現在 Admission Events。Dashboard 的 Event Sources 卡片與紅色警示 banner 會列出節點的名稱：
 
 ![Dashboard 顯示紅色警示 banner 與 Event Sources 卡片，列出沒有送出 audit log 的 API Server 所在的節點](/img/features/dashboard/api-server-not-sending.png)
@@ -129,6 +131,8 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep "audit plugin"
 
 ## Stopped
 
+![API server 卡片顯示 Stopped、Last batch 的時間與 The API server has stopped sending its audit log](/img/features/namespace/api-server-stopped.png)
+
 audit log 曾經送達，之後停止的時間已經超過這個 API Server 平常安靜的時間。Admission Events 從 **Last batch** 的時間起缺少被拒絕的請求。
 
 依序檢查：
@@ -155,6 +159,8 @@ audit log 曾經送達，之後停止的時間已經超過這個 API Server 平�
 卡片在下一批 audit log 送達時回到 **Receiving**。
 
 ## Nothing Received
+
+![API server 卡片顯示 Nothing Received，Last batch 為 None yet](/img/features/namespace/api-server-nothing-received.png)
 
 最近 24 小時沒有任何一批 audit log 送達，或從來沒有送達過。Audit Webhook 尚未設定。Admission Events 只有會產生 Kubernetes Warning Event 的違規，`kubectl apply` 當下被拒絕的請求不會出現。
 
