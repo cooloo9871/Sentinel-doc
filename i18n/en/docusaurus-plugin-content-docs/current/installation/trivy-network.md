@@ -25,7 +25,7 @@ Left to itself, Trivy asks `https://check.trivy.dev/updates` at every scan wheth
 | Trivy is started by | Switched off with | Takes effect |
 |---|---|---|
 | K8s Sentinel, for a [registry scan](../features/registry-scanning.md) | The environment variables `TRIVY_SKIP_VERSION_CHECK` and `TRIVY_DISABLE_TELEMETRY` on the scan Job | When the K8s Sentinel v0.96.1 image starts running |
-| Trivy Operator, for a scan of a running workload | `scan.skip-version-check` and `scan.disable-telemetry` in Trivy's config file. The file is the `trivy.configFile` key of the ConfigMap `trivy-operator-trivy-config`, set by the `trivy.configFile` value in `deploy/trivy-operator-values.yaml` | On a new install with the v0.96.1 installers. An existing install needs the [upgrade step](./index.md#switching-off-the-version-check-of-trivy-operators-scans) |
+| Trivy Operator, for a scan of a running workload | `scan.skip-version-check` and `scan.disable-telemetry` in Trivy's config file. The file is the `trivy.configFile` key of the ConfigMap `trivy-operator-trivy-config`, set by the `trivy.configFile` value in `deploy/trivy-operator-values.yaml` | On a new install with the v0.96.1 installers. An existing install needs the step "Switching Off the Version Check of Trivy Operator's Scans" under "Upgrading to v0.99" in the v0.99 documentation, reached with the version menu at the top of the page |
 
 Database downloads, registry access and scan results are not affected by the two settings.
 
