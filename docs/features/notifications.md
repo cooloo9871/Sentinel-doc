@@ -36,6 +36,8 @@ K8s Sentinel 後端透過各節點 Tetragon Agent 的 **gRPC `GetEvents` 串流*
 
 **事件統計列：** 顯示目前資料庫中的事件總數、Warning 數量與 Critical 數量。有事件遺失時，同一列的右側顯示一行說明，見 [遺失的事件](#遺失的事件)。
 
+列表中另外有標示 `not recorded` 的列，代表某個節點沒有被記錄的一段時間，見 [沒有被記錄的時間](#沒有被記錄的時間)。
+
 重複發生的事件會**留在列表中原本的位置**，並更新其次數與時間。Tetragon 寫入自身匯出 log（`/var/log/tetragon/`）的動作不會被回報為安全事件。
 
 ---
@@ -76,6 +78,62 @@ kubectl -n sentinel-system describe pod -l app=sentinel
 重啟次數增加，而且 `Last State` 的原因是 `OOMKilled` 或 `Error` 時，行程曾經被終止。因記憶體不足而被終止時，依 [K8s Sentinel 的資源](../prerequisites.md#k8s-sentinel-的資源) 調高記憶體限制。
 
 各來源遺失的事件顯示在 [Event Sources](./namespace-view.md#遺失的事件) 頁面。
+
+---
+
+## 沒有被記錄的時間
+
+K8s Sentinel 沒有讀取某個節點的 Tetragon Agent 的每一段時間，在列表中是一列，位置依它發生的時間排列：
+
+```text
+demo-worker · not recorded · 2026/12/30 08:36:02 – 08:36:07 · 5 s
+```
+
+![Security Events 列表中的 not recorded 列，仍在持續的一段排在第一列](/img/features/notifications/not-recorded.png)
+
+這段時間內 Policy 在該節點阻擋或記錄的行為不在任何列表中，也無法補回。
+
+| 項目 | 內容 |
+|---|---|
+| 一列的內容 | 節點名稱、`not recorded`、開始與結束的時間、長度 |
+| 列出的時間 | 一秒以上的每一段。不到一秒的不列出 |
+| 仍在持續的一段 | 排在第一列，只有開始的時間 |
+| 開始與結束在同一秒的多個節點 | 合併為一列。超過三個節點時顯示節點的數量，點擊該列顯示名稱 |
+| 過濾器 | 不論過濾器的內容，這些列都會顯示 |
+| 看得到的帳號 | 所有可以查看 Security Events 的帳號，包含被限制在部分 Namespace 的帳號 |
+| 保存的時間 | 與 Security Events 相同的天數，從該段結束時起算 |
+| 時間的來源 | K8s Sentinel 自己的時鐘。事件的時間來自事件所在的節點 |
+
+這些列不是事件：
+
+- 不計入頁面上方的數量，也不計入 Dashboard
+- 不占用 [Event Retention](./event-retention.md) 的筆數上限
+- 不觸發 Alerts，不送到 Syslog
+- 不在「**Export CSV**」匯出的檔案中
+
+### 產生一段的情況
+
+| 情況 | 這一段的開始與結束 |
+|---|---|
+| Agent 的串流結束（Agent 重啟、被取代、連線中斷） | 從該串流最後一則訊息的時間開始，串流沒有送過訊息時從它結束的時間開始，到下一個串流建立為止 |
+| Agent 正在執行，但 K8s Sentinel 從未讀取過它 | 從 K8s Sentinel 發現這個 Agent 時開始。K8s Sentinel 啟動時已經存在的 Agent，從 Pod 建立的時間開始，但不早於 K8s Sentinel 上一次執行的時間 |
+| K8s Sentinel 自己重啟或升級，資料存放在 [永久儲存](../installation/persistent-storage.md) | 每一個節點各有一段，從 K8s Sentinel 停止前最後寫入的時間開始。一次一般的更新留下不到一秒，不到一秒的一段不列出，因此更新後沒有 `not recorded` 列 |
+| 節點離開叢集 | 該節點的一段在此結束 |
+| 節點仍在叢集中，但沒有 Agent | 該節點的一段持續不結束 |
+| 串流建立後 10 秒內結束，而且沒有送過訊息 | 這一段不結束 |
+
+Event Sources 頁面在每個節點的卡片上以 **Not recorded** 顯示最近的一段，串流中斷期間卡片顯示 **Reconnecting**，見 [Event Sources](./namespace-view.md#沒有被記錄的時間)。
+
+`GET /api/security-events/unrecorded` 回傳這些時間，每一段有 `node`、`from` 與 `to`，仍在持續的一段沒有 `to`。
+
+### 已知限制
+
+- 一個節點最多保存 100 段。超過時，彼此最接近的兩段合併為一段，兩段之間的時間因此顯示為沒有被記錄，即使當時有記錄。合併後的時間可能遠多於實際沒有被記錄的時間：上游的測試中，一個節點有 300 段、每段 10 秒、間隔 5 分鐘，實際沒有被記錄的時間是 50 分鐘，顯示為 17 小時 30 分鐘
+- 有回應但不送出任何訊息的 Agent，與安靜的節點無法分辨：K8s Sentinel 不會重新連線，也不顯示任何一段。Event Sources 卡片上的 **Last event** 是唯一的依據
+- 沒有 K8s Sentinel 保存的狀態檔時（從 v0.99.0 升級後的第一次啟動，或檔案損壞），在 K8s Sentinel 停止期間被取代的 Agent 會有幾秒沒有顯示：它的一段從新的 Agent Pod 建立時開始，不是從 K8s Sentinel 停止時開始。上游的測試中每個節點為 11 到 12 秒
+- 使用預設的 `emptyDir` 時，K8s Sentinel 的 Pod 被取代不會留下任何一段：沒有紀錄可以說明舊的 Pod 何時停止
+- 降版到 v0.99.0 時，v0.99.0 自己的重啟不在任何一段中，降版時仍在持續的一段會維持到 v0.100 再次執行為止
+- 這些列不在 Dashboard、CSV 匯出、Alerts 與 Syslog 中
 
 ---
 

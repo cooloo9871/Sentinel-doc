@@ -25,7 +25,7 @@ The settings of Active Directory and of LDAP are on one page, "**Settings → Ac
 
 | Field | Content |
 |---|---|
-| **Let Active Directory accounts sign in** | Active Directory accounts can sign in only once it is ticked and saved. Unticked, the other fields may be incomplete |
+| **Enable** | Active Directory accounts can sign in only once it is ticked and saved. Unticked, the other fields may be incomplete |
 | **Server URL** | The domain controller's address, as `ldaps://host[:port]`, for example `ldaps://dc01.example.com:636`. Only `ldaps` is accepted, and one server |
 | **Certificate name (optional)** | The name the server's certificate is checked against. Filled in when the host in the Server URL is an IP address or differs from the name on the certificate |
 | **CA certificate (PEM)** | The certificate of the CA that issued the domain controller's certificate, as PEM. Filled in with "**Get from server**", see [Get from server](#get-from-server). The server's certificate is always checked; there is no option to switch the check off. Left empty, the check uses the system root certificates in the K8s Sentinel container |

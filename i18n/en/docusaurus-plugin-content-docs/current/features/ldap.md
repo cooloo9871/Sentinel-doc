@@ -32,7 +32,7 @@ Also make sure that:
 
 ## Step 1: Fill In the Connection Settings
 
-Open "**Settings → Active Directory / LDAP**" and choose the **LDAP** tab at the top of the page. "**Let LDAP accounts sign in**", at the top of the **Connection** card, stays unticked until step 4.
+Open "**Settings → Active Directory / LDAP**" and choose the **LDAP** tab at the top of the page. "**Enable**", at the top of the **Connection** card, stays unticked until step 4.
 
 Fill in the **Connection** card:
 
@@ -86,7 +86,7 @@ If the test shows an error, see [Troubleshooting LDAP Sign-In](./ldap-troublesho
 
 ## Step 4: Switch It On and Save
 
-1. Tick "**Let LDAP accounts sign in**" at the top of the **Connection** card.
+1. Tick "**Enable**" at the top of the **Connection** card.
 2. Click "**Save**".
 
 When the settings are saved, it shows:
@@ -117,11 +117,11 @@ After the settings are pointed at another directory, look over the accounts with
 
 ## Switching LDAP Sign-In Off
 
-Untick "**Let LDAP accounts sign in**" and click "**Save**". LDAP accounts that are signed in are signed out and can no longer sign in. Local accounts and Active Directory accounts are not affected. The fields and the saved bind password are kept.
+Untick "**Enable**" and click "**Save**". LDAP accounts that are signed in are signed out and can no longer sign in. Local accounts and Active Directory accounts are not affected. The fields and the saved bind password are kept.
 
 ## Deleting the Saved Bind Password
 
-1. Untick "**Let LDAP accounts sign in**".
+1. Untick "**Enable**".
 2. Clear **Bind account**.
 3. Click "**Save**".
 

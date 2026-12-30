@@ -25,7 +25,7 @@ Trivy 預設在每一次掃描時向 `https://check.trivy.dev/updates` 詢問是
 | 啟動 Trivy 的元件 | 關閉的設定 | 生效的時間 |
 |---|---|---|
 | K8s Sentinel，執行 [Registry 掃描](../features/registry-scanning.md) | 掃描 Job 上的環境變數 `TRIVY_SKIP_VERSION_CHECK` 與 `TRIVY_DISABLE_TELEMETRY` | K8s Sentinel v0.96.1 的 Image 開始執行時 |
-| Trivy Operator，掃描執行中的工作負載 | Trivy 設定檔中的 `scan.skip-version-check` 與 `scan.disable-telemetry`。設定檔是 ConfigMap `trivy-operator-trivy-config` 的 `trivy.configFile`，由 `deploy/trivy-operator-values.yaml` 的 `trivy.configFile` 設定 | 以 v0.96.1 的安裝程式新安裝時。既有的安裝必須執行 [升級步驟](./index.md#關閉-trivy-operator-掃描的版本檢查) |
+| Trivy Operator，掃描執行中的工作負載 | Trivy 設定檔中的 `scan.skip-version-check` 與 `scan.disable-telemetry`。設定檔是 ConfigMap `trivy-operator-trivy-config` 的 `trivy.configFile`，由 `deploy/trivy-operator-values.yaml` 的 `trivy.configFile` 設定 | 以 v0.96.1 的安裝程式新安裝時。既有的安裝必須執行 v0.99 文件「升級到 v0.99」中「關閉 Trivy Operator 掃描的版本檢查」的步驟，以頁面上方的版本選單切換到 v0.99 的文件 |
 
 弱點資料庫的下載、Registry 的存取與掃描結果不受這兩項設定影響。
 

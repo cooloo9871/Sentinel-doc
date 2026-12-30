@@ -23,7 +23,7 @@ cd K8s_Sentinel
 git checkout <version>
 ```
 
-`<version>` is the release tag to install, for example `v0.99.0`.
+`<version>` is the release tag to install, for example `v0.100.0`.
 
 ---
 

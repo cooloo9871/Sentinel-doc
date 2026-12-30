@@ -14,7 +14,7 @@ Quarantine gives you one-click Pod network isolation for incident response. When
 
 ## How It Works
 
-![Quarantine page](/img/features/quarantine/page.png)
+![The Quarantine page, its list with the Kept column showing Yes, No and -, and Keep on the row whose Kept is No](/img/features/quarantine/list-kept.png)
 
 Quarantine behaves as follows:
 
@@ -23,7 +23,8 @@ Quarantine behaves as follows:
 - **The state is the Pod's `sentinel.io/quarantine=true` label**, so it survives a K8s Sentinel restart.
 - Isolation is enforced by one cluster-wide Cilium policy, **`sentinel-quarantine`**, which selects that label. It is created the first time it is needed. It is read-only in the Network Policy list and cannot be edited from there.
 - **On a cluster without Cilium** the policy is an `AdminNetworkPolicy` of the same name, where the cluster serves that API (OVN-Kubernetes on OpenShift does), see [Quarantine Without Cilium](#quarantine-without-cilium) below. With neither, Quarantine is refused and says why.
-- **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine. If the threat may return with the recreated workload, combine quarantine with other policies. The rollout of a Deployment deletes a quarantined pod as well; before a rollout, follow [Keeping a Quarantined Pod Before a Rollout](./protected-workload-changes.md#keeping-a-quarantined-pod-before-a-rollout).
+- **A Pod that is deleted and recreated comes back without the label**, and so without the quarantine.
+- **A rollout, a rollback or a scale-down of a Deployment deletes a quarantined Pod**, and the evidence in its containers with it. A Pod quarantined with "**Keep through rollouts**" ticked is taken out of its Deployment and is not deleted by these, see [Keeping a Quarantined Pod](#keeping-a-quarantined-pod).
 
 ### The Pod's Own Node Still Reaches It
 
@@ -74,11 +75,13 @@ There are two ways in: the detail of a Security Event, and a pod on the Network 
 
 ![Quarantine button in a Security Event detail](/img/features/quarantine/event-quarantine.png)
 
-3. A confirmation dialog restates the impact: the Pod loses all network access; the container keeps running, so anything it serves stops
+3. A confirmation dialog names the namespace and the Pod and says what happens: the Pod loses all network access and its containers keep running. For a Pod of a Deployment the dialog has the checkbox "**Keep through rollouts**", ticked. Leave it ticked
 
-![Quarantine confirmation dialog](/img/features/quarantine/confirm-dialog.png)
+![The Quarantine confirmation dialog with Keep through rollouts ticked](/img/features/quarantine/keep-dialog.png)
 
-4. Click "**Quarantine**" to confirm - the Pod is isolated immediately
+4. Click "**Quarantine**" to confirm. The Pod is cut off from the network first and then taken out of its Deployment, which starts a replacement at once. The replacement is not quarantined
+
+When the Pod cannot be kept it is still quarantined, and the page says `<pod> is not kept through rollouts: <reason>.` For the reasons, see [Quarantine Reference](./quarantine-reference.md#why-a-pod-is-not-kept).
 
 ### Quarantine From the Network Topology
 
@@ -86,7 +89,7 @@ There is no need to wait for a Security Event to name a pod. Click a pod on the 
 
 ![Pod Detail panel on the Network Topology with the Quarantine this pod button](/img/features/quarantine/topology-quarantine.png)
 
-- It asks first, naming the namespace and pod
+- It asks first with the same confirmation dialog, "**Keep through rollouts**" included
 - Once confirmed, the node gets a lock at once and the panel shows where the quarantine stands, see [Quarantine Status](#quarantine-status). When it is in force the node is outlined in red and the panel says `Quarantined. Cut off from the network but still running, so the process and its memory are intact. Only the kubelet's probes still reach it. Release it from the Quarantine page.` What `Only the kubelet's probes still reach it` covers is in [The Pod's Own Node Still Reaches It](#the-pods-own-node-still-reaches-it)
 
 ![Pod Detail of a quarantined pod on the Network Topology, with its node still connecting to it](/img/features/quarantine/topology-quarantined.png)
@@ -150,11 +153,41 @@ Quarantine should then take effect about 5 seconds after the label, the grace pe
 
 ---
 
+## Keeping a Quarantined Pod
+
+A kept Pod is no longer part of its Deployment: no rollout, rollback or scale-down deletes it, until someone deletes it. Only a Pod of a Deployment can be kept. For a Pod of a StatefulSet, a DaemonSet or a Job and for a bare Pod, the dialog has no checkbox.
+
+To keep a Pod that was quarantined without it, or by v0.99 or earlier, use the Quarantine list:
+
+1. Open "**Policies → Quarantine**". A Pod whose **Kept** column reads `No` can be kept.
+2. Click "**Keep**" on its row. The page says `<pod> kept` and **Kept** reads `Yes`.
+
+A kept Pod is still lost in these cases: its node is drained, its node is lost, or it is evicted. The Service and a PodDisruptionBudget still count a kept Pod. For all of it, see [Quarantine Reference](./quarantine-reference.md).
+
+---
+
 ## Viewing and Releasing
 
-Open "**Policies → Quarantine**" to see all currently quarantined Pods, including the node each is on, **who asked and when**, and whether the quarantine is in force yet (see [Quarantine Status](#quarantine-status)). When nothing is quarantined, the page shows "Nothing is quarantined".
+Open "**Policies → Quarantine**" to see all currently quarantined Pods. When nothing is quarantined, the page shows "Nothing is quarantined".
 
-Once the investigation is complete, **Release** the Pod from this page (which removes the `sentinel.io/quarantine` label) and it regains normal network connectivity. Because the state lives on the Pod's label, a release also works without the UI:
+| Column | Description |
+|---|---|
+| **Namespace**, **Pod**, **Node** | The quarantined Pod and the node it is on |
+| **Status** | Whether the quarantine is in force yet, see [Quarantine Status](#quarantine-status). A cluster without Cilium does not show this column |
+| **Kept** | `Yes`: the Pod has been taken out of its Deployment. `No`: the Pod is still part of its Deployment. `-`: the Pod is no Deployment's |
+| **By**, **Quarantined** | Who asked and when |
+| **Keep** | Only on a row whose **Kept** is `No`, see [Keeping a Quarantined Pod](#keeping-a-quarantined-pod) |
+| **Release** | Lifts the quarantine |
+
+Once the investigation is complete, click **Release** on the Pod's row and "**Release**" in the confirmation dialog. This removes the `sentinel.io/quarantine` label and the Pod regains normal network connectivity.
+
+**Release lifts the quarantine and nothing else.** A kept Pod stays outside its Deployment after it, and the confirmation dialog says `It stays outside Deployment <name> until it is deleted.` K8s Sentinel deletes no Pod. Delete the Pod when it is no longer needed:
+
+```bash
+kubectl -n <namespace> delete pod <pod-name>
+```
+
+Because the state lives on the Pod's label, a release also works without the UI:
 
 ```bash
 kubectl label pod <pod-name> -n <namespace> sentinel.io/quarantine-
@@ -167,9 +200,5 @@ Automatic quarantine on a policy violation is **deliberately not provided**: the
 ---
 
 :::warning
-Quarantine interrupts everything the Pod serves. If the Pod belongs to a multi-replica workload such as a Deployment, the remaining replicas keep serving. Confirm the blast radius before you proceed.
-:::
-
-:::tip
-Quarantine works best as a "**contain first, investigate second**" move: the Pod's processes and memory stay intact after isolation, so you can safely `kubectl exec` or `kubectl debug` into the container to collect evidence without worrying about further lateral movement.
+Quarantine interrupts everything the Pod serves. The Service still lists a quarantined Pod as an endpoint, and connections sent to it fail.
 :::

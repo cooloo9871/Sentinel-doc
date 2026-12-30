@@ -162,5 +162,5 @@ Once K8s Sentinel is deployed:
 - Policies created in "**Tracing Policy**" are loaded by the Tetragon Agents within seconds
 
 :::info
-Upgrade Tetragon with `helm upgrade tetragon cilium/tetragon -n sentinel-system`. Agents roll node by node during the upgrade; a briefly offline node may temporarily show as Unhealthy or Stream Down on K8s Sentinel's Event Sources page - this is expected.
+Upgrade Tetragon with `helm upgrade tetragon cilium/tetragon -n sentinel-system`. Agents roll node by node during the upgrade; a node whose agent is restarting shows `Reconnecting` on K8s Sentinel's Event Sources page for the moment, and K8s Sentinel connects again as soon as the new agent runs. The time that was not recorded is shown as **Not recorded** on that node's card and on the Security Events page, see [Time that was not recorded](../features/notifications.md#time-that-was-not-recorded).
 :::

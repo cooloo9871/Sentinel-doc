@@ -249,23 +249,31 @@ kubectl -n sentinel-system rollout status daemonset/tetragon
 
 The DaemonSet restarts one node at a time and moves to the next only when the one before is done, so two nodes are never without protection at the same time.
 
-Tetragon blocks again as soon as it is back, but K8s Sentinel reconnects to the Tetragon of each node only once every 30 seconds. What is blocked before that does not appear in Security Events.
+Tetragon blocks again as soon as it is back. K8s Sentinel watches the Tetragon Pods and connects to a new one as soon as it is Running: nothing has to be done by hand, and there is nothing to wait for.
+
+What is blocked while K8s Sentinel is not reading the node does not appear in Security Events and cannot be filled in. That time does not have to be worked out:
+
+- "**Events → Security Events**" has a row for each period of a second or more, where it happened in time, for example `demo-worker · not recorded · 2026/12/30 08:36:02 – 08:36:07 · 5 s`, see [Time that was not recorded](./notifications.md#time-that-was-not-recorded)
+- Under "**Cluster → Event Sources**" the node's card reads **Reconnecting** while the connection is made again, and shows the last period as **Not recorded**
 
 ---
 
 ## Keeping a Quarantined Pod Before a Rollout
 
-A [Quarantine](./quarantine.md) is recorded on the pod, not on the workload. When a Deployment rolls out, the quarantined pod is deleted together with the other old pods, the evidence in its containers is gone, and the pod that replaces it is not quarantined.
+A [Quarantine](./quarantine.md) is recorded on the pod, not on the workload. When a Deployment rolls out, a quarantined pod that is not kept is deleted together with the other old pods, the evidence in its containers is gone, and the pod that replaces it is not quarantined.
 
-Before the rollout, take the quarantined pod out of the Deployment:
+The pod's label does not have to be changed by hand:
 
-```bash
-kubectl -n <namespace> label pod <pod-name> pod-template-hash=quarantined --overwrite
-```
+- When a pod is quarantined, "**Keep through rollouts**" in the confirmation dialog is ticked. A pod quarantined that way has been taken out of its Deployment already
+- For a pod that is quarantined and not kept, open "**Policies → Quarantine**" before the rollout and click "**Keep**" on its row. Roll out once its **Kept** column reads `Yes`
 
-- The pod no longer belongs to the Deployment's ReplicaSet, so neither a rollout nor a change of the replica count deletes it
-- The pod keeps its other labels, so the Tracing Policies that select it stay in effect, and so does the quarantine
-- The Deployment creates a new pod in its place at once, and the replica count stays the same
+A kept pod:
+
+- No longer belongs to the Deployment's ReplicaSet, so neither a rollout, a rollback nor a change of the replica count deletes it
+- Keeps its other labels, so the Tracing Policies that select it stay in effect, and so does the quarantine
+- Is replaced in the Deployment by a new pod at once, and the replica count stays the same
+
+Only a pod of a Deployment can be kept. A kept pod is still lost when its node is drained or lost or when it is evicted, and the Service and a PodDisruptionBudget still count it, see [Quarantine Reference](./quarantine-reference.md).
 
 Delete the pod when the investigation is finished:
 

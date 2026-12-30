@@ -10,7 +10,8 @@ sidebar_position: 6
 
 K8s Sentinel 只接受帶有 Token 的 audit log。沒有 Token 或 Token 不正確的請求會被拒絕，不會儲存任何內容。
 
-- 本頁的步驟必須在**每一台 control plane 節點**上執行
+- **每一台 control plane 節點都必須完成步驟二到步驟四。** 每一台節點有自己的 API Server，各自讀取自己節點上的檔案。沒有設定的那一台不會送出 audit log，經由它被拒絕的請求不會出現在 Admission Events
+- 每一台節點使用內容相同的 Audit Policy 檔案
 - 先完成 K8s Sentinel 的安裝，設定檔需要 K8s Sentinel Service 的 ClusterIP 與 Token
 - OpenShift 不使用本頁的步驟，見 [OpenShift](#openshift)
 
@@ -36,7 +37,7 @@ K8s Sentinel 在一到兩分鐘內讀到新建立的 Secret，不需要重啟。
 
 ## 步驟二：建立 Audit Policy 檔案
 
-在 control plane 節點上建立 `/etc/kubernetes/audit-policy.yaml`：
+在每一台 control plane 節點上建立 `/etc/kubernetes/audit-policy.yaml`，內容相同：
 
 ```yaml title="/etc/kubernetes/audit-policy.yaml"
 apiVersion: audit.k8s.io/v1
@@ -60,7 +61,7 @@ rules:
 kubectl -n sentinel-system get service sentinel -o jsonpath='{.spec.clusterIP}'
 ```
 
-在 control plane 節點上建立 `/etc/kubernetes/audit-webhook.yaml`。`<sentinel-clusterip>` 填入查到的 ClusterIP，`<token>` 填入步驟一讀出的值，放在 `server` URL 的**最後面**：
+在每一台 control plane 節點上建立 `/etc/kubernetes/audit-webhook.yaml`。`<sentinel-clusterip>` 填入查到的 ClusterIP，`<token>` 填入步驟一讀出的值，放在 `server` URL 的**最後面**：
 
 ```yaml title="/etc/kubernetes/audit-webhook.yaml"
 apiVersion: v1
@@ -95,7 +96,7 @@ kube-apiserver 使用 host network，以節點的 DNS 解析名稱，因此 `ser
 
 kubeadm 的 API Server 是 static pod。它看不到步驟二與步驟三的檔案，除非 manifest 把這兩個檔案掛載進去。沒有掛載就加上參數時，API Server 無法再啟動。因此參數與掛載必須在同一次編輯中加入，而且兩個檔案必須在儲存 manifest 之前就已經建立。
 
-編輯 `/etc/kubernetes/manifests/kube-apiserver.yaml`：
+在每一台 control plane 節點上編輯 `/etc/kubernetes/manifests/kube-apiserver.yaml`：
 
 ```bash
 sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
@@ -141,17 +142,29 @@ sudo crictl ps --name kube-apiserver
 
 `CREATED` 欄位顯示數秒前，表示 API Server 已經以新的參數啟動。
 
-叢集有多台 control plane 節點時，每一台都要有這兩個檔案與 manifest 的修改，逐台完成。
+叢集有多台 control plane 節點時，每一台都要有這兩個檔案與 manifest 的修改。逐台完成：前一台的 API Server 重新啟動後，才修改下一台。
 
-## 步驟五：確認 audit log 已送達
+## 步驟五：確認每一台 API Server 的 audit log 已送達
 
-1. 進入「**Cluster → Event Sources**」，**Audit log** 區塊的 **API server** 卡片顯示 **Receiving**，**Last batch** 是最近幾秒的時間。
+1. 列出叢集的 control plane 節點：
 
-   ![Event Sources 頁面的 Audit log 區塊，API server 卡片顯示 Receiving 與 Last batch 的時間](/img/features/namespace/audit-log-receiving.png)
+   ```bash
+   kubectl get nodes -l node-role.kubernetes.io/control-plane
+   ```
 
-2. 建立一個違反已綁定 Admission Policy 的資源，數秒內事件出現在「**Events → Admission Events**」，**Source** 欄位為 `audit log`。
+2. 進入「**Cluster → Event Sources**」的 **API Server** 區塊。每一台 control plane 節點有一張以節點名稱為標題的卡片，每一張都必須顯示 **Receiving**，**Last batch** 是最近幾秒的時間。API Server 重新啟動後 2 分鐘內，它的卡片是灰色的 **Nothing Received**。
 
-卡片顯示其他狀態時，依 [排除 Audit Log 沒有送達的問題](./audit-webhook-troubleshooting.md) 處理。
+   ![Event Sources 頁面的 API Server 區塊，三台 control plane 節點各有一張卡片，都顯示 Receiving 與 Last batch 的時間](/img/features/namespace/api-server-receiving.png)
+
+   | 區塊顯示的內容 | 意義 |
+   |---|---|
+   | 卡片的數量等於 control plane 節點的數量，全部是 **Receiving** | 每一台 API Server 的 audit log 都已送達 |
+   | 有卡片是紅色的 **Stopped** 或 **Nothing Received** | 那一台節點沒有送出，依 [排除 Audit Log 沒有送達的問題](./audit-webhook-troubleshooting.md#某一台-api-server-顯示-stopped-或紅色的-nothing-received) 處理 |
+   | 只有一張標題為 **API server** 的卡片，狀態為 **Receiving** | K8s Sentinel 無法逐台辨識 API Server。叢集只有一台 control plane 節點時已經完成。有多台時見 [多台 control plane 的叢集只有一張卡片](./audit-webhook-troubleshooting.md#多台-control-plane-的叢集只有一張卡片) |
+
+3. 建立一個違反已綁定 Admission Policy 的資源，數秒內事件出現在「**Events → Admission Events**」，**Source** 欄位為 `API Server`。
+
+卡片顯示其他狀態時，依 [排除 Audit Log 沒有送達的問題](./audit-webhook-troubleshooting.md) 處理。哪些叢集逐台列出 API Server，見 [各台 API Server 的卡片](./audit-webhook-reference.md#各台-api-server-的卡片)。
 
 ## 固定 Service 的 ClusterIP
 
@@ -218,7 +231,7 @@ sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /tmp/ && sleep 5 && \
 2. 依 [步驟一](#步驟一取得-token) 讀出新的 Token。
 3. 在每一台 control plane 上，把 `/etc/kubernetes/audit-webhook.yaml` 中 URL 最後面的 Token 改為新的值。
 4. [重啟 API Server](#重啟-api-server)。
-5. 在「**Cluster → Event Sources**」確認 **API server** 卡片回到 **Receiving**。
+5. 在「**Cluster → Event Sources**」確認 **API Server** 區塊的每一張卡片回到 **Receiving**。
 
 ## 解除安裝之後
 

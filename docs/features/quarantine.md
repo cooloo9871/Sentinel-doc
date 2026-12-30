@@ -14,7 +14,7 @@ Quarantine 提供事件應變（Incident Response）時的一鍵 Pod 網路隔�
 
 ## 隔離機制
 
-![Quarantine 頁面](/img/features/quarantine/page.png)
+![Quarantine 頁面，列表有 Kept 欄位，三列分別為 Yes、No 與 -，Kept 為 No 的列有 Keep](/img/features/quarantine/list-kept.png)
 
 Quarantine 的運作方式如下：
 
@@ -23,7 +23,8 @@ Quarantine 的運作方式如下：
 - **隔離狀態記錄在 Pod 的 `sentinel.io/quarantine=true` Label 上**，因此即使 K8s Sentinel 重啟，隔離狀態依然存在。
 - 隔離由一條叢集層級的 Cilium Policy **`sentinel-quarantine`** 實現，它以上述 Label 選取目標 Pod。此 Policy 會在第一次執行隔離時自動建立。它在 Network Policy 列表中為唯讀，不能從那裡編輯。
 - **沒有 Cilium 的叢集**：改用同名的 `AdminNetworkPolicy`（叢集需提供這個 API，例如 OpenShift 的 OVN-Kubernetes），見下方 [沒有 Cilium 時的隔離](#沒有-cilium-時的隔離)。兩者都沒有時，Quarantine 會被拒絕並說明原因。
-- **若 Pod 被刪除重建，新 Pod 不會帶有隔離 Label**，也就不再受隔離限制。若威脅可能隨工作負載重建復發，請搭配其他 Policy 進行防護。Deployment 的 rollout 也會刪除被隔離的 Pod，rollout 之前先依 [Rollout 之前保留被隔離的 Pod](./protected-workload-changes.md#rollout-之前保留被隔離的-pod) 進行。
+- **若 Pod 被刪除重建，新 Pod 不會帶有隔離 Label**，也就不再受隔離限制。
+- **Deployment 的 rollout、rollback 與縮減副本數會刪除被隔離的 Pod**，容器中的證據隨之消失。隔離時勾選「**Keep through rollouts**」的 Pod 會從 Deployment 移出，不會被這些操作刪除，見 [保留被隔離的 Pod](#保留被隔離的-pod)。
 
 ### 所在節點仍然連得到被隔離的 Pod
 
@@ -74,11 +75,13 @@ Quarantine 的運作方式如下：
 
 ![Security Events 事件詳情中的 Quarantine 按鈕](/img/features/quarantine/event-quarantine.png)
 
-3. 確認對話框會再次說明隔離的影響：該 Pod 將失去所有網路存取；容器持續運行，因此它對外提供的服務將中斷
+3. 確認對話框列出 Namespace 與 Pod 名稱，並說明隔離的影響：該 Pod 失去所有網路存取，容器持續運行。Pod 屬於 Deployment 時，對話框有「**Keep through rollouts**」核取方塊，預設為勾選。保持勾選
 
-![Quarantine 確認對話框](/img/features/quarantine/confirm-dialog.png)
+![Quarantine 確認對話框，Keep through rollouts 已勾選](/img/features/quarantine/keep-dialog.png)
 
-4. 點擊「**Quarantine**」確認執行，該 Pod 立即被網路隔離
+4. 點擊「**Quarantine**」確認執行。Pod 先被網路隔離，再從它的 Deployment 移出，Deployment 立即啟動一個取代它的新 Pod。新 Pod 沒有被隔離
+
+Pod 無法保留時，它仍然被隔離，頁面顯示 `<pod> is not kept through rollouts: <原因>.`，原因見 [Quarantine 參考](./quarantine-reference.md#無法保留的原因)。
 
 ### 從 Network Topology 隔離
 
@@ -86,7 +89,7 @@ Quarantine 的運作方式如下：
 
 ![Network Topology 的 Pod Detail 面板與 Quarantine this pod 按鈕](/img/features/quarantine/topology-quarantine.png)
 
-- 會先以確認對話框詢問，並列出 Namespace 與 Pod 名稱
+- 會先以相同的確認對話框詢問，包含「**Keep through rollouts**」
 - 確認後節點立即帶有鎖頭圖示，面板顯示目前的狀態，見 [隔離狀態](#隔離狀態)。隔離生效後節點為紅框，面板顯示 `Quarantined. Cut off from the network but still running, so the process and its memory are intact. Only the kubelet's probes still reach it. Release it from the Quarantine page.`，其中 `Only the kubelet's probes still reach it` 的實際範圍見 [所在節點仍然連得到被隔離的 Pod](#所在節點仍然連得到被隔離的-pod)
 
 ![被隔離的 Pod 在 Network Topology 上的 Pod Detail 面板，所在節點仍有連線連到它](/img/features/quarantine/topology-quarantined.png)
@@ -148,11 +151,41 @@ kubectl -n kube-system rollout status daemonset/cilium
 
 ---
 
+## 保留被隔離的 Pod
+
+被保留的 Pod 不屬於它原本的 Deployment：rollout、rollback 與縮減副本數都不會刪除它，直到有人刪除它為止。只有 Deployment 的 Pod 可以保留。StatefulSet、DaemonSet、Job 的 Pod 與直接建立的 Pod，對話框沒有核取方塊。
+
+隔離時沒有保留的 Pod，以及由 v0.99 以前的版本隔離的 Pod，在 Quarantine 列表保留：
+
+1. 進入「**Policies → Quarantine**」。**Kept** 欄位為 `No` 的 Pod 可以保留。
+2. 點擊該列的「**Keep**」。頁面顯示 `<pod> kept`，**Kept** 欄位變為 `Yes`。
+
+被保留的 Pod 在下列情況仍然會消失：節點被 drain、節點遺失、Pod 被驅逐。Service 與 PodDisruptionBudget 仍然計入被保留的 Pod。完整的內容見 [Quarantine 參考](./quarantine-reference.md)。
+
+---
+
 ## 查看與解除隔離
 
-進入「**Policies → Quarantine**」頁面可查看目前所有被隔離的 Pod，包含所在的節點、**由誰、在何時**執行隔離，以及隔離是否已經生效（見 [隔離狀態](#隔離狀態)）。尚未隔離任何 Pod 時，頁面會顯示「Nothing is quarantined」。
+進入「**Policies → Quarantine**」頁面可查看目前所有被隔離的 Pod。尚未隔離任何 Pod 時，頁面會顯示「Nothing is quarantined」。
 
-完成調查後，在此頁面對該 Pod 執行 **Release** 即可解除隔離（移除 `sentinel.io/quarantine` Label），Pod 隨即恢復正常網路連線。因為隔離狀態就存在 Pod 的 Label 上，不經 UI 也可以直接解除：
+| 欄位 | 說明 |
+|---|---|
+| **Namespace**、**Pod**、**Node** | 被隔離的 Pod 與它所在的節點 |
+| **Status** | 隔離是否已經生效，見 [隔離狀態](#隔離狀態)。沒有 Cilium 的叢集不顯示這個欄位 |
+| **Kept** | `Yes`：Pod 已經從 Deployment 移出。`No`：Pod 仍然屬於 Deployment。`-`：Pod 不屬於任何 Deployment |
+| **By**、**Quarantined** | 由誰、在何時執行隔離 |
+| **Keep** | 只出現在 **Kept** 為 `No` 的列，見 [保留被隔離的 Pod](#保留被隔離的-pod) |
+| **Release** | 解除隔離 |
+
+完成調查後，在此頁面對該 Pod 執行 **Release** 並在確認對話框點擊「**Release**」，即可解除隔離（移除 `sentinel.io/quarantine` Label），Pod 隨即恢復正常網路連線。
+
+**Release 只解除隔離。** 被保留的 Pod 在解除隔離後仍然在 Deployment 之外，確認對話框會顯示 `It stays outside Deployment <名稱> until it is deleted.`。K8s Sentinel 不刪除任何 Pod。不再需要這個 Pod 時刪除它：
+
+```bash
+kubectl -n <namespace> delete pod <pod-name>
+```
+
+因為隔離狀態就存在 Pod 的 Label 上，不經 UI 也可以直接解除：
 
 ```bash
 kubectl label pod <pod-name> -n <namespace> sentinel.io/quarantine-
@@ -165,9 +198,5 @@ kubectl label pod <pod-name> -n <namespace> sentinel.io/quarantine-
 ---
 
 :::warning
-隔離會中斷該 Pod 對外提供的所有服務。若目標 Pod 屬於 Deployment 等具備多副本的工作負載，其餘副本仍會繼續服務；執行前請先確認影響範圍。
-:::
-
-:::tip
-Quarantine 適合作為「**先止血、再調查**」的第一步：隔離後 Pod 的行程與記憶體狀態完整保留，可安全地使用 `kubectl exec`、`kubectl debug` 等工具進入容器蒐證，不必擔心威脅持續橫向移動。
+隔離會中斷該 Pod 對外提供的所有服務。Service 仍然把被隔離的 Pod 列為 endpoint，送到它的連線會失敗。
 :::

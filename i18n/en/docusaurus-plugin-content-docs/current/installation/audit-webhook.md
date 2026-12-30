@@ -10,7 +10,8 @@ This page shows how to make kube-apiserver send its audit log to K8s Sentinel th
 
 K8s Sentinel takes the audit log only with its token. A request without the token, or with a wrong one, is refused and nothing of it is stored.
 
-- The steps on this page must be performed on **every control plane node**
+- **Every control plane node needs step 2 to step 4.** Each node has an API server of its own, which reads the files on its own node. One that was left out sends no audit log, and the requests refused through it are missing from Admission Events
+- Every node uses an audit policy file with the same content
 - Install K8s Sentinel first: the configuration file needs the ClusterIP of the K8s Sentinel Service and the token
 - OpenShift does not use the steps on this page, see [OpenShift](#openshift)
 
@@ -36,7 +37,7 @@ K8s Sentinel reads a newly created Secret within a minute or two. No restart is 
 
 ## Step 2: Create the audit policy file
 
-On the control plane node, create `/etc/kubernetes/audit-policy.yaml`:
+On every control plane node, create `/etc/kubernetes/audit-policy.yaml` with the same content:
 
 ```yaml title="/etc/kubernetes/audit-policy.yaml"
 apiVersion: audit.k8s.io/v1
@@ -60,7 +61,7 @@ Look up the ClusterIP of the K8s Sentinel Service:
 kubectl -n sentinel-system get service sentinel -o jsonpath='{.spec.clusterIP}'
 ```
 
-On the control plane node, create `/etc/kubernetes/audit-webhook.yaml`. Replace `<sentinel-clusterip>` with the ClusterIP, and `<token>` with the value read in step 1, at the **end** of the `server` URL:
+On every control plane node, create `/etc/kubernetes/audit-webhook.yaml`. Replace `<sentinel-clusterip>` with the ClusterIP, and `<token>` with the value read in step 1, at the **end** of the `server` URL:
 
 ```yaml title="/etc/kubernetes/audit-webhook.yaml"
 apiVersion: v1
@@ -95,7 +96,7 @@ kube-apiserver runs on the host network and resolves names with the node's DNS, 
 
 The API server of kubeadm is a static pod. It does not see the files of step 2 and step 3 unless the manifest mounts them. With the flags added and no mounts, the API server does not start again. The flags and the mounts therefore go in with one edit, and both files must exist before the manifest is saved.
 
-Edit `/etc/kubernetes/manifests/kube-apiserver.yaml`:
+On every control plane node, edit `/etc/kubernetes/manifests/kube-apiserver.yaml`:
 
 ```bash
 sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
@@ -141,17 +142,29 @@ sudo crictl ps --name kube-apiserver
 
 A `CREATED` column of a few seconds ago means the API server started with the new flags.
 
-On a cluster with several control plane nodes, each node needs both files and the manifest edit. Complete them one node at a time.
+On a cluster with several control plane nodes, each node needs both files and the manifest edit. Complete them one node at a time: edit the next node after the API server of the one before has started again.
 
-## Step 5: Confirm the audit log arrives
+## Step 5: Confirm the audit log of every API server arrives
 
-1. Open "**Cluster → Event Sources**". The **API server** card in the **Audit log** block shows **Receiving**, and **Last batch** is a time within the last few seconds.
+1. List the control plane nodes of the cluster:
 
-   ![The Audit log block of the Event Sources page, the API server card showing Receiving and the time of the last batch](/img/features/namespace/audit-log-receiving.png)
+   ```bash
+   kubectl get nodes -l node-role.kubernetes.io/control-plane
+   ```
 
-2. Create a resource that violates a bound Admission Policy. Within a few seconds the event appears under "**Events → Admission Events**" with `audit log` in the **Source** column.
+2. Open the **API Server** block under "**Cluster → Event Sources**". Each control plane node has a card titled with its name, and every card must show **Receiving**, with a **Last batch** within the last few seconds. For 2 minutes after an API server has started again, its card is a grey **Nothing Received**.
 
-When the card shows another state, follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md).
+   ![The API Server block of the Event Sources page, one card for each of three control plane nodes, all showing Receiving and the time of the last batch](/img/features/namespace/api-server-receiving.png)
+
+   | What the block shows | Meaning |
+   |---|---|
+   | As many cards as control plane nodes, all **Receiving** | The audit log of every API server arrives |
+   | A card with a red **Stopped** or **Nothing Received** | That node is not sending, follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md#one-api-server-shows-stopped-or-a-red-nothing-received) |
+   | The single card titled **API server**, with **Receiving** | K8s Sentinel cannot tell the API servers apart. On a cluster with one control plane node the setup is complete. With several, see [A cluster with several control plane nodes has the single card](./audit-webhook-troubleshooting.md#a-cluster-with-several-control-plane-nodes-has-the-single-card) |
+
+3. Create a resource that violates a bound Admission Policy. Within a few seconds the event appears under "**Events → Admission Events**" with `API Server` in the **Source** column.
+
+When a card shows another state, follow [Troubleshooting an Audit Log That Does Not Arrive](./audit-webhook-troubleshooting.md). For which clusters list the API servers one by one, see [A card for each API server](./audit-webhook-reference.md#a-card-for-each-api-server).
 
 ## Pin the ClusterIP of the Service
 
@@ -218,7 +231,7 @@ Between the first step and the last, the audit log is refused.
 2. Read the new token as in [step 1](#step-1-get-the-token).
 3. On every control plane node, replace the token at the end of the URL in `/etc/kubernetes/audit-webhook.yaml` with the new value.
 4. [Restart the API server](#restart-the-api-server).
-5. Under "**Cluster → Event Sources**", confirm that the **API server** card is back to **Receiving**.
+5. Under "**Cluster → Event Sources**", confirm that every card in the **API Server** block is back to **Receiving**.
 
 ## After an uninstall
 

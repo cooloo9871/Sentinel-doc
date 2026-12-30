@@ -20,7 +20,7 @@ After logging in, the top of the Dashboard displays four statistics cards provid
 
 | Card | Description |
 |---|---|
-| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), the audit log and Trivy Operator. A flow stream or a Trivy Operator the cluster does not have is not counted; the audit log is counted on every cluster. Shown in red when any source is not delivering, and in grey with `No audit log` only when the audit log sent no batch in the last 24 hours. A red banner appears as well when a stream (Tetragon or the flow stream) has failed, the audit log is refused or has stopped, or Hubble Relay cannot reach a node. The state of each source is on the "Cluster → Event Sources" page |
+| **Event Sources** | How many of the cluster's event sources are delivering, out of how many (for example `3 / 3`), each kind counted once: Tetragon, the flow stream (Hubble or the flow agents), the API server (its audit log) and Trivy Operator. A flow stream or a Trivy Operator the cluster does not have is not counted; the API server is counted on every cluster. Shown in red when any source is not delivering, and in grey with `No API server events` only when the API server sent no batch in the last 24 hours. A red banner appears as well when a stream (Tetragon or the flow stream) has failed, the audit log is refused or has stopped, an API server is not sending its audit log, or Hubble Relay cannot reach a node. The state of each source is on the "Cluster → Event Sources" page |
 | **Security Events** | Total number of security events (kprobe violations) recorded so far; includes both Warning and Critical events |
 | **Admission Events** | Total number of Kubernetes admission control violations recorded by ValidatingAdmissionPolicy (VAP) |
 | **Policies in Protect** | How many Tracing Policies are in Protect, out of how many (for example `2 / 4`); shown in red while any policy is in Protect |
@@ -31,20 +31,23 @@ How the Event Sources card decides that a source is delivering:
 |---|---|
 | **Tetragon** | Every node's agent is ready, its event stream is connected, and it lost no events within the last five minutes. Otherwise the card names the nodes where it is not |
 | **Flow stream** | The stream from Hubble Relay or the flow agents is connected, lost no flows within the last five minutes, and Hubble Relay reaches every node. When it does not, the card names the nodes |
-| **Audit log** | The batches of the API server are arriving. On a cluster with audit forwarders (OpenShift), every node's forwarder is reporting and gave up no events within the last five minutes |
+| **API Server** | The batches of the API server are arriving. Where the API servers are listed one by one, the batches of every one are arriving. On a cluster with audit forwarders (OpenShift), every node's forwarder is reporting and gave up no events within the last five minutes |
 | **Trivy Operator** | Its reports can be read and a new one has been written within the last 7 days |
 
-What the card shows when the audit log is not delivering:
+What the card shows when the API server is not delivering:
 
 | The card shows | Colour | Meaning |
 |---|---|---|
-| `Audit log refused` | Red | Requests are refused for their token and no batch is taken |
-| `Audit log stopped` | Red | Batches were arriving and have stopped |
-| `No audit log` | Grey | No batch was sent in the last 24 hours. Admission Events is then incomplete |
+| `API Server refused` | Red | Requests are refused for their token and no batch is taken |
+| `API Server stopped` | Red | Batches were arriving and have stopped |
+| `API Server on <node>` | Red | The batches of some API servers arrive, and the API servers on the named nodes are not sending. On a cluster with audit forwarders, the forwarders on the named nodes are not reporting |
+| `No API server events` | Grey | No batch was sent in the last 24 hours. Admission Events is then incomplete |
 
 A request that is refused while batches arrive does not turn the card red.
 
-![The Dashboard with the red banner, the Event Sources card showing 2 / 3 and Audit log refused](/img/features/dashboard/audit-log-refused.png)
+![The Dashboard with the red banner, the Event Sources card showing API Server refused](/img/features/dashboard/api-server-refused.png)
+
+The red banner names an agent only once its stream has failed. An agent Pod that has not started since K8s Sentinel did is named on the Event Sources card and on the Event Sources page, not in the banner.
 
 For what to do in each state, see [Troubleshooting an Audit Log That Does Not Arrive](../installation/audit-webhook-troubleshooting.md).
 

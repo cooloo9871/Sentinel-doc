@@ -25,7 +25,7 @@ Active Directory 與 LDAP 的設定在同一個頁面「**Settings → Active Di
 
 | 欄位 | 內容 |
 |---|---|
-| **Let Active Directory accounts sign in** | 勾選並儲存後，Active Directory 帳號才能登入。未勾選時其餘欄位可以不完整 |
+| **Enable** | 勾選並儲存後，Active Directory 帳號才能登入。未勾選時其餘欄位可以不完整 |
 | **Server URL** | 網域控制站的位址，格式為 `ldaps://主機[:Port]`，例如 `ldaps://dc01.example.com:636`。只接受 `ldaps`，只能填一台伺服器 |
 | **Certificate name (optional)** | 驗證伺服器憑證時使用的名稱。Server URL 中的主機是 IP 位址，或與憑證上的名稱不同時填寫 |
 | **CA certificate (PEM)** | 簽發網域控制站憑證的 CA 憑證，PEM 格式。以「**Get from server**」填入，見 [Get from server](#get-from-server)。伺服器的憑證一律會被驗證，沒有關閉驗證的選項。留空時以 K8s Sentinel 容器內的系統根憑證驗證 |

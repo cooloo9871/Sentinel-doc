@@ -14,7 +14,7 @@ Which setting applies when an account has more than one is explained in [How Acc
 ## Before You Start
 
 - [Connecting to an LDAP Directory](./ldap.md) is completed
-- "**Let LDAP accounts sign in**", at the top of the **Connection** card on the **LDAP** tab of "**Settings → Active Directory / LDAP**", is ticked and "**Save**" was clicked. Until it is ticked and saved, no LDAP account can sign in, and adding an account by name shows `LDAP is not set up; do that under Settings, Active Directory / LDAP first`
+- "**Enable**", at the top of the **Connection** card on the **LDAP** tab of "**Settings → Active Directory / LDAP**", is ticked and "**Save**" was clicked. Until it is ticked and saved, no LDAP account can sign in, and adding an account by name shows `LDAP is not set up; do that under Settings, Active Directory / LDAP first`
 
 ## Giving a Group Access
 
@@ -61,7 +61,7 @@ Messages shown when the account cannot be added:
 
 | Message | Cause | What to do |
 |---|---|---|
-| `LDAP is not set up; do that under Settings, Active Directory / LDAP first` | LDAP sign-in is not switched on | Tick "**Let LDAP accounts sign in**" on the **LDAP** tab of "**Settings → Active Directory / LDAP**" and click "**Save**", see [Connecting to an LDAP Directory](./ldap.md#step-4-switch-it-on-and-save) |
+| `LDAP is not set up; do that under Settings, Active Directory / LDAP first` | LDAP sign-in is not switched on | Tick "**Enable**" on the **LDAP** tab of "**Settings → Active Directory / LDAP**" and click "**Save**", see [Connecting to an LDAP Directory](./ldap.md#step-4-switch-it-on-and-save) |
 | `LDAP has no account named "<name>"` | No account of that name is found under the base DN, or two entries have that name | Check the account's name, and **User name attribute** and **User filter** |
 | `user "<name>" already exists` | There is already an account of that name: a local account, an Active Directory account, or an LDAP account that has signed in through a group and carries the **By group** badge | When it is an LDAP account, use "**Access**" on it, see the next section |
 

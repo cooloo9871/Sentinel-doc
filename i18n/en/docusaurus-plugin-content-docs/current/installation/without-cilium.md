@@ -121,7 +121,7 @@ A cluster that already runs the Network Observability Operator has its own copy 
 
 ## Order of an Upgrade
 
-To upgrade a cluster without Cilium, apply `deploy/sentinel.yaml` first and `deploy/flow-agent.yaml` after it. When the new agent sends its data to the earlier K8s Sentinel, what it newly reports (the address translation of Services) is taken for allowed traffic.
+To upgrade a cluster without Cilium, upgrade K8s Sentinel first and the flow agents after it. When the new agent sends its data to the earlier K8s Sentinel, what it newly reports (the address translation of Services) is taken for allowed traffic.
 
 ---
 

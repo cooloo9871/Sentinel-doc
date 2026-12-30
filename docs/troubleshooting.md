@@ -45,7 +45,7 @@ flowchart TD
 | Network Topology 缺少部分節點上 Pod 的連線，Dashboard、Event Sources 或 Network Topology 顯示 `Hubble Relay cannot reach <節點>` | 該節點的 Cilium agent 沒有執行，或節點防火牆未開放 TCP 4244，Hubble Relay 讀不到該節點的 flow | 在每個節點開放 4244，見 [開放節點之間的 Port](./installation/cilium-install.md#開放節點之間的-port) |
 | 被隔離的 Pod 從它所在的節點仍然連得到 | 預期行為：隔離放行 Pod 所在的那一個節點，kubelet 的健康檢查才能到達 | 從其他節點、其他 Pod 或叢集外部驗證，見 [所在節點仍然連得到被隔離的 Pod](./features/quarantine.md#所在節點仍然連得到被隔離的-pod) |
 | Quarantine 的 Status 顯示 **Not isolated** | Cilium 在一分鐘內沒有套用隔離，或該 Pod 使用 host network | 檢查 Pod 所在節點上的 Cilium agent，見 [隔離狀態](./features/quarantine.md#隔離狀態) |
-| Security Events 頁面空白 | TracingPolicy 尚未建立，或 Tetragon 事件串流中斷 | 先到「Cluster → Event Sources」確認各節點 Ingestion 為 `Connected`（`Stream Down` 時檢查 Tetragon gRPC 綁定與網路），再確認已建立 TracingPolicy |
+| Security Events 頁面空白 | TracingPolicy 尚未建立，或 Tetragon 事件串流中斷 | 先到「Cluster → Event Sources」確認各節點 Ingestion 為 `Connected`（`Reconnecting` 時檢查 Tetragon gRPC 綁定與網路），再確認已建立 TracingPolicy |
 | Vulnerabilities 頁面顯示 `Trivy Operator was not found in this cluster.` | 尚未安裝 Trivy Operator（只套用 `deploy/sentinel.yaml` 不會安裝） | 依 [安裝 Trivy Operator](./installation/trivy-operator.md) 安裝 |
 | Vulnerabilities 頁面顯示 `Sentinel is not permitted to read vulnerability reports.` | ClusterRole 缺少 `vulnerabilityreports` 讀取規則 | 重新套用 `deploy/sentinel.yaml` |
 | 工作負載一直停在 `partial` 或 `Not scanned` | Trivy Operator 以舊版 values 安裝，沒有共用的 Trivy server，掃描容器互搶快取鎖（`cache may be in use by another process`）；或掃描逾時 | 以目前的 `deploy/trivy-operator-values.yaml` 執行 `helm upgrade`，再 `rollout restart deployment/trivy-operator`（見 [安裝 Trivy Operator](./installation/trivy-operator.md)） |

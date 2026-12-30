@@ -25,7 +25,7 @@ The settings of Active Directory and of LDAP are on one page, "**Settings → Ac
 
 | Field | Content |
 |---|---|
-| **Let LDAP accounts sign in** | LDAP accounts can sign in only once this is ticked and saved. While it is unticked the other fields may be incomplete |
+| **Enable** | LDAP accounts can sign in only once this is ticked and saved. While it is unticked the other fields may be incomplete |
 | **Encryption** | `LDAPS` or `StartTLS`. The field is the start of the Server URL: `LDAPS` makes it `ldaps://`, `StartTLS` makes it `ldap://`. The port is not changed |
 | **Server URL** | The server's address. `ldaps://host[:port]` is LDAPS, port 636 when none is given. `ldap://host[:port]` is StartTLS, port 389 when none is given. One server only |
 | **Certificate name (optional)** | The name the server's certificate is checked against. Fill it in when the host in the Server URL is an IP address, or differs from the name on the certificate |
@@ -192,7 +192,7 @@ A group is always saved as a DN. At a sign-in the DN in the field is compared wi
 
 ## Test
 
-"**Test**" tries what is on the form now, saved or not, and whether or not "**Let LDAP accounts sign in**" is ticked. With Bind password empty, the saved password is used.
+"**Test**" tries what is on the form now, saved or not, and whether or not "**Enable**" is ticked. With Bind password empty, the saved password is used.
 
 | Result | Meaning |
 |---|---|
