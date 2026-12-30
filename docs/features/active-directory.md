@@ -31,7 +31,7 @@ Active Directory 登入可以與 [LDAP 登入](./ldap.md) 同時啟用。兩者�
 
 ## 步驟一：填寫連線設定
 
-進入「**Settings → Active Directory / LDAP**」，選擇頁面上方的 **Active Directory** 分頁。**Connection** 區塊最上方的「**Let Active Directory accounts sign in**」在步驟三之前保持不勾選。
+進入「**Settings → Active Directory / LDAP**」，選擇頁面上方的 **Active Directory** 分頁。**Connection** 區塊最上方的「**Enable**」在步驟三之前保持不勾選。
 
 在 **Connection** 區塊填寫：
 
@@ -67,7 +67,7 @@ Connected, and the bind account was accepted.
 
 ## 步驟三：啟用並儲存
 
-1. 勾選 **Connection** 區塊最上方的「**Let Active Directory accounts sign in**」。
+1. 勾選 **Connection** 區塊最上方的「**Enable**」。
 2. 按「**Save**」。
 
 沒有勾選就儲存時，連線設定會被保存，但沒有任何 Active Directory 帳號可以登入，也無法以名稱加入帳號。
@@ -98,11 +98,11 @@ Active Directory settings saved. Active Directory accounts sign in again.
 
 ## 停用 Active Directory 登入
 
-取消勾選「**Let Active Directory accounts sign in**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號與 LDAP 帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
+取消勾選「**Enable**」，按「**Save**」。已登入的 Active Directory 帳號會被登出，之後無法登入。本機帳號與 LDAP 帳號不受影響。各欄位的內容與已儲存的 Bind 密碼都會保留。
 
 ## 刪除已儲存的 Bind 密碼
 
-1. 取消勾選「**Let Active Directory accounts sign in**」。
+1. 取消勾選「**Enable**」。
 2. 清空 **Bind account**。
 3. 按「**Save**」。
 

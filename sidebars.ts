@@ -82,6 +82,7 @@ const sidebars: SidebarsConfig = {
           collapsed: false,
           items: [
             'features/quarantine',
+            'features/quarantine-reference',
           ],
         },
         {

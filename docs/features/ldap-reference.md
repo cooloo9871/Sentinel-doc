@@ -25,7 +25,7 @@ Active Directory 與 LDAP 的設定在同一個頁面「**Settings → Active Di
 
 | 欄位 | 內容 |
 |---|---|
-| **Let LDAP accounts sign in** | 勾選並儲存後，LDAP 帳號才能登入。未勾選時其餘欄位可以不完整 |
+| **Enable** | 勾選並儲存後，LDAP 帳號才能登入。未勾選時其餘欄位可以不完整 |
 | **Encryption** | `LDAPS` 或 `StartTLS`。這個欄位就是 Server URL 的開頭：選擇 `LDAPS` 時改為 `ldaps://`，選擇 `StartTLS` 時改為 `ldap://`。Port 不會跟著改變 |
 | **Server URL** | 伺服器的位址。`ldaps://主機[:Port]` 為 LDAPS，沒有 Port 時為 636。`ldap://主機[:Port]` 為 StartTLS，沒有 Port 時為 389。只能填一台伺服器 |
 | **Certificate name (optional)** | 驗證伺服器憑證時使用的名稱。Server URL 中的主機是 IP 位址，或與憑證上的名稱不同時填寫 |
@@ -192,7 +192,7 @@ Active Directory 與 LDAP 的設定在同一個頁面「**Settings → Active Di
 
 ## Test
 
-「**Test**」以畫面上目前的內容測試，不論是否已經儲存，也不論「**Let LDAP accounts sign in**」是否勾選。Bind password 留空時使用已儲存的密碼。
+「**Test**」以畫面上目前的內容測試，不論是否已經儲存，也不論「**Enable**」是否勾選。Bind password 留空時使用已儲存的密碼。
 
 | 結果 | 意義 |
 |---|---|

@@ -249,23 +249,31 @@ kubectl -n sentinel-system rollout status daemonset/tetragon
 
 DaemonSet 一次重啟一個節點，前一個節點完成後才處理下一個，因此不會有兩個節點同時沒有保護。
 
-Tetragon 回來後就開始阻擋，但 K8s Sentinel 每 30 秒才重新連上各節點的 Tetragon 一次。在那之前被阻擋的行為不會出現在 Security Events。
+Tetragon 回來後就開始阻擋。K8s Sentinel 監看 Tetragon 的 Pod，新的 Pod 一進入 Running 就重新連線，不需要手動處理，也不需要等待。
+
+K8s Sentinel 沒有讀取該節點的那段時間，被阻擋的行為不會出現在 Security Events，也無法補回。這段時間不需要自行推算：
+
+- 「**Events → Security Events**」依時間列出一秒以上的每一段，例如 `demo-worker · not recorded · 2026/12/30 08:36:02 – 08:36:07 · 5 s`，見 [沒有被記錄的時間](./notifications.md#沒有被記錄的時間)
+- 「**Cluster → Event Sources**」該節點的卡片在重新連線期間顯示 **Reconnecting**，並以 **Not recorded** 顯示最近的一段
 
 ---
 
 ## Rollout 之前保留被隔離的 Pod
 
-[Quarantine](./quarantine.md) 的隔離記錄在 Pod 上，不是在工作負載上。Deployment 進行 rollout 時，被隔離的 Pod 會與其他舊 Pod 一起被刪除，容器中的證據隨之消失，取代它的新 Pod 沒有被隔離。
+[Quarantine](./quarantine.md) 的隔離記錄在 Pod 上，不是在工作負載上。Deployment 進行 rollout 時，沒有被保留的隔離 Pod 會與其他舊 Pod 一起被刪除，容器中的證據隨之消失，取代它的新 Pod 沒有被隔離。
 
-在 rollout 之前，把被隔離的 Pod 從 Deployment 移出：
+不需要手動變更 Pod 的 Label：
 
-```bash
-kubectl -n <namespace> label pod <pod-name> pod-template-hash=quarantined --overwrite
-```
+- 隔離時，確認對話框的「**Keep through rollouts**」預設為勾選。以這種方式隔離的 Pod 已經從 Deployment 移出
+- 已經被隔離而沒有保留的 Pod，在 rollout 之前進入「**Policies → Quarantine**」，點擊該列的「**Keep**」。**Kept** 欄位為 `Yes` 之後再進行 rollout
 
-- 這個 Pod 不再屬於 Deployment 的 ReplicaSet，rollout 與調整副本數都不會刪除它
-- Pod 的其他 Label 都保留，因此選到它的 Tracing Policy 繼續生效，隔離也繼續生效
+被保留的 Pod：
+
+- 不再屬於 Deployment 的 ReplicaSet，rollout、rollback 與調整副本數都不會刪除它
+- 其他 Label 都保留，因此選到它的 Tracing Policy 繼續生效，隔離也繼續生效
 - Deployment 會立刻補上一個新的 Pod，副本數不變
+
+只有 Deployment 的 Pod 可以保留。被保留的 Pod 仍然會因為節點 drain、節點遺失與驅逐而消失，Service 與 PodDisruptionBudget 也仍然計入它，見 [Quarantine 參考](./quarantine-reference.md)。
 
 調查完成後刪除這個 Pod：
 

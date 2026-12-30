@@ -121,7 +121,7 @@ agent 每 5 秒送出一次資料，兩次之間最多保存 `CACHE_MAX_FLOWS` �
 
 ## 升級的順序
 
-升級沒有 Cilium 的叢集時，先套用 `deploy/sentinel.yaml`，再套用 `deploy/flow-agent.yaml`。新的 agent 把資料送到舊的 K8s Sentinel 時，它新回報的內容（Service 的位址轉換）會被當成被允許的流量。
+升級沒有 Cilium 的叢集時，先升級 K8s Sentinel，再升級 flow agent。新的 agent 把資料送到舊的 K8s Sentinel 時，它新回報的內容（Service 的位址轉換）會被當成被允許的流量。
 
 ---
 

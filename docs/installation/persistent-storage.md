@@ -100,7 +100,7 @@ spec:
 Deployment 會自動滾動重啟 Pod 並掛上新的儲存卷。`tmp` volume 只存放暫存檔，維持 `emptyDir`。
 
 :::caution[升級時]
-重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#從-v095-以前的版本升級)：
+重新套用未修改的 `deploy/sentinel.yaml` 會把 `data` volume 還原為 `emptyDir`。升級前請先把 `deploy/sentinel.yaml` 中的 `emptyDir: {}` 改為下列內容再套用，見 [安裝概覽](./index.md#重新套用-deploysentinelyaml-的注意事項)：
 
 ```yaml
       volumes:

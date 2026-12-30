@@ -47,7 +47,7 @@ v0.98.0 以前的 limits 是 CPU 500m、記憶體 256Mi。只更新 Image 不會
 
 256Mi 在 Event Retention 的預設值下足夠，在最大值下不足：每一種嚴重性存滿 5000 筆大型事件（8 KB）時，讀取一次事件頁面就讓 Pod 因記憶體不足而被終止。Pod 被終止時遺失的事件不會顯示在事件頁面上，見 [Security Events 遺失的事件](./features/notifications.md#遺失的事件)。
 
-重新套用 `deploy/sentinel.yaml` 以取得 512Mi，步驟見 [升級到 v0.99](./installation/index.md#升級到-v099)。以下列指令確認：
+重新套用 `deploy/sentinel.yaml` 以取得 512Mi，套用前先讀 [重新套用 deploy/sentinel.yaml 的注意事項](./installation/index.md#重新套用-deploysentinelyaml-的注意事項)。以下列指令確認：
 
 ```bash
 kubectl -n sentinel-system get deploy sentinel -o jsonpath='{.spec.template.spec.containers[0].resources.limits}{"\n"}'

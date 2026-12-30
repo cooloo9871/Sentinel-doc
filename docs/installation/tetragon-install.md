@@ -162,5 +162,5 @@ K8s Sentinel 部署完成後：
 - 於「**Tracing Policy**」建立的 Policy 會由 Tetragon Agent 在數秒內載入生效
 
 :::info
-升級 Tetragon 可使用 `helm upgrade tetragon cilium/tetragon -n sentinel-system`。升級期間各節點的 Agent 會滾動重啟，短暫離線的節點在 K8s Sentinel 的 Event Sources 頁面上可能暫時顯示為 Unhealthy 或 Stream Down，屬正常現象。
+升級 Tetragon 可使用 `helm upgrade tetragon cilium/tetragon -n sentinel-system`。升級期間各節點的 Agent 會滾動重啟，重啟中的節點在 K8s Sentinel 的 Event Sources 頁面上暫時顯示為 `Reconnecting`，K8s Sentinel 在新的 Agent 開始執行時重新連線。沒有被記錄的時間顯示在該節點卡片的 **Not recorded** 與 Security Events 頁面，見 [沒有被記錄的時間](../features/notifications.md#沒有被記錄的時間)。
 :::

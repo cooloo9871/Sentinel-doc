@@ -14,7 +14,7 @@ Active Directory 帳號在 K8s Sentinel 中的角色與可存取的 Namespace，
 ## 開始之前
 
 - 已完成 [連接 Active Directory](./active-directory.md)
-- 「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁中，**Connection** 區塊最上方的「**Let Active Directory accounts sign in**」已經勾選並按過「**Save**」。沒有勾選並儲存時，沒有任何 Active Directory 帳號可以登入，以名稱加入帳號會顯示 `Active Directory is not set up; do that under Settings, Active Directory / LDAP first`
+- 「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁中，**Connection** 區塊最上方的「**Enable**」已經勾選並按過「**Save**」。沒有勾選並儲存時，沒有任何 Active Directory 帳號可以登入，以名稱加入帳號會顯示 `Active Directory is not set up; do that under Settings, Active Directory / LDAP first`
 
 ## 授權一個群組
 
@@ -59,7 +59,7 @@ K8s Sentinel 會先在 Active Directory 中查詢這個名稱，找到後才加�
 
 | 訊息 | 原因 | 處理方式 |
 |---|---|---|
-| `Active Directory is not set up; do that under Settings, Active Directory / LDAP first` | Active Directory 登入尚未啟用 | 在「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁勾選「**Let Active Directory accounts sign in**」並按「**Save**」，見 [連接 Active Directory](./active-directory.md#步驟三啟用並儲存) |
+| `Active Directory is not set up; do that under Settings, Active Directory / LDAP first` | Active Directory 登入尚未啟用 | 在「**Settings → Active Directory / LDAP**」的 **Active Directory** 分頁勾選「**Enable**」並按「**Save**」，見 [連接 Active Directory](./active-directory.md#步驟三啟用並儲存) |
 | `Active Directory has no account named "<名稱>"` | Base DN 之下找不到這個名稱的帳號 | 確認登入名稱 |
 | `user "<名稱>" already exists` | 已經有同名的帳號：本機帳號、LDAP 帳號，或已經由群組登入過、帶有 **By group** 標記的 Active Directory 帳號 | 同名的是 Active Directory 帳號時，對該帳號使用「**Access**」，見下一節 |
 
