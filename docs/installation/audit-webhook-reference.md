@@ -74,7 +74,7 @@ kube-apiserver 一個請求最多送出 400 筆事件（`--audit-webhook-batch-m
 |---|---|
 | **Last batch** | 最後一個被收下的批次的時間 |
 | **Last refused** | 最後一個被拒絕的請求的時間，保留一天 |
-| 最後一行 | 狀態為 Refused 時的原因，例如 `Every post is refused: the token is wrong or missing` |
+| 最後一行 | 狀態為 Refused 時的原因，例如 `Every post is refused: the token is wrong or missing`。狀態為 Stopped 時為 `The API server has stopped sending its audit log` |
 
 ### Stopped 的判斷
 
