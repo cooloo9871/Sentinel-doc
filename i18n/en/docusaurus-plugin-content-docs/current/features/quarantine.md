@@ -14,7 +14,7 @@ Quarantine gives you one-click Pod network isolation for incident response. When
 
 ## How It Works
 
-![The Quarantine page, its list with the Status and Kept columns and Keep on the row whose Kept is No](/img/features/quarantine/list-kept.png)
+![The Quarantine page, its list with the Kept column showing Yes, No and -, and Keep on the row whose Kept is No](/img/features/quarantine/list-kept.png)
 
 Quarantine behaves as follows:
 

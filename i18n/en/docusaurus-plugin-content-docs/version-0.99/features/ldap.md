@@ -45,7 +45,7 @@ Fill in the **Connection** card:
 7. **Bind password**: the bind account's password.
 8. **Base DN**: for example `dc=example,dc=com`.
 
-![The Connection card of the LDAP tab, the panel below the CA certificate field listing Names, Issuer, Expires, SHA-256, Certificate name and Trusts, with the Trust and Cancel buttons](/img/features/ldap/get-from-server.png)
+![The Connection card of the LDAP tab, the panel below the CA certificate field listing Names, Issuer, Expires, SHA-256, Certificate name and Trusts, with the Trust and Cancel buttons](/img/v0.99/features/ldap/get-from-server.png)
 
 If the cluster's DNS does not resolve the server's name, put the server's IP address in **Server URL** (for example `ldaps://192.0.2.20:636`). **Certificate name** in the panel shows the name on the certificate (for example `ldap.example.com`), marked `Server URL has 192.0.2.20`. After "**Trust**" this name is in **Certificate name (optional)**.
 
@@ -97,7 +97,7 @@ LDAP settings saved. LDAP accounts sign in again.
 
 After a reload the fields are still filled in, and **Bind password** is empty with the placeholder `Saved. Leave empty to keep it.`.
 
-![The LDAP page under Settings, with Connection and Accounts and groups filled in and two groups, written as DNs, under Group access](/img/features/ldap/settings.png)
+![The LDAP page under Settings, with Connection and Accounts and groups filled in and two groups, written as DNs, under Group access](/img/v0.99/features/ldap/settings.png)
 
 Next, set which accounts may sign in as described in [Giving LDAP Accounts and Groups Access](./ldap-access.md).
 

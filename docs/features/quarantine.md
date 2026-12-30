@@ -14,7 +14,7 @@ Quarantine 提供事件應變（Incident Response）時的一鍵 Pod 網路隔�
 
 ## 隔離機制
 
-![Quarantine 頁面，列表有 Status 與 Kept 欄位，Kept 為 No 的列有 Keep](/img/features/quarantine/list-kept.png)
+![Quarantine 頁面，列表有 Kept 欄位，三列分別為 Yes、No 與 -，Kept 為 No 的列有 Keep](/img/features/quarantine/list-kept.png)
 
 Quarantine 的運作方式如下：
 

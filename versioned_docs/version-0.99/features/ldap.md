@@ -45,7 +45,7 @@ LDAP 登入可以與 [Active Directory 登入](./active-directory.md) 同時啟�
 7. **Bind password**：Bind 帳號的密碼。
 8. **Base DN**：例如 `dc=example,dc=com`。
 
-![LDAP 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/features/ldap/get-from-server.png)
+![LDAP 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/v0.99/features/ldap/get-from-server.png)
 
 叢集的 DNS 解析不到伺服器的名稱時，在 **Server URL** 填入伺服器的 IP 位址（例如 `ldaps://192.0.2.20:636`）。面板的 **Certificate name** 顯示憑證上的名稱（例如 `ldap.example.com`），並標示 `Server URL has 192.0.2.20`。按「**Trust**」後，這個名稱會填入 **Certificate name (optional)**。
 
@@ -97,7 +97,7 @@ LDAP settings saved. LDAP accounts sign in again.
 
 重新整理頁面後，各欄位的內容仍在，**Bind password** 欄位是空的，並顯示提示文字 `Saved. Leave empty to keep it.`。
 
-![Settings 的 LDAP 頁面，Connection 與 Accounts and groups 已填寫，Group access 有兩列以 DN 表示的群組](/img/features/ldap/settings.png)
+![Settings 的 LDAP 頁面，Connection 與 Accounts and groups 已填寫，Group access 有兩列以 DN 表示的群組](/img/v0.99/features/ldap/settings.png)
 
 接著依 [授權 LDAP 帳號與群組](./ldap-access.md) 設定可以登入的帳號。
 

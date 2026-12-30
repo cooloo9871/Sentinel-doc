@@ -43,7 +43,7 @@ Fill in the **Connection** card:
 6. **Bind password**: the bind account's password.
 7. **Base DN**: for example `DC=example,DC=com`.
 
-![The Connection card of the Active Directory tab, the panel below the CA certificate field listing Names, Issuer, Expires, SHA-256, Certificate name and Trusts, with the Trust and Cancel buttons](/img/features/active-directory/get-from-server.png)
+![The Connection card of the Active Directory tab, the panel below the CA certificate field listing Names, Issuer, Expires, SHA-256, Certificate name and Trusts, with the Trust and Cancel buttons](/img/v0.99/features/active-directory/get-from-server.png)
 
 If the cluster's DNS does not resolve the domain controller's name, put the domain controller's IP address in **Server URL** (for example `ldaps://192.0.2.10:636`). **Certificate name** in the panel shows the name on the certificate (for example `dc01.example.com`), marked `Server URL has 192.0.2.10`. After "**Trust**" this name is in **Certificate name (optional)**.
 

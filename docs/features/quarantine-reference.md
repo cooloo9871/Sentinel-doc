@@ -29,7 +29,7 @@ sentinel.io/kept-from: web/7c9d8f6b5
 | ReplicaSet | 不再計入這個 Pod。rollout、rollback 與縮減副本數都不會刪除它，刪除 Deployment 也不會 |
 | Deployment | 立即啟動**一個**取代它的 Pod，回到完整的副本數。取代的 Pod 是新的 Pod，**沒有被隔離** |
 | Pod 的其他 Label | 全部保留。隔離的 Policy、選到這個 Pod 的每一個 Tracing Policy 與 Network Policy 仍然選到它 |
-| Audit Log | 隔離的紀錄帶有是否保留。沒有保留時為 `kept: no` 與原因 |
+| Audit Log | Pod 被保留時，隔離的紀錄帶有 `kept: yes`。要求保留而無法保留時，紀錄帶有 `notKept` 與原因 |
 
 ## 可以保留的 Pod
 

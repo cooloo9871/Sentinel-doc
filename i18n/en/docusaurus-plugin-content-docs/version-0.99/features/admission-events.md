@@ -58,7 +58,7 @@ When an audit request was not read in full, a line at the right of the counts ro
 Not read in full since 2026/12/29 22:56:20: 1 audit request
 ```
 
-![The Admission Events page, with Not read in full since 2026/12/29 22:56:20: 1 audit request at the right of the counts row](/img/features/admission-events/not-read-in-full.png)
+![The Admission Events page, with Not read in full since 2026/12/29 22:56:20: 1 audit request at the right of the counts row](/img/v0.99/features/admission-events/not-read-in-full.png)
 
 | Item | Content |
 |---|---|

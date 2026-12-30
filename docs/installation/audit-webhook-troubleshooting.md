@@ -29,7 +29,7 @@ title: 排除 Audit Log 沒有送達的問題
 
 ## 某一台 API Server 顯示 Stopped 或紅色的 Nothing Received
 
-![API Server 區塊中兩台 API Server 顯示 Receiving，一台顯示紅色的 Nothing Received](/img/features/namespace/api-server-not-sending.png)
+![API Server 區塊中兩台 API Server 顯示 Receiving，一台顯示紅色的 Stopped](/img/features/namespace/api-server-not-sending.png)
 
 其他 API Server 的 audit log 正在送達，這一台的沒有。經由這一台 API Server 被拒絕的請求不會出現在 Admission Events。Dashboard 的 Event Sources 卡片與紅色警示 banner 會列出節點的名稱：
 
@@ -128,8 +128,6 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep "audit plugin"
 被拒絕期間 API Server 放棄的 audit log 不會在修正後補送，見 [API Server 如何處理被拒絕的批次](./audit-webhook-reference.md#api-server-如何處理被拒絕的批次)。
 
 ## Stopped
-
-![API server 卡片顯示 Stopped 與 Last batch 的時間](/img/features/namespace/api-server-stopped.png)
 
 audit log 曾經送達，之後停止的時間已經超過這個 API Server 平常安靜的時間。Admission Events 從 **Last batch** 的時間起缺少被拒絕的請求。
 

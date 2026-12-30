@@ -43,7 +43,7 @@ Active Directory 登入可以與 [LDAP 登入](./ldap.md) 同時啟用。兩者�
 6. **Bind password**：Bind 帳號的密碼。
 7. **Base DN**：例如 `DC=example,DC=com`。
 
-![Active Directory 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/features/active-directory/get-from-server.png)
+![Active Directory 分頁的 Connection 區塊，CA certificate 欄位下方的面板列出 Names、Issuer、Expires、SHA-256、Certificate name 與 Trusts，以及 Trust 與 Cancel 按鈕](/img/v0.99/features/active-directory/get-from-server.png)
 
 叢集的 DNS 解析不到網域控制站的名稱時，在 **Server URL** 填入網域控制站的 IP 位址（例如 `ldaps://192.0.2.10:636`）。面板的 **Certificate name** 顯示憑證上的名稱（例如 `dc01.example.com`），並標示 `Server URL has 192.0.2.10`。按「**Trust**」後，這個名稱會填入 **Certificate name (optional)**。
 

@@ -29,7 +29,7 @@ After that:
 | The ReplicaSet | No longer counts the Pod. No rollout, rollback or scale-down deletes it, and deleting the Deployment leaves it |
 | The Deployment | Starts **one** replacement at once and is back at its full count. The replacement is a new Pod and is **not quarantined** |
 | The Pod's other labels | All stay. The quarantine policy and every Tracing Policy and Network Policy that selected the Pod still do |
-| Audit Log | The entry of the quarantine says whether the Pod was kept. When it was not, it carries `kept: no` and the reason |
+| Audit Log | When the Pod is kept, the entry of the quarantine carries `kept: yes`. When keeping was asked for and the Pod is not kept, the entry carries `notKept` and the reason |
 
 ## Which Pods can be kept
 

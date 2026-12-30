@@ -29,7 +29,7 @@ When the block has the single **API server** card:
 
 ## One API server shows Stopped or a red Nothing Received
 
-![The API Server block with two API servers showing Receiving and one showing a red Nothing Received](/img/features/namespace/api-server-not-sending.png)
+![The API Server block with two API servers showing Receiving and one showing a red Stopped](/img/features/namespace/api-server-not-sending.png)
 
 The audit log of the other API servers arrives and that of this one does not. Requests refused through this API server are missing from Admission Events. The Event Sources card and the red banner on the Dashboard name the node:
 
@@ -128,8 +128,6 @@ kubectl -n kube-system logs kube-apiserver-<node> | grep "audit plugin"
 The audit log the API server gave up while it was refused is not sent again after the correction, see [How the API server handles a refused batch](./audit-webhook-reference.md#how-the-api-server-handles-a-refused-batch).
 
 ## Stopped
-
-![The API server card showing Stopped and the time of the last batch](/img/features/namespace/api-server-stopped.png)
 
 The audit log was arriving and has been stopped for longer than this API server is usually quiet. Admission Events lacks the refused requests from the time of **Last batch** on.
 

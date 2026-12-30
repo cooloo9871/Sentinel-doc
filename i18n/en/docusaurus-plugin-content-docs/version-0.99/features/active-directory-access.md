@@ -35,7 +35,7 @@ The members of the group, members of nested groups included, sign in with the ro
 
 A row no group could match (a DN that is not under the base DN, or a mistyped DN) makes the save fail, see [A Group Is Refused on Save](./active-directory-troubleshooting.md#a-group-is-refused-on-save). How the field is compared with groups is in [How Groups Are Matched](./active-directory-reference.md#how-groups-are-matched).
 
-![The Active Directory page under Settings, with Connection filled in and two groups, written as DNs, under Group access: Platform-Admins and Platform-Viewers](/img/features/active-directory/settings.png)
+![The Active Directory page under Settings, with Connection filled in and two groups, written as DNs, under Group access: Platform-Admins and Platform-Viewers](/img/v0.99/features/active-directory/settings.png)
 
 The test result of step 6:
 

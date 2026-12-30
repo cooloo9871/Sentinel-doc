@@ -28,10 +28,9 @@ Admission Events 頁面記錄並呈現 Kubernetes **ValidatingAdmissionPolicy** 
 | 元素 | 說明 |
 |---|---|
 | **事件統計** | 頁面頂部顯示總事件數、Warning 數量與 Critical 數量的統計摘要。有 audit 請求沒有被完整讀取時，同一列的右側顯示一行說明，見 [沒有完整讀取的 audit 請求](#沒有完整讀取的-audit-請求) |
-| **搜尋框** | 輸入資源名稱或 Policy 名稱關鍵字，快速篩選事件 |
+| **搜尋框**（`Search name or policy...`） | 輸入資源名稱或 Policy 名稱關鍵字，快速篩選事件 |
 | **Namespace 選單** | 篩選特定 Namespace 的違規事件 |
-| **事件類型選單** | 切換顯示所有事件或特定類型 |
-| **Filter 面板** | 勾選 **Severity** 與 **Source**（`API Server`、`K8s event`） |
+| **Filter** | 開啟過濾面板，勾選 **Severity** 與 **Source**（`API Server`、`K8s event`） |
 
 ---
 
@@ -71,10 +70,10 @@ Policy 的訊息最多保留 5120 bytes，其他文字最多 1024 bytes。超過
 有 audit 請求沒有被完整讀取時，統計列的右側顯示一行：
 
 ```text
-Not read in full since 2026/12/29 22:56:20: 1 audit request
+Not read in full since 2026/12/30 19:25:03: 1 audit request
 ```
 
-![Admission Events 頁面，統計列右側顯示 Not read in full since 2026/12/29 22:56:20: 1 audit request](/img/features/admission-events/not-read-in-full.png)
+![Admission Events 頁面，統計列右側顯示 Not read in full since 2026/12/30 19:25:03: 1 audit request](/img/features/admission-events/not-read-in-full.png)
 
 | 項目 | 內容 |
 |---|---|

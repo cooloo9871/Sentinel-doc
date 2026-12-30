@@ -58,7 +58,7 @@ Policy 的訊息最多保留 5120 bytes，其他文字最多 1024 bytes。超過
 Not read in full since 2026/12/29 22:56:20: 1 audit request
 ```
 
-![Admission Events 頁面，統計列右側顯示 Not read in full since 2026/12/29 22:56:20: 1 audit request](/img/features/admission-events/not-read-in-full.png)
+![Admission Events 頁面，統計列右側顯示 Not read in full since 2026/12/29 22:56:20: 1 audit request](/img/v0.99/features/admission-events/not-read-in-full.png)
 
 | 項目 | 內容 |
 |---|---|

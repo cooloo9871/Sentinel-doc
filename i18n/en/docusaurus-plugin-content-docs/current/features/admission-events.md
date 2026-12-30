@@ -28,10 +28,9 @@ Navigate to **"Admission Events"** to see the list of captured admission violati
 | Element | Description |
 |---|---|
 | **Event counters** | Summary banner showing total events, Warning count, and Critical count. When an audit request was not read in full, a line at the right of the same row says so, see [Audit requests not read in full](#audit-requests-not-read-in-full) |
-| **Search box** | Filter by resource name or policy name keyword |
+| **Search box** (`Search name or policy...`) | Filter by resource name or policy name keyword |
 | **Namespace dropdown** | Filter events by a specific Namespace |
-| **Event type dropdown** | Show all events or a specific event type |
-| **Filter panel** | Tick **Severity** and **Source** (`API Server`, `K8s event`) |
+| **Filter** | Opens the filter panel, with **Severity** and **Source** (`API Server`, `K8s event`) to tick |
 
 ---
 
@@ -71,10 +70,10 @@ A policy's message is kept up to 5120 bytes and the other texts up to 1024 bytes
 When an audit request was not read in full, a line at the right of the counts row says so:
 
 ```text
-Not read in full since 2026/12/29 22:56:20: 1 audit request
+Not read in full since 2026/12/30 19:25:03: 1 audit request
 ```
 
-![The Admission Events page, with Not read in full since 2026/12/29 22:56:20: 1 audit request at the right of the counts row](/img/features/admission-events/not-read-in-full.png)
+![The Admission Events page, with Not read in full since 2026/12/30 19:25:03: 1 audit request at the right of the counts row](/img/features/admission-events/not-read-in-full.png)
 
 | Item | Content |
 |---|---|
